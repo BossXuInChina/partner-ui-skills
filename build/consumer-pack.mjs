@@ -39,12 +39,15 @@ export async function candidateFiles(root, lock, packages) {
   const files = new Map();
   for (const [name, content] of await componentAssets(root)) files.set(name, content);
   for (const [name, content] of await projectAssets(root, lock, packages)) files.set(name, content);
-  for (const skill of ['partner-ui-vue3', 'partner-ui-review'])
+  const portalRules = readFileSync(resolve(root, 'shared/portal.md'));
+  for (const skill of ['partner-ui-vue3', 'partner-ui-review']) {
     for (const name of ['check_vue.mjs', 'tooling.mjs'])
       files.set(
         `skills/${skill}/scripts/${name}`,
         readFileSync(resolve(root, 'shared/static', name)),
       );
+    files.set(`skills/${skill}/references/portal.md`, portalRules);
+  }
   for (const skill of skills)
     files.set(
       `skills/${skill}/scripts/assets.mjs`,
