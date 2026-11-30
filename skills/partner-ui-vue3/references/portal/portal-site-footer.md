@@ -1,0 +1,14 @@
+# 官网页脚 · `PortalSiteFooter`
+
+来源包 `huawei-partner-portal-ui@0.3.0-dev.20261121.1`，声明文件 `package/dist-lib/portal/PortalSiteFooter.vue.d.ts`。
+
+`import { PortalSiteFooter } from 'huawei-partner-portal-ui'`
+
+## Props
+
+| 属性 | 类型 | 必填 | 声明的默认值类型 |
+| --- | --- | --- | --- |
+| `columns` | `PortalSiteFooterColumn[]` | 否 | () => never[] |
+| `apps` | `PortalSiteFooterApp[]` | 否 | () => never[] |
+
+[Portal 页面规则](../portal.md)

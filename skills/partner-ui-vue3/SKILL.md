@@ -1,6 +1,6 @@
 ---
 name: partner-ui-vue3
-description: 用伙伴工作台 Workbench 与 AI UI 发布包，或目标工程锁定的伙伴官网 Portal 资产，构建和维护 Vue 3 功能模块及 Demo。适用于 Vue 源码交付、原型转代码、现有项目页面修改和新页面接入。
+description: 使用伙伴工作台 Workbench、Portal 官网及 AI UI 的锁定组件包，构建或维护 Vue 3 功能模块和 Demo。适用于 Vue 源码交付、原型转代码、现有项目页面修改和新页面接入。
 ---
 
 # 伙伴工作台 Vue 3
@@ -22,7 +22,7 @@ description: 用伙伴工作台 Workbench 与 AI UI 发布包，或目标工程�
 
 ## 读取与选型
 
-**新增或修改伙伴官网页面、Portal 楼层，或处理 Workbench 与 Portal 切换**时，先读 [Portal 页面规则](references/portal.md)。确认场景的页面壳和实际锁包，再选择对应的楼层、公共组件和取值档。Portal 的公开类型从目标工程读取，Skill 的 Workbench 资产索引可辅助查共享组件。
+**新增或修改伙伴官网页面、Portal 楼层，或处理 Workbench 与 Portal 切换**时，先读 [Portal 页面规则](references/portal.md) 和 [Portal 公开 API](references/portal/index.md)。先核对场景的页面壳和实际锁包。新建岗位学习 Demo 时，用 `node scripts/templates.mjs --query "Portal 岗位学习"` 找到可独立构建的起点。修改已有 Demo 时，从场景源工程和它实际锁定的接口开始。
 
 **新建管理列表**时，先用业务词运行 `node scripts/templates.mjs --query "页面需求"`。命中后，在消费工程实际运行返回的生成命令，把输出目录作为可编辑的业务模块。保留模板的页头、面包屑、筛选、结果卡和分页，用注入的 API 提供数据。独立页面用默认路由；已有导航、滚动容器和页脚的宿主用 `createFeatureRoutes(api, { shell: 'host' })`。工具路径相对于 Skill；从工程运行时使用脚本绝对路径，并用 `--out` 指向工程内的新目录。
 
@@ -36,7 +36,7 @@ description: 用伙伴工作台 Workbench 与 AI UI 发布包，或目标工程�
 
 ## 实现与交付
 
-按需要选择 `assets/templates/` 的六个起点：`blank`、`workbench-list`、`workbench-detail`、`workbench-dashboard`、`ai-chat`、`ai-assistant-workspace`。起点中的 Page 需要显式注入 API；先核对各自 `api.ts`、`types.ts`、README/DELIVERY。手工复制时带入所需 `assets/scaffold/`，将 `@scaffold`/`@templates` 映射到目标模块，并在宿主注册懒加载路由。不要复制整个原型运行时。
+按需要选择 `assets/templates/` 的七个起点。工作台与 AI 有 `blank`、`workbench-list`、`workbench-detail`、`workbench-dashboard`、`ai-chat`、`ai-assistant-workspace`。Portal 官网有 `portal-role-learning`，可用 `--standalone` 连同锁文件和实际组件包生成独立 Vue 3 Demo。起点中的 Page 需要显式注入 API；先核对各自 `api.ts`、`types.ts`、README/DELIVERY。手工复制时带入所需 `assets/scaffold/`，将 `@scaffold`/`@templates` 映射到目标模块，并在宿主注册懒加载路由。不要复制整个原型运行时。
 
 Page 负责布局与意图，组合式函数负责状态/并发/取消，API 层负责请求、解码及注入 transport；mocks 单独保留在开发与测试路径。没有真实接口时产出 `assumed` 类型契约及可替换适配器，继续可独立验证的部分，不把模拟数据或成功提示伪装成服务完成。
 

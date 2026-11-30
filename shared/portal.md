@@ -10,7 +10,13 @@
 | 复用 Portal 已有演示路由 | 目标锁包公开 `huawei-partner-portal-ui/demo` 时，可用 `PortalDemoSite`。从该版本的类型核对 `route`、`linkPrefix` 和 `workbenchHref`，并按入口说明加载演示样式。 |
 | 工作台内的 Portal 路由 | 沿用工作台宿主，在目标路由进入时启用 Portal 取值，离开时恢复原状态。已有路由切换、页脚和滚动容器由宿主管理。 |
 
-Portal 主包提供官网楼层和共享组件别名，例如 `PortalFloor`、`PortalHero`、`PortalButton`。从目标锁包的 `exports` 和声明文件核对接口。工程已有本地 Portal 壳时，可直接沿用它和现有 Workbench 锁。Skill 内置的组件索引由 Workbench 和 AI UI 锁包生成。Portal 楼层的 API 查目标包的 `.d.ts` 和 Portal 维护说明。
+Portal 主包提供官网楼层和共享组件别名，例如 `PortalFloor`、`PortalHero`、`PortalButton`。工程已有本地 Portal 壳时，可直接沿用它和现有 Workbench 锁。[Portal API 清单](portal/index.md) 从 Skill 锁定的公开类型生成。共享别名的 API 来自同一消费锁的 Workbench 类型。项目使用其他版本时，按项目的实际导出及 `.d.ts` 校对差异。
+
+```sh
+node scripts/assets.mjs search --package huawei-partner-portal-ui --query "官网楼层"
+node scripts/assets.mjs search --package huawei-partner-portal-ui --query "update:modelValue"
+node scripts/assets.mjs show --id portal-site-layout
+```
 
 ## 公开组件、取值和宿主
 
@@ -27,6 +33,8 @@ Portal 主包提供官网楼层和共享组件别名，例如 `PortalFloor`、`P
 | 个人中心认证 | 我的证书使用 Workbench 取值，认证详情路由启用 Portal 取值。检查从重新认证进入详情、打开规则弹窗，再返回我的证书并确认取值恢复。这是混合宿主的场景例子。 |
 
 两条链路覆盖官网壳及混合路由的关键行为。源仓其他楼层和页面类型按实际需求查阅对应规则、源码和路由。场景样式、路线和模拟业务数据各自随源场景维护。
+
+Vue3 Skill 的 `portal-role-learning` 模板提供学习概览、学习级别切换与课程详情。可用 `node scripts/templates.mjs --query "Portal 岗位学习"` 找到独立 Demo 的生成命令。楼层与数据分别维护在 `pages/portal-role-learning/Page.vue` 和 `pages/portal-role-learning/mocks/api.ts`。学习业务接口见同目录的 `api.ts`。
 
 ## 验收
 

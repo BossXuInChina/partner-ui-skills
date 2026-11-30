@@ -32,7 +32,7 @@ const iconScript = resolve(skill, 'scripts/find_icon.mjs');
 const temporary = () => mkdtempSync(resolve(tmpdir(), 'partner-feature-tools-'));
 function portableSkill(parent) {
   const portable = resolve(parent, 'skill');
-  for (const path of ['assets/templates', 'assets/scaffold'])
+  for (const path of ['assets/templates', 'assets/scaffold', 'assets/portal-demo'])
     cpSync(resolve(skill, path), resolve(portable, path), { recursive: true });
   mkdirSync(resolve(portable, 'assets/harness/src'), { recursive: true });
   cpSync(
@@ -59,7 +59,7 @@ function runScript(script, args, cwd = root) {
   });
 }
 
-test('all six source templates produce closed feature starts and truthful unverified manifests', () => {
+test('all source templates produce closed feature starts and truthful unverified manifests', () => {
   const parent = temporary();
   const originalLock = readFileSync(resolve(root, 'source.lock.json'), 'utf8');
   const originalManifest = readFileSync(resolve(root, 'package.json'), 'utf8');
@@ -107,7 +107,9 @@ test('all six source templates produce closed feature starts and truthful unveri
         ),
       );
       assert.equal(manifest.pages[0].route, '/' + name);
-      assert.ok(manifest.pages[0].components.includes('WorkbenchTopNav'));
+      assert.ok(manifest.pages[0].components.includes(
+        template === 'portal-role-learning' ? 'PortalSiteLayout' : 'WorkbenchTopNav',
+      ));
       assert.equal(
         readFileSync(resolve(result.directory, 'DELIVERY.md'), 'utf8'),
         renderFeatureDelivery(manifest),
@@ -149,6 +151,43 @@ test('all independent Skills declare their version and user-controlled releases'
     assert.equal(declaration.releasePolicy, 'user-decides');
   }
 });
+
+test('a portable skill generates a standalone Portal demo with the exact local consumer archives', () => {
+  const parent = temporary();
+  try {
+    const portable = portableSkill(parent);
+    const { directory, manifest, files } = createFeature({
+      name: 'portal-learning-demo',
+      template: 'portal-role-learning',
+      directory: resolve(parent, 'portal-learning-demo'),
+      skillRoot: portable,
+      standalone: true,
+    });
+    assert.deepEqual(manifest.packages.map(({ name }) => name), [
+      '@workbench/ui-vue3', 'huawei-partner-portal-ui',
+    ]);
+    const project = JSON.parse(readFileSync(resolve(directory, 'package.json'), 'utf8'));
+    for (const { name, source } of manifest.packages) {
+      assert.equal(source.scope, 'project');
+      assert.equal(source.copiedToFeature, true);
+      assert.equal(project.dependencies[name], 'file:' + source.file);
+      assert.deepEqual(
+        readFileSync(resolve(directory, source.file)),
+        readFileSync(resolve(portable, source.file)),
+      );
+    }
+    assert.equal(manifest.pages[0].route, '/');
+    assert.ok(files.includes('pages/portal-role-learning/README.md'));
+    assert.ok(files.includes('build-standalone-html.mjs'));
+    assert.deepEqual(
+      readFileSync(resolve(directory, 'pnpm-lock.yaml')),
+      readFileSync(resolve(portable, 'assets/portal-demo/pnpm-lock.yaml')),
+    );
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
 test('generated list routes retain their default API prop and opt into the host shell', async () => {
   const parent = temporary();
   try {

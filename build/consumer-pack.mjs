@@ -19,6 +19,7 @@ import { buildGallery } from './build-gallery.mjs';
 import { projectAssets } from './project-assets.mjs';
 import { componentAssets } from './components/assets.mjs';
 import { installGuide } from './install-guide.mjs';
+import { generatePortalReferences } from './portal-references.mjs';
 
 const skills = ['partner-ui-pages', 'partner-ui-vue3', 'partner-ui-review'];
 // Self-contained skills that do not consume the locked packages: copied and zipped as-is.
@@ -37,9 +38,16 @@ const packageExcludes = [
 ];
 export async function candidateFiles(root, lock, packages) {
   const files = new Map();
+  const portalPackage = packages.find((pkg) => pkg.name === 'huawei-partner-portal-ui');
+  const runtimePackages = packages.filter((pkg) => pkg !== portalPackage);
+  const runtimeLock = {
+    ...lock,
+    packages: lock.packages.filter((pin) => pin.name !== portalPackage.name),
+  };
   for (const [name, content] of await componentAssets(root)) files.set(name, content);
-  for (const [name, content] of await projectAssets(root, lock, packages)) files.set(name, content);
+  for (const [name, content] of await projectAssets(root, runtimeLock, runtimePackages)) files.set(name, content);
   const portalRules = readFileSync(resolve(root, 'shared/portal.md'));
+  files.set('shared/references/portal.md', portalRules);
   for (const skill of ['partner-ui-vue3', 'partner-ui-review']) {
     for (const name of ['check_vue.mjs', 'tooling.mjs'])
       files.set(
@@ -54,7 +62,7 @@ export async function candidateFiles(root, lock, packages) {
       readFileSync(resolve(root, 'shared/catalog/assets.mjs')),
     );
   const refs = generateReferences({
-    packages,
+    packages: runtimePackages,
     studioBaseURLs: lock.studioBaseURLs,
     searchAliases: JSON.parse(
       readFileSync(resolve(root, 'shared/catalog/search-aliases.json'), 'utf8'),
@@ -63,6 +71,17 @@ export async function candidateFiles(root, lock, packages) {
   for (const [name, content] of refs) {
     files.set('shared/references/' + name, content);
     for (const skill of skills) files.set(`skills/${skill}/references/${name}`, content);
+  }
+  const portal = generatePortalReferences(
+    portalPackage,
+    packages.find((pkg) => pkg.name === '@workbench/ui-vue3'),
+  );
+  for (const [name, content] of portal.files) files.set('shared/references/' + name, content);
+  for (const skill of ['partner-ui-vue3', 'partner-ui-review']) {
+    for (const [name, content] of portal.files) files.set(`skills/${skill}/references/${name}`, content);
+    const index = JSON.parse(refs.get('quick/index.json'));
+    index.entries.push(...portal.entries);
+    files.set(`skills/${skill}/references/quick/index.json`, JSON.stringify(index, null, 2) + '\n');
   }
   for (const [name, content] of generateAgreementListReferences(packages))
     files.set(`skills/partner-ui-vue3/references/${name}`, content);
@@ -99,7 +118,7 @@ export async function candidateFiles(root, lock, packages) {
           ...gallery.metrics,
           scope:
             'Uncompressed emitted HTML/CSS/JS/assets before this metrics file; dynamic bytes are separate from the application static closure.',
-          sources: packages.map((pkg) => ({
+          sources: runtimePackages.map((pkg) => ({
             name: pkg.name,
             version: pkg.version,
             sourceCommit: pkg.sourceCommit,
@@ -170,9 +189,11 @@ export function packageSkills(root, lock) {
       cpSync(resolve(target, 'assets/scaffold'), resolve(target, 'assets/harness/src/scaffold'), {
         recursive: true,
       });
-    if (skill === skills[1] && existsSync(resolve(target, 'assets/templates')))
-      cpSync(resolve(target, 'assets/templates'), resolve(target, 'assets/harness/src/templates'), {
+    const templates = resolve(target, 'assets/templates');
+    if (skill === skills[1] && existsSync(templates))
+      cpSync(templates, resolve(target, 'assets/harness/src/templates'), {
         recursive: true,
+        filter: (source) => source !== resolve(templates, 'portal-role-learning'),
       });
     writeFileSync(
       resolve(target, 'INSTALL.md'),

@@ -19,6 +19,10 @@ import { fileURLToPath } from 'node:url';
 
 const ownFile = fileURLToPath(import.meta.url);
 const defaultSkillRoot = resolve(dirname(ownFile), '..');
+const workbenchPackage = '@workbench/ui-vue3';
+const aiPackage = 'huawei-partner-ai-ui';
+const portalPackage = 'huawei-partner-portal-ui';
+const portalTemplate = 'portal-role-learning';
 export const FEATURE_TEMPLATES = Object.freeze({
   blank: { api: 'BlankApi', operations: ['primary'] },
   'workbench-list': {
@@ -33,6 +37,7 @@ export const FEATURE_TEMPLATES = Object.freeze({
     api: 'WorkbenchDashboardApi',
     operations: ['load', 'perform'],
   },
+  [portalTemplate]: { api: 'PortalRoleLearningApi', operations: ['loadRole'] },
   'ai-chat': {
     api: 'AiChatApi',
     operations: ['stream', 'navigate'],
@@ -145,7 +150,9 @@ function publicDocument(entry) {
 export function readFeaturePackageIdentity(skillRoot = defaultSkillRoot) {
   const root = lockRootFor(resolve(skillRoot));
   const lock = readJSON(resolve(root, 'source.lock.json'));
-  const expected = ['@workbench/ui-vue3', 'huawei-partner-ai-ui'];
+  const expected = [workbenchPackage, aiPackage];
+  if (Array.isArray(lock.packages) && lock.packages.some((entry) => entry.name === portalPackage))
+    expected.push(portalPackage);
   if (
     lock.schemaVersion !== '1.0' ||
     !Array.isArray(lock.packages) ||
@@ -179,6 +186,16 @@ export function readFeaturePackageIdentity(skillRoot = defaultSkillRoot) {
       release.sourceCommit !== entry.sourceCommit
     )
       throw new Error('FEATURE_RELEASE_IDENTITY_MISMATCH');
+    if (entry.name === portalPackage) {
+      const workbench = lock.packages.find((pkg) => pkg.name === workbenchPackage);
+      if (
+        release.sourceHasLocalChanges !== false ||
+        release.workbench?.packageName !== workbenchPackage ||
+        release.workbench.version !== workbench.version ||
+        release.workbench.sourceCommit !== workbench.sourceCommit
+      )
+        throw new Error('FEATURE_PORTAL_WORKBENCH_MISMATCH');
+    }
     const status = Object.fromEntries(
       Object.entries(release).filter(
         ([key]) =>
@@ -246,7 +263,7 @@ function sourceTarget(root, path) {
 function publicBindings(text) {
   const names = new Set();
   for (const match of text.matchAll(
-    /\bimport\s*{([^}]+)}\s*from\s*['"](?:@workbench\/ui-vue3|huawei-partner-ai-ui)['"]/g,
+    /\bimport\s*{([^}]+)}\s*from\s*['"](?:@workbench\/ui-vue3|huawei-partner-ai-ui|huawei-partner-portal-ui(?:\/demo)?)['"]/g,
   ))
     for (const part of match[1].split(',')) {
       const binding = part.trim();
@@ -259,9 +276,10 @@ function publicBindings(text) {
     names.add(match[2]);
   return [...names];
 }
-function draftDelivery(name, template, identity, files, skillVersion) {
+function draftDelivery(name, template, identity, files, skillVersion, standalone) {
   const page = `pages/${template}/Page.vue`;
-  const components = [...new Set([...files.values()].flatMap(publicBindings))].sort();
+  const components = [...new Set([...files.values()].filter((value) => typeof value === 'string').flatMap(publicBindings))].sort();
+  const route = standalone ? '/' : '/' + name;
   const customComponents = [...files.keys()]
     .filter((file) => file.endsWith('.vue') && file !== page)
     .map((file) => ({
@@ -292,11 +310,11 @@ function draftDelivery(name, template, identity, files, skillVersion) {
       peerRequired: Object.fromEntries(
         identity.packages.map((entry) => [entry.name, entry.peerVue]),
       ),
-      requested: '3.5.13',
+      requested: standalone ? standalone.vue : '3.5.13',
       resolved: null,
       singleInstance: null,
     },
-    pages: [{ route: '/' + name, file: page, components }],
+    pages: [{ route, file: page, components }],
     customComponents,
     api: FEATURE_TEMPLATES[template].operations.map((operation) => ({
       name: `${FEATURE_TEMPLATES[template].api}.${operation}`,
@@ -324,7 +342,7 @@ function draftDelivery(name, template, identity, files, skillVersion) {
     bundle: {
       routeChunksKb: [
         {
-          route: '/' + name,
+          route,
           entryFiles: [],
           staticKb: null,
           dynamicKb: null,
@@ -338,8 +356,12 @@ function draftDelivery(name, template, identity, files, skillVersion) {
     knownLimits: [
       ...(skillVersion.reason ? [skillVersion.reason] : []),
       'This is a source starting point; host installation, actual requirements, API/auth/platform integration and verification are not completed.',
-      'Package source.file is relative to the source Skill lock root; archives are verified inputs and are not copied into this feature. Update source.file/scope after the host vendors and installs them.',
-      'Package status is copied without changing eligibility; AI UI release currently has no production-eligibility claim.',
+      standalone
+        ? 'Package source.file points to the verified vendor archives in this Demo. Frozen installation and preview use the local Demo host.'
+        : 'Package source.file is relative to the source Skill lock root; archives are verified inputs and are not copied into this feature. Update source.file/scope after the host vendors and installs them.',
+      template === portalTemplate
+        ? 'The locked Portal and Workbench packages are development candidates.'
+        : 'Package status is copied without changing eligibility; AI UI release currently has no production-eligibility claim.',
       'Host supplies approved fonts. Persistence defaults off. No production approval or external release action is included.',
     ],
   };
@@ -347,7 +369,13 @@ function draftDelivery(name, template, identity, files, skillVersion) {
 export function renderFeatureDelivery(manifest) {
   return `# ${manifest.feature} 交付草稿\n\n由 delivery.json 生成；当前是功能源码起点。\n\n- 模板：${manifest.template}\n- 页面：${manifest.pages.map((page) => `${page.route} → ${page.file}`).join('; ')}\n- Skill 版本：${manifest.skillVersion ?? '未声明（null）'}\n- API：${manifest.api.length} 项，全部 assumed，method/path 未确认\n- 检查：${manifest.checks.map((check) => `${check.name}=${check.result}`).join('; ')}\n- 体积：未构建、未测量\n\n## 包来源\n\n${manifest.packages.map((entry) => `- ${entry.name}@${entry.version}; source commit ${entry.sourceCommit}; SHA-256 ${entry.source.sha256}; status ${JSON.stringify(entry.status)}`).join('\n')}\n\n## 未解决事项\n\n${manifest.knownLimits.map((limit) => '- ' + limit).join('\n')}\n`;
 }
-function integrationNotes(name, template, identity) {
+function integrationNotes(name, template, identity, standalone) {
+  if (template === portalTemplate) {
+    const start = standalone
+      ? '在本目录用 Node 24.21.0 和 pnpm 11.22.0 执行 `pnpm install --frozen-lockfile`，再执行 `pnpm dev`。用 `pnpm build` 做类型检查和构建。用 `pnpm run build:standalone-html` 生成 `dist-offline/index.html`。'
+      : '在已锁定 Portal 和 Workbench 的 Vue 工程中使用 `loadFeaturePage()` 或 `createFeatureRoutes(api)` 接入。在 `delivery.json` 核对包路径和哈希，再按宿主方式安装。';
+    return `# ${name} · Portal 岗位学习\n\n${start}\n\n编辑 \`pages/${template}/Page.vue\` 的布局和交互，或修改 \`pages/${template}/mocks/api.ts\` 的 Demo 数据。通过 \`pages/${template}/api.ts\` 注入业务数据。验证学习级别切换、课程详情、返回和 Portal 取值，再更新交付清单。\n`;
+  }
   const ai = !!FEATURE_TEMPLATES[template].storage;
   const list = template === 'workbench-list';
   const listNotes = list
@@ -355,16 +383,42 @@ function integrationNotes(name, template, identity) {
     : '';
   return `# ${name} 接入起点\n\n此目录未安装依赖、未改宿主配置，所有检查均未运行。工具脚本可在Node22.12执行；附带pnpm11.22验证工程实际需要Node22.13+，产品遵循自身工具链约定。按宿主已有 router/store/transport/i18n/测试约定接入；API 契约在 pages/${template}/api.ts，当前为 assumed。真实 URL/鉴权/decoder/幂等与权限由宿主实现并注入，不能直接使用 harness 的验证端点。\n\n## 文件与路由\n\n从本模块 index.ts 导入 createFeatureRoutes(api${ai || list ? ', options?' : ''})，把返回记录接入宿主 router；Page 按需加载，路由为 /${name}。Page 可通过 loadFeaturePage() 动态加载后直接组合使用。不要静态导入整个 AI 页面来替代懒路由。${listNotes}\n\n已复制所选模板的源码、单测和 mocks，仅递归复制实际需要的 scaffold。@scaffold 引用已改成模块内相对路径，不要求宿主增加或覆盖同名全局 alias。feature-dom.d.ts 仅声明标准 data-* DOM 属性；确保宿主 tsconfig 包含本目录。生产入口不导入 mocks 或测试；测试数据必须明确启用，产品构建需保留等价 mock guard。\n\nindex.ts 引入 styles/layout.css。应用入口各导入一次 ${ai || template === 'workbench-dashboard' ? 'Workbench CSS、TinyRobot 公开样式、AI UI CSS，保持此顺序' : 'Workbench CSS'}；需要 AI 的实际调用顺序参见 Skill integration.md。字体由宿主通过 --partner-ui-host-font-family 提供，功能无字体。${ai ? `\nAI Page 的 API 与 historyNamespace 均必填；routes factory 默认给 partner-feature-${name}，多账号/租户应由宿主再隔离。storage 默认不注入，workspace persistHistory 默认 false，不自动访问 localStorage。真实续传能力只有后端支持后才接入。` : ''}\n\n## 依赖与来源\n\n依赖安装位置由宿主确定，工具不会执行安装。以下 tarball 来自原 Skill 的 vendor/，未复制进本功能：\n\n${identity.packages.map((entry) => `- ${entry.name}@${entry.version}: file:<Skill根>/${entry.source.file}; SHA-256 ${entry.source.sha256}`).join('\n')}\n\nVue 目标3.5.13；router使用宿主的vue-router 4，Vue peer范围见delivery.json。直接使用TinyRobot组件/类型的功能须在产品声明@opentiny/tiny-robot@0.5.1；当前scaffold关闭按钮使用其公开TrActionButton。不要依赖传递依赖恰好可解析。API/测试按实际消费还需要Vue、Vitest、@vue/test-utils和宿主现有SFC构建工具。\n\n交付草稿的 source.file 按原 Skill 锁根解析（scope=skill-lock），不声称本目录已经包含或安装tarball。宿主vendor并安装后更新真实位置、resolved Vue和单实例证据。\n\n## 验证后更新清单\n\n用宿主实际命令完成类型、Lint、规则、单测、构建及headless smoke；check_vue.mjs可对本目录运行。先确认业务加载/空/错误/取消/防重/显式重试和键盘路径。\n\n若沿用附带routeChunkReport，在验证工程副本配置实际位置，例如 routes:[{route:'/${name}',file:'src/features/${name}/pages/${template}/Page.vue',business:${!ai}}]；不要保留默认六路归因来验证单个模块。插件不在本次生成物中复制。\n\n记录实际路由静态/动态/共享闭包与TinyRobot位置，再把delivery.json的not-run/null改为真实结果；当前API、平台、视觉对照与生产资格均未验证。DELIVERY.md须从更新后的delivery.json重新生成，保持一致。\n`;
 }
+function addPortalDemo(files, sourceRoot, identity, name) {
+  const root = resolve(sourceRoot, 'assets/portal-demo');
+  if (lstatSync(root).isSymbolicLink() || !inside(sourceRoot, realpathSync(root)))
+    throw new Error('FEATURE_SOURCE_SYMLINK:' + root);
+  const manifest = readJSON(resolve(root, 'package.json'));
+  for (const item of identity.packages) {
+    if (manifest.dependencies?.[item.name] !== 'file:' + item.source.file)
+      throw new Error('FEATURE_PORTAL_DEMO_LOCK_OUTDATED:' + item.name);
+    const archive = readFileSync(resolve(identity.root, item.source.file));
+    if (createHash('sha256').update(archive).digest('hex') !== item.source.sha256)
+      throw new Error('FEATURE_ARCHIVE_SHA_MISMATCH:' + item.name);
+    files.set(item.source.file, archive);
+  }
+  for (const file of ['.gitignore', 'index.html', 'main.ts', 'styles.css', 'vite.config.mjs', 'tsconfig.json',
+    'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'build-standalone-html.mjs']) {
+    const source = resolve(root, file);
+    if (!lstatSync(source).isFile() || !inside(root, realpathSync(source)))
+      throw new Error('FEATURE_SOURCE_SYMLINK:' + source);
+    files.set(file, readFileSync(source, 'utf8'));
+  }
+  files.set('package.json', JSON.stringify({ ...manifest, name }, null, 2) + '\n');
+  return { vue: manifest.dependencies.vue };
+}
 export function createFeature({
   name,
   template = 'blank',
   directory,
   skillRoot = defaultSkillRoot,
+  standalone = false,
 } = {}) {
   if (typeof name !== 'string' || name.length > 64 || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name))
     throw new Error('FEATURE_NAME_INVALID: use a lowercase kebab-case slug (max 64 characters)');
   if (!Object.hasOwn(FEATURE_TEMPLATES, template))
     throw new Error('FEATURE_TEMPLATE_UNKNOWN:' + template);
+  if (standalone && template !== portalTemplate)
+    throw new Error('FEATURE_STANDALONE_PORTAL_TEMPLATE_REQUIRED');
   const sourceRoot = realpathSync(resolve(skillRoot));
   const requested = resolve(directory ?? name);
   const parent = realpathSync(dirname(requested));
@@ -374,7 +428,15 @@ export function createFeature({
     throw new Error('FEATURE_DESTINATION_OVERLAPS_SKILL');
   if (statIfPresent(destination)) throw new Error('FEATURE_DESTINATION_EXISTS:' + destination);
   const skillVersion = readFeatureSkillVersion(sourceRoot);
-  const identity = readFeaturePackageIdentity(sourceRoot);
+  const locked = readFeaturePackageIdentity(sourceRoot);
+  const names = [workbenchPackage, template === portalTemplate ? portalPackage : aiPackage];
+  const identity = { ...locked, packages: names.map((name) => {
+    const lockedPackage = locked.packages.find((item) => item.name === name);
+    if (!lockedPackage) throw new Error('FEATURE_PACKAGE_REQUIRED:' + name);
+    return standalone
+      ? { ...lockedPackage, source: { ...lockedPackage.source, scope: 'project', copiedToFeature: true } }
+      : lockedPackage;
+  }) };
   if (inside(resolve(identity.root, 'vendor'), destination))
     throw new Error('FEATURE_DESTINATION_OVERLAPS_VENDOR');
   const templateRoot = resolve(sourceRoot, 'assets/templates', template);
@@ -459,13 +521,14 @@ export function createFeature({
     'index.ts',
     `import './styles/layout.css';\nexport { createFeatureRoutes } from './routes';\nexport type { ${definition.api} } from './pages/${template}/api';\nexport const loadFeaturePage = () => import('./pages/${template}/Page.vue');\n`,
   );
-  const manifest = draftDelivery(name, template, identity, files, skillVersion);
+  const demo = standalone ? addPortalDemo(files, sourceRoot, identity, name) : null;
+  const manifest = draftDelivery(name, template, identity, files, skillVersion, demo);
   files.set('delivery.json', JSON.stringify(manifest, null, 2) + '\n');
   files.set('DELIVERY.md', renderFeatureDelivery(manifest));
-  files.set('INTEGRATION.md', integrationNotes(name, template, identity));
-  if (list)
+  files.set('INTEGRATION.md', integrationNotes(name, template, identity, demo));
+  if (list || template === portalTemplate)
     files.set(
-      'pages/workbench-list/README.md',
+      `pages/${template}/README.md`,
       readFileSync(resolve(templateRoot, 'README.md'), 'utf8'),
     );
   const scratch = mkdtempSync(resolve(parent, '.' + name + '-staging-'));
@@ -516,6 +579,7 @@ export function parseNewFeatureOptions(args) {
     const argument = args[index];
     if (argument === '--help' || argument === '-h') options.help = true;
     else if (argument === '--json') options.json = true;
+    else if (argument === '--standalone') options.standalone = true;
     else if (argument === '--template' || argument === '--out') {
       const value = args[++index];
       if (!value || value.startsWith('--')) throw new Error(argument + ' requires a value');
@@ -532,7 +596,7 @@ function main(args) {
     console.log(
       'Usage: node new_feature.mjs <kebab-case-name> [--template ' +
         Object.keys(FEATURE_TEMPLATES).join('|') +
-        '] [--out <new-directory>] [--json]\nDefault template: blank. Default output: ./<name>. The parent must exist; existing targets are never overwritten. Creates source, integration notes and an unverified delivery draft; does not install dependencies or edit host configuration.',
+        '] [--out <new-directory>] [--standalone] [--json]\nDefault template: blank. Default output: ./<name>. Use --standalone with portal-role-learning for a runnable Vue project. The parent must exist; existing targets are never overwritten. Creates source, integration notes and an unverified delivery draft.',
     );
     return;
   }

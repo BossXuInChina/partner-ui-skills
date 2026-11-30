@@ -13,6 +13,18 @@ export function queryTemplates(query) {
   if (!definition) throw new Error(`TEMPLATE_QUERY: missing generator registration for ${listId}`);
   const text = query.normalize('NFKC').trim().toLowerCase();
   const businessText = text.replace(/[\s\p{P}]/gu, '');
+  if (text === 'portal-role-learning' || businessText.includes('岗位学习')) {
+    return {
+      total: 1,
+      items: [{
+        id: 'portal-role-learning',
+        useWhen: 'Portal 岗位学习概览、学习级别切换和课程详情。',
+        generate: 'node scripts/new_feature.mjs portal-learning-demo --template portal-role-learning --standalone --out "<新目录>"',
+        extend: '已有 UCD 请打开场景 Vue 源码和实际锁文件。为现有宿主生成模块时省略 --standalone。',
+        businessApi: 'PortalRoleLearningApi · pages/portal-role-learning/api.ts',
+      }],
+    };
+  }
   const listAt = businessText.search(explicitList);
   const otherPageAt = businessText.search(anotherPage);
   const targetsAnotherPage = otherPageAt !== -1 && (listAt === -1 || otherPageAt < listAt);

@@ -21,7 +21,18 @@ pnpm test:canvas   # design-requirement-canvas：Python 单测 + DOM + 浏览器
 
 维护升级时先更新 `vendor/`、锁中的版本/SHA-256/完整 commit 和根依赖路径，再运行 `pnpm install`、`pnpm generate`，评审生成差异并执行 `pnpm test`、`pnpm test:templates`、`pnpm verify:harness`、`pnpm build`。`generate` 是明确的再生成命令；普通构建只检查漂移。发布频率由用户决定，仓库没有推送、注册表发布或自动升级动作。
 
-`source.lock.json.studioBaseURLs` 是本机开发服务默认地址，可按实际服务修改后再生成；生成参考中的 Studio 路径来自包。两包当前处于开发通道，资料保留其资格声明。两包均发布结构化组件元数据；AI 参考记录16个组件及真实未知项，图库由公开元数据生成，不从源仓推测补齐。
+`source.lock.json.studioBaseURLs` 是本机开发服务默认地址，可按实际服务修改后再生成；生成参考中的 Studio 路径来自包。Workbench 和 AI UI 使用各自发布的结构化元数据，保留资格声明。Portal 的楼层及 API 索引从其公开声明生成，别名链接到对应的 Workbench 资产。
+
+## Portal 岗位学习 Demo
+
+`partner-ui-vue3` 和 `partner-ui-review` 可按包名检索 Portal 的公开楼层及 API。修改已有 Collection 场景时使用该场景自己的 Vue 工程和锁包。新建独立 Demo 可从 `partner-ui-vue3` Skill 根目录运行以下命令：
+
+```sh
+node scripts/templates.mjs --query "Portal 岗位学习"
+node scripts/new_feature.mjs portal-learning-demo --template portal-role-learning --standalone --out ./portal-learning-demo
+```
+
+在生成目录执行 `pnpm install --frozen-lockfile` 后，可用 `pnpm dev` 本地预览、`pnpm test` 运行单测、`pnpm build` 检查类型并构建。用 `pnpm run build:standalone-html` 在 `dist-offline/index.html` 生成离线单文件。UI 和模拟数据分别在 `pages/portal-role-learning/Page.vue` 和 `pages/portal-role-learning/mocks/api.ts`。省略 `--standalone` 时生成供已有宿主接入的 Vue 模块。
 
 原始六个 HTML 模板、页面脚本、原型 helpers 与 HarmonyOS 字体字节保留。字体只以原始文件随原型分发，未转换或内联到运行时；具体声明见原型 Skill 的字体目录。包来源与输入迁移记录在 `build/input-provenance.json`。
 

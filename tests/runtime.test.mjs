@@ -31,12 +31,14 @@ test('runtime build is byte-stable and derives date and versions from the lock a
   assert.equal(first.versions.builtAt, lock.buildDate);
   assert.equal(first.versions.runtime, lock.runtimeVersion);
   assert.equal(first.versions.vue, '3.5.42');
-  for (const item of lock.packages) assert.equal(first.versions[item.name], item.version);
+  const runtimePackages = ['@workbench/ui-vue3', 'huawei-partner-ai-ui'];
+  for (const name of runtimePackages) {
+    const item = lock.packages.find((pin) => pin.name === name);
+    assert.equal(first.versions[name], item.version);
+    assert.ok(first.versions._generated.includes(`${name}@${item.version}(${item.sourceCommit})`));
+  }
+  assert.equal(Object.hasOwn(first.versions, 'huawei-partner-portal-ui'), false);
   assert.equal(Object.keys(first.versions)[0], '_generated');
-  for (const item of lock.packages)
-    assert.ok(
-      first.versions._generated.includes(`${item.name}@${item.version}(${item.sourceCommit})`),
-    );
   assert.deepEqual(
     first.files.map((file) => path.basename(file)),
     ['partner-ui-runtime.css', 'partner-ui-runtime.js', 'versions.json'],

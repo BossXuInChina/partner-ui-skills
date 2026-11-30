@@ -37,6 +37,9 @@ importers:
       huawei-partner-ai-ui:
         specifier: file:vendor/huawei-partner-ai-ui-0.3.1-dev.20261121.1.tgz
         version: file:vendor/huawei-partner-ai-ui-0.3.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3))
+      huawei-partner-portal-ui:
+        specifier: file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz
+        version: file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz(@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))
       markdown-it:
         specifier: 14.3.3
         version: 14.3.3
@@ -1190,6 +1193,14 @@ packages:
     version: 0.3.1-dev.20261121.1
     engines: {node: '>=22.12.0'}
     peerDependencies:
+      vue: 3.5.42
+
+  huawei-partner-portal-ui@file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz:
+    resolution: {integrity: sha512-nXH2Dhi2BlIjHY0m9JuqHzOyi/OwYTDqWiaQ31CLEWV9OiFsKq0sl002f5/DdY6eZeW5xmLOvP6RNOD1Z52DvA==, tarball: file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz}
+    version: 0.3.0-dev.20261121.1
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@workbench/ui-vue3': ^0.5.0 || ^0.5.1-dev.0
       vue: 3.5.42
 
   iconv-lite@0.6.3:
@@ -3992,6 +4003,11 @@ snapshots:
       '@opentiny/tiny-robot-svgs': 0.3.5(vue@3.5.42(typescript@5.9.3))
       dompurify: 3.4.17
       markdown-it: 14.3.3
+      vue: 3.5.42(typescript@5.9.3)
+
+  huawei-partner-portal-ui@file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz(@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3)):
+    dependencies:
+      '@workbench/ui-vue3': file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3))
       vue: 3.5.42(typescript@5.9.3)
 
   iconv-lite@0.6.3:

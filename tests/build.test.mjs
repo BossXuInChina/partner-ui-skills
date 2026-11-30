@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { checkGenerated, writeGenerated } from '../build/generated.mjs';
+import { generatePortalReferences } from '../build/portal-references.mjs';
 import {
   loadPinnedPackages,
   packRoot,
@@ -31,9 +32,9 @@ function fixture(run) {
     rmSync(root, { recursive: true, force: true });
   }
 }
-test('the real pinned archives supply both identities and their actual metadata capabilities', () => {
+test('the real pinned archives supply all identities and their actual metadata capabilities', () => {
   const { packages } = loadPinnedPackages();
-  assert.equal(packages.length, 2);
+  assert.equal(packages.length, 3);
   assert.equal(
     packages[0].componentsSchemaSha256,
     '43dfeb418e57f1ab635eafbf5cc6e3c560b6448fc37ecf7b192026ada713faa1',
@@ -52,6 +53,59 @@ test('the real pinned archives supply both identities and their actual metadata 
     Boolean(ai.manifest.exports?.['./components.json']),
   );
 });
+
+test('Portal references follow the locked public declarations and Workbench aliases', () => {
+  const { packages } = loadPinnedPackages();
+  const portal = packages.find((entry) => entry.name === 'huawei-partner-portal-ui');
+  const workbench = packages.find((entry) => entry.name === '@workbench/ui-vue3');
+  const { files, entries } = generatePortalReferences(portal, workbench);
+  const catalog = JSON.parse(files.get('portal/api.json'));
+  assert.deepEqual(catalog.package, {
+    name: portal.name,
+    version: portal.version,
+    sourceCommit: portal.sourceCommit,
+    sha256: portal.sha256,
+  });
+  const asset = (id) => catalog.assets.find((item) => item.id === id);
+  assert.equal(asset('portal-site-layout').api.props.tabs.required, true);
+  assert.ok(asset('portal-floor').api.events.some(({ name }) => name === 'update:modelValue'));
+  assert.ok(asset('portal-hero').api.slots.some(({ name }) => name === 'media'));
+  assert.equal(asset('portal-button').workbenchAsset, 'wb-button');
+  assert.equal(asset('portal-avatar-group').api.props.items.type, 'AvatarGroupItem[]');
+  assert.equal(asset('portal-demo-site').moduleName, portal.name + '/demo');
+  assert.ok(entries.find(({ id }) => id === 'portal-floor').searchAliases.includes('update:modelValue'));
+  assert.deepEqual(
+    Object.fromEntries(['layout', 'floor', 'alias', 'demo', 'helper'].map((category) => [
+      category, catalog.assets.filter((item) => item.category === category).length,
+    ])),
+    { layout: 2, floor: 13, alias: 96, demo: 1, helper: 1 },
+  );
+});
+
+test('Portal lock rejects a matching-version archive built from a different Workbench commit', () =>
+  fixture((root) => {
+    cpSync(resolve(packRoot, 'vendor'), resolve(root, 'vendor'), { recursive: true });
+    for (const name of ['source.lock.json', 'package.json'])
+      cpSync(resolve(packRoot, name), resolve(root, name));
+    const lockFile = resolve(root, 'source.lock.json');
+    const lock = json(lockFile);
+    const pin = lock.packages.find((entry) => entry.name === 'huawei-partner-portal-ui');
+    const archive = resolve(root, pin.tarball);
+    const unpack = resolve(root, 'unpack');
+    mkdirSync(unpack);
+    execFileSync('tar', ['-xzf', archive, '-C', unpack]);
+    const manifest = json(resolve(unpack, 'package/package.json'));
+    const exported = manifest.exports['./release.json'];
+    const releaseFile = resolve(unpack, 'package', typeof exported === 'string' ? exported : exported.import);
+    const release = json(releaseFile);
+    release.workbench.sourceCommit = 'a'.repeat(40);
+    writeFileSync(releaseFile, JSON.stringify(release));
+    execFileSync('tar', ['-czf', archive, '-C', unpack, 'package']);
+    pin.sha256 = sha256(readFileSync(archive));
+    writeFileSync(lockFile, JSON.stringify(lock));
+    assert.throws(() => loadPinnedPackages(root), /Portal must match its build-time Workbench identity/);
+  }));
+
 test('lock verification rejects archive tampering, identity changes and dependency bypasses', () =>
   fixture((root) => {
     cpSync(resolve(packRoot, 'vendor'), resolve(root, 'vendor'), {
@@ -224,6 +278,12 @@ test('self-contained archives keep source and lockfiles while excluding installe
         writeFileSync(resolve(folder, 'assets/harness', name, 'private-output.txt'), name);
       }
     }
+    const vueTemplates = resolve(root, 'skills/partner-ui-vue3/assets/templates');
+    for (const template of ['workbench-list', 'portal-role-learning']) {
+      const folder = resolve(vueTemplates, template);
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(resolve(folder, 'Page.vue'), '<template><main /></template>');
+    }
     const canvas = resolve(root, 'skills/design-requirement-canvas');
     mkdirSync(resolve(canvas, 'scripts/__pycache__'), { recursive: true });
     mkdirSync(resolve(canvas, 'tests/.out'), { recursive: true });
@@ -279,6 +339,11 @@ test('self-contained archives keep source and lockfiles while excluding installe
       assert.ok(members.includes(skill + '/assets/harness/src/main.ts'));
       assert.ok(members.includes(skill + '/pnpm-lock.yaml'));
       assert.ok(members.includes(skill + '/vendor/input.tgz'));
+      if (skill === 'partner-ui-vue3') {
+        assert.ok(members.includes(skill + '/assets/templates/portal-role-learning/Page.vue'));
+        assert.ok(members.includes(skill + '/assets/harness/src/templates/workbench-list/Page.vue'));
+        assert.ok(!members.includes(skill + '/assets/harness/src/templates/portal-role-learning/Page.vue'));
+      }
       assert.ok(!members.some((name) => name.includes('private-output.txt')));
     }
   }));

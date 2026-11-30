@@ -136,7 +136,11 @@ export function queryAssets(skillRoot, argv) {
     ...(options['--paths'] ? { referenceBase: 'references/' } : {}),
     query: options['--query'], matchMode, total: entries.length, offset, limit,
     nextOffset: nextOffset < entries.length ? nextOffset : null,
-    ...(entries.length ? {} : { hint: zeroHint }),
+    ...(entries.length ? {} : {
+      hint: options['--package'] === 'huawei-partner-portal-ui' && existsSync(resolve(root, 'portal/index.md'))
+        ? 'No match. This does not prove the asset is missing. Retry with the export or API name, or read references/portal/index.md.'
+        : zeroHint,
+    }),
     items: [],
   }, null, 2);
   return (items.length ? head.slice(0, -4) + '[\n    ' + items.join(',\n    ') + '\n  ]\n}' : head) + '\n';

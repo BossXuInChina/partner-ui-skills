@@ -40,7 +40,7 @@ function archiveJSON(tarball) {
   return documents;
 }
 function packageInputs() {
-  return lock.packages.map((entry) => {
+  return lock.packages.filter((entry) => entry.name !== 'huawei-partner-portal-ui').map((entry) => {
     const files = archiveJSON(entry.tarball);
     const metadata = {};
     for (const name of ['components', 'usage', 'tokens', 'icons', 'release']) {

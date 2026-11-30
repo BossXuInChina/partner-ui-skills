@@ -1,0 +1,27 @@
+{
+  "name": "portal-role-learning-demo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "build": "pnpm run typecheck && vite build",
+    "build:standalone-html": "node build-standalone-html.mjs",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@workbench/ui-vue3": "file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz",
+    "huawei-partner-portal-ui": "file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz",
+    "vue": "3.5.42",
+    "vue-router": "4.6.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.8",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vitest": "5.0.5",
+    "vue-tsc": "3.3.11"
+  }
+}

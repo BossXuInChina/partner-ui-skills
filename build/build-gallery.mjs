@@ -49,7 +49,7 @@ export async function buildGallery({ root, lock, packages, outDir }) {
   const catalog = [],
     examples = new Map();
   for (const pkg of packages) {
-    for (const [id, asset] of Object.entries(pkg.metadata.components.assets)) {
+    for (const [id, asset] of Object.entries(pkg.metadata.components?.assets ?? {})) {
       const usage = pkg.metadata.usage?.assets?.[id];
       const candidate = usage?.usageExamples?.find(
         (e) => e.portability === 'portable' && typeof e.code === 'string',

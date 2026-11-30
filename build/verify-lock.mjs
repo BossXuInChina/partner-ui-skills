@@ -5,7 +5,9 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const packRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const names = ['@workbench/ui-vue3', 'huawei-partner-ai-ui'];
+const workbenchName = '@workbench/ui-vue3';
+const portalName = 'huawei-partner-portal-ui';
+const names = [workbenchName, 'huawei-partner-ai-ui', portalName];
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 export const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const fail = (message) => {
@@ -50,7 +52,7 @@ function validateIdentity(entry, manifest, metadata) {
       fail('metadata identity ' + entry.name + '/' + name);
   }
   if (
-    entry.name === names[0] &&
+    entry.name === workbenchName &&
     !['components', 'usage', 'tokens', 'icons', 'release'].every((name) => metadata[name])
   )
     fail('Workbench consumer metadata is incomplete');
@@ -120,7 +122,7 @@ export function loadPinnedPackages(root = packRoot) {
     !Array.isArray(lock.packages) ||
     JSON.stringify(lock.packages.map((p) => p.name).sort()) !== JSON.stringify([...names].sort())
   )
-    fail('exactly the two declared package identities are required');
+    fail('exactly the declared Workbench, AI UI and Portal identities are required');
   const schemaPin = lock.componentsSchemaSha256;
   if (
     schemaPin !== undefined &&
@@ -158,6 +160,27 @@ export function loadPinnedPackages(root = packRoot) {
       if (member) metadata[name] = archiveJSON(tarball, member, members);
     }
     validateIdentity(entry, packaged, metadata);
+    const verified = {
+      ...entry,
+      manifest: packaged,
+      metadata,
+      readDeclaration(member) {
+        if (!member.endsWith('.d.ts')) fail('declaration path required');
+        return archiveBytes(tarball, member, members).toString('utf8');
+      },
+    };
+    if (entry.name === portalName) {
+      const workbench = lock.packages.find((item) => item.name === workbenchName);
+      const builtWith = metadata.release.workbench;
+      if (
+        !builtWith ||
+        builtWith.packageName !== workbench.name ||
+        builtWith.version !== workbench.version ||
+        builtWith.sourceCommit !== workbench.sourceCommit
+      )
+        fail('Portal must match its build-time Workbench identity');
+      return verified;
+    }
     if (schemaPin !== undefined) {
       const member = exportedDocument(packaged, 'components.schema');
       if (!member) fail('missing components schema export ' + entry.name);
@@ -174,14 +197,12 @@ export function loadPinnedPackages(root = packRoot) {
       }
       validateComponentsCatalog(metadata.components);
       return {
-        ...entry,
-        manifest: packaged,
-        metadata,
+        ...verified,
         componentsSchema,
         componentsSchemaSha256,
       };
     }
-    return { ...entry, manifest: packaged, metadata };
+    return verified;
   });
   return { lock, packages };
 }
