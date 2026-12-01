@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.3.2-preview.20261201.1 · 2026-12-01
+
+- 为更新后的共享消费锁和打包内容分配预览版本，页面运行时沿用 Workbench 和 AI UI。
+
 ## 0.1.0 · 2026-10-31
 
 首次独立 Skill 交付。两个 Skill 消费同一 source.lock 固定的公开 Workbench 与 AI UI 包，保留来源资格、完整 commit 和 SHA-256。

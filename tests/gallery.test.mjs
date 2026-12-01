@@ -25,7 +25,7 @@ test('gallery uses locked metadata, preserves case semantics and renders officia
     const result = await buildGallery({ root, lock, packages, outDir });
     assert.equal(
       result.metrics.entries,
-      packages.reduce((n, p) => n + Object.keys(p.metadata.components.assets).length, 0),
+      packages.reduce((n, p) => n + Object.keys(p.metadata.components?.assets ?? {}).length, 0),
     );
     assert.ok(result.metrics.previews > 0);
     assert.equal(

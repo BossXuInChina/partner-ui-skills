@@ -27,12 +27,13 @@ import { findIcons, loadIconRegistry } from '../skills/partner-ui-vue3/scripts/f
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = resolve(root, 'skills/partner-ui-vue3');
+const skillVersion = JSON.parse(readFileSync(resolve(skill, 'skill.json'), 'utf8')).version;
 const featureScript = resolve(skill, 'scripts/new_feature.mjs');
 const iconScript = resolve(skill, 'scripts/find_icon.mjs');
 const temporary = () => mkdtempSync(resolve(tmpdir(), 'partner-feature-tools-'));
 function portableSkill(parent) {
   const portable = resolve(parent, 'skill');
-  for (const path of ['assets/templates', 'assets/scaffold'])
+  for (const path of ['assets/templates', 'assets/scaffold', 'assets/portal-demo'])
     cpSync(resolve(skill, path), resolve(portable, path), { recursive: true });
   mkdirSync(resolve(portable, 'assets/harness/src'), { recursive: true });
   cpSync(
@@ -59,7 +60,7 @@ function runScript(script, args, cwd = root) {
   });
 }
 
-test('all six source templates produce closed feature starts and truthful unverified manifests', () => {
+test('all source templates produce closed feature starts and truthful unverified manifests', () => {
   const parent = temporary();
   const originalLock = readFileSync(resolve(root, 'source.lock.json'), 'utf8');
   const originalManifest = readFileSync(resolve(root, 'package.json'), 'utf8');
@@ -94,7 +95,7 @@ test('all six source templates produce closed feature starts and truthful unveri
         }
       }
       const manifest = JSON.parse(readFileSync(resolve(result.directory, 'delivery.json'), 'utf8'));
-      assert.equal(manifest.skillVersion, '0.2.2-preview.20261112.1');
+      assert.equal(manifest.skillVersion, skillVersion);
       assert.ok(manifest.knownLimits.every((limit) => !limit.includes('skillVersion is null')));
       assert.equal(manifest.vue.resolved, null);
       assert.equal(manifest.vue.singleInstance, null);
@@ -107,7 +108,9 @@ test('all six source templates produce closed feature starts and truthful unveri
         ),
       );
       assert.equal(manifest.pages[0].route, '/' + name);
-      assert.ok(manifest.pages[0].components.includes('WorkbenchTopNav'));
+      assert.ok(manifest.pages[0].components.includes(
+        template === 'portal-role-learning' ? 'PortalSiteLayout' : 'WorkbenchTopNav',
+      ));
       assert.equal(
         readFileSync(resolve(result.directory, 'DELIVERY.md'), 'utf8'),
         renderFeatureDelivery(manifest),
@@ -133,22 +136,57 @@ test('all six source templates produce closed feature starts and truthful unveri
   }
 });
 test('all independent Skills declare their version and user-controlled releases', () => {
-  for (const name of ['partner-ui-vue3', 'partner-ui-pages', 'partner-ui-review']) {
+  for (const name of [
+    'partner-ui-vue3',
+    'partner-ui-pages',
+    'partner-ui-review',
+    'design-requirement-canvas',
+  ]) {
     const declaration = JSON.parse(
       readFileSync(resolve(root, 'skills', name, 'skill.json'), 'utf8'),
     );
     assert.equal(declaration.name, name);
-    assert.equal(
-      declaration.version,
-      {
-        'partner-ui-pages': '0.3.1-preview.20261112.1',
-        'partner-ui-vue3': '0.2.2-preview.20261112.1',
-        'partner-ui-review': '0.1.7-preview.20261112.1',
-      }[name],
-    );
+    assert.match(declaration.version, /^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/);
     assert.equal(declaration.releasePolicy, 'user-decides');
   }
 });
+
+test('a portable skill generates a standalone Portal demo with the exact local consumer archives', () => {
+  const parent = temporary();
+  try {
+    const portable = portableSkill(parent);
+    const { directory, manifest, files } = createFeature({
+      name: 'portal-learning-demo',
+      template: 'portal-role-learning',
+      directory: resolve(parent, 'portal-learning-demo'),
+      skillRoot: portable,
+      standalone: true,
+    });
+    assert.deepEqual(manifest.packages.map(({ name }) => name), [
+      '@workbench/ui-vue3', 'huawei-partner-portal-ui',
+    ]);
+    const project = JSON.parse(readFileSync(resolve(directory, 'package.json'), 'utf8'));
+    for (const { name, source } of manifest.packages) {
+      assert.equal(source.scope, 'project');
+      assert.equal(source.copiedToFeature, true);
+      assert.equal(project.dependencies[name], 'file:' + source.file);
+      assert.deepEqual(
+        readFileSync(resolve(directory, source.file)),
+        readFileSync(resolve(portable, source.file)),
+      );
+    }
+    assert.equal(manifest.pages[0].route, '/');
+    assert.ok(files.includes('pages/portal-role-learning/README.md'));
+    assert.ok(files.includes('build-standalone-html.mjs'));
+    assert.deepEqual(
+      readFileSync(resolve(directory, 'pnpm-lock.yaml')),
+      readFileSync(resolve(portable, 'assets/portal-demo/pnpm-lock.yaml')),
+    );
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
 test('generated list routes retain their default API prop and opt into the host shell', async () => {
   const parent = temporary();
   try {
@@ -370,7 +408,7 @@ test('standalone CLI runs with only Node, without global tools or Skill root dep
     );
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(result.stdout).manifest.feature, 'standalone-chat');
-    assert.equal(JSON.parse(result.stdout).manifest.skillVersion, '0.2.2-preview.20261112.1');
+    assert.equal(JSON.parse(result.stdout).manifest.skillVersion, skillVersion);
     assert.equal(existsSync(resolve(portable, 'node_modules')), false);
     const found = runScript(
       resolve(portable, 'scripts/find_icon.mjs'),

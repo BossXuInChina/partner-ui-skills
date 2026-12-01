@@ -21,6 +21,13 @@
       "tarball": "vendor/huawei-partner-ai-ui-0.3.1-dev.20261121.1.tgz",
       "sha256": "e9060f1af12a0f953f00b7b12b91ac1c0ece2c635cf0ba48ebee435be716dfd1",
       "sourceCommit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    },
+    {
+      "name": "huawei-partner-portal-ui",
+      "version": "0.3.0-dev.20261121.1",
+      "tarball": "vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz",
+      "sha256": "163e8acf0bad935462397faa8c8b1b2ab339f107bbd43393bd8a2f35e4d40cd1",
+      "sourceCommit": "3f4995e3ff39527ab33113e0a12bde1f164e571f"
     }
   ],
   "componentsSchemaSha256": "43dfeb418e57f1ab635eafbf5cc6e3c560b6448fc37ecf7b192026ada713faa1"

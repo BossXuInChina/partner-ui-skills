@@ -1,6 +1,6 @@
 ---
 name: partner-ui-review
-description: 复查使用 Workbench 与 Huawei Partner AI UI 的消费页面、Vue 功能模块及转换原型，结合静态规则、浏览器测量和设计稿局部对照提供可追溯问题。仅在用户要求修复时修改页面；AI UI 库内部问题交给 partner-ai-ui-global-review，单点明确微调不启用整套流程。
+description: 复查使用 Workbench、伙伴官网 Portal 与 Huawei Partner AI UI 的消费页面、Vue 功能模块及转换原型。仅在用户要求修复时修改页面；AI UI 库内部问题交给 partner-ai-ui-global-review，单点明确微调不启用整套流程。
 ---
 
 # 伙伴页面复查
@@ -10,6 +10,8 @@ description: 复查使用 Workbench 与 Huawei Partner AI UI 的消费页面、V
 **间距先分责任层。** 正式组件/Block 内部按自身公开契约和变体核对，有意的内部 padding/光学间距不套用页面通用网格。页面排版、Demo 自建业务卡片、卡内多内容及 slot 拼装必须严格遵守现有布局规范；封装成组件不构成豁免。先读 [组合间距边界](references/composition.md)，建立有规范依据的角色/间距契约；既查 Token 合法性，也查使用位置和最终叠加距离。
 
 ## 按需核对资产
+
+复查伙伴官网、Portal 取值档或混合宿主时，读 [Portal 页面规则](references/portal.md)。以工程锁包核对 Portal 楼层和类型，并在真实路由验证取值启用、弹层和离开时的恢复。独立 HTML 按它自己的交付范围验收。
 
 使用 `node scripts/assets.mjs search --query "关键词" --limit 5` 定位组件/Block，再用 `node scripts/assets.mjs show --id <id>` 读取速查；核对变体、完整案例或更多示例时加 `--view full`。其他工作目录用脚本绝对路径。查询只读随包资料，不验证宿主版本或替代下列静态、行为和视觉检查；未知项不得猜测补齐。search 返回 0 或 `matchMode: partial` 不代表资产不存在：先换更短关键词或英文导出名重试，再查 [Workbench 索引](references/workbench/index.md) 与 [AI 包参考](references/ai-ui.md)；确认缺失后才认定页面自建合理（应标 `pui-custom`）。
 
