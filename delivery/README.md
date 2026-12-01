@@ -5,7 +5,7 @@
 当前经 Windows 和 macOS 基础使用及浏览器冒烟验证的预览包：
 
 - [partner-ui-pages](partner-ui-pages/partner-ui-pages-0.3.1-preview.20261112.1.zip)
-- [partner-ui-vue3](partner-ui-vue3/partner-ui-vue3-0.2.2-preview.20261112.1.zip)
+- [partner-ui-vue3](partner-ui-vue3/partner-ui-vue3-0.2.3-preview.20261201.1.zip) · [Windows 与 macOS 验证](https://github.com/BossXuInChina/partner-ui-skills/actions/runs/46567309331)
 - [partner-ui-review](partner-ui-review/partner-ui-review-0.1.7-preview.20261112.1.zip)
 - [design-requirement-canvas](design-requirement-canvas/design-requirement-canvas-1.1.1-preview.20261112.1.zip)
 

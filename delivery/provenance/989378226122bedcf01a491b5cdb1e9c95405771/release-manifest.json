@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0",
+  "releasePolicy": "user-decides",
+  "source": {
+    "commit": "989378226122bedcf01a491b5cdb1e9c95405771",
+    "dirty": false
+  },
+  "sourceLock": {
+    "buildDate": "2026-11-21",
+    "sha256": "7faa97d9e554489f1e0c8739492978373eaa33c22e2a96f8ed9643dbec67150d"
+  },
+  "packages": [
+    {
+      "name": "@workbench/ui-vue3",
+      "version": "0.5.1-dev.20261121.1",
+      "sha256": "df538467a1ebb9310196a544fdb50fd801dcce36e17cd0ebc0755479e917ed98",
+      "sourceCommit": "651d5bb52c6f91471c6e2269977f854ea3ef706f"
+    },
+    {
+      "name": "huawei-partner-ai-ui",
+      "version": "0.3.1-dev.20261121.1",
+      "sha256": "e9060f1af12a0f953f00b7b12b91ac1c0ece2c635cf0ba48ebee435be716dfd1",
+      "sourceCommit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    },
+    {
+      "name": "huawei-partner-portal-ui",
+      "version": "0.3.0-dev.20261121.1",
+      "sha256": "163e8acf0bad935462397faa8c8b1b2ab339f107bbd43393bd8a2f35e4d40cd1",
+      "sourceCommit": "3f4995e3ff39527ab33113e0a12bde1f164e571f"
+    }
+  ],
+  "skills": [
+    {
+      "name": "partner-ui-pages",
+      "version": "0.3.2-preview.20261201.1",
+      "file": "partner-ui-pages-0.3.2-preview.20261201.1.zip",
+      "sha256": "19204bf7b368926f6af25229569626297e32ee8434ac6cd8d994b4e70719dfdd",
+      "bytes": 40231003
+    },
+    {
+      "name": "partner-ui-vue3",
+      "version": "0.2.3-preview.20261201.1",
+      "file": "partner-ui-vue3-0.2.3-preview.20261201.1.zip",
+      "sha256": "75a8952d50bfd3f5e899b69fd845973c08e6f7f5e63c8f917347dd3215332147",
+      "bytes": 12849806
+    },
+    {
+      "name": "partner-ui-review",
+      "version": "0.1.8-preview.20261201.1",
+      "file": "partner-ui-review-0.1.8-preview.20261201.1.zip",
+      "sha256": "f360965964172ab229f03991129284026018d502af553d517ab46fa8e2539566",
+      "bytes": 12484993
+    },
+    {
+      "name": "design-requirement-canvas",
+      "version": "1.1.2-preview.20261201.1",
+      "file": "design-requirement-canvas-1.1.2-preview.20261201.1.zip",
+      "sha256": "8d2fd8ee278d9f084963b22988b5bab69780a3c01ac84cb630a7f9e16abd5a90",
+      "bytes": 111787
+    }
+  ]
+}
