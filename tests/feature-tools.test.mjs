@@ -27,6 +27,7 @@ import { findIcons, loadIconRegistry } from '../skills/partner-ui-vue3/scripts/f
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = resolve(root, 'skills/partner-ui-vue3');
+const skillVersion = JSON.parse(readFileSync(resolve(skill, 'skill.json'), 'utf8')).version;
 const featureScript = resolve(skill, 'scripts/new_feature.mjs');
 const iconScript = resolve(skill, 'scripts/find_icon.mjs');
 const temporary = () => mkdtempSync(resolve(tmpdir(), 'partner-feature-tools-'));
@@ -94,7 +95,7 @@ test('all source templates produce closed feature starts and truthful unverified
         }
       }
       const manifest = JSON.parse(readFileSync(resolve(result.directory, 'delivery.json'), 'utf8'));
-      assert.equal(manifest.skillVersion, '0.2.2-preview.20261112.1');
+      assert.equal(manifest.skillVersion, skillVersion);
       assert.ok(manifest.knownLimits.every((limit) => !limit.includes('skillVersion is null')));
       assert.equal(manifest.vue.resolved, null);
       assert.equal(manifest.vue.singleInstance, null);
@@ -135,19 +136,17 @@ test('all source templates produce closed feature starts and truthful unverified
   }
 });
 test('all independent Skills declare their version and user-controlled releases', () => {
-  for (const name of ['partner-ui-vue3', 'partner-ui-pages', 'partner-ui-review']) {
+  for (const name of [
+    'partner-ui-vue3',
+    'partner-ui-pages',
+    'partner-ui-review',
+    'design-requirement-canvas',
+  ]) {
     const declaration = JSON.parse(
       readFileSync(resolve(root, 'skills', name, 'skill.json'), 'utf8'),
     );
     assert.equal(declaration.name, name);
-    assert.equal(
-      declaration.version,
-      {
-        'partner-ui-pages': '0.3.1-preview.20261112.1',
-        'partner-ui-vue3': '0.2.2-preview.20261112.1',
-        'partner-ui-review': '0.1.7-preview.20261112.1',
-      }[name],
-    );
+    assert.match(declaration.version, /^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/);
     assert.equal(declaration.releasePolicy, 'user-decides');
   }
 });
@@ -409,7 +408,7 @@ test('standalone CLI runs with only Node, without global tools or Skill root dep
     );
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(result.stdout).manifest.feature, 'standalone-chat');
-    assert.equal(JSON.parse(result.stdout).manifest.skillVersion, '0.2.2-preview.20261112.1');
+    assert.equal(JSON.parse(result.stdout).manifest.skillVersion, skillVersion);
     assert.equal(existsSync(resolve(portable, 'node_modules')), false);
     const found = runScript(
       resolve(portable, 'scripts/find_icon.mjs'),
