@@ -1,6 +1,6 @@
 # Partner UI Skills
 
-独立的伙伴工作台消费与复查仓库：`partner-ui-pages` 用多 JS 项目制作离线原型（保留单 HTML 导出），`partner-ui-vue3` 面向 Vue 3 业务模块，`partner-ui-review` 复查消费页面，`design-requirement-canvas` 将设计大图、截图或原型整理为需求画布与页面生成交接（2026-11-08 由独立仓库并入，保留提交历史）。组件 API 资料仍只由 `source.lock.json` 锁定的两个发布包生成；组件按需运行时另使用显式锁定的源码补充输入，见下文。已提供独立打包、共享资料、产品模块 scaffold、六份 Vue SFC 模板及验证工程；历史三项新会话交付试验不自动代表新功能验收；本地候选包的独立版本见各 Skill 的 skill.json。
+独立的伙伴工作台消费与复查仓库：`partner-ui-pages` 用多 JS 项目制作离线原型（保留单 HTML 导出），`partner-ui-vue3` 面向 Vue 3 业务模块，`partner-ui-review` 复查消费页面，`design-requirement-canvas` 将设计大图、截图或原型整理为需求画布与页面生成交接（2026-11-08 由独立仓库并入，保留提交历史）。组件 API 来自 `source.lock.json` 锁定的 Workbench、Portal 和 AI UI。组件按需运行时另使用显式锁定的源码补充输入。Vue3 Skill 提供七份 Vue SFC 模板、产品模块 scaffold 和验证工程。历史交付试验对应各自的版本，当前 Skill 版本见各自的 `skill.json`。
 
 ```sh
 pnpm install --frozen-lockfile

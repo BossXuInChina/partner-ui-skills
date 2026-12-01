@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 0.2.3-preview.20261201.1 · 2026-12-01
+
+- 锁定与 Workbench 构建来源一致的 Portal 消费包，加入官网组件 API 与 `portal-role-learning` 模板。
+- 可从独立 Skill 生成包含冻结依赖的 Portal 学习 Demo，支持 Vue 3 构建及离线单 HTML。
+
 ## 0.1.0 · 2026-10-31
 
 首次独立 Skill 交付。两个 Skill 消费同一 source.lock 固定的公开 Workbench 与 AI UI 包，保留来源资格、完整 commit 和 SHA-256。
