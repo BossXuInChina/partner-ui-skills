@@ -190,6 +190,15 @@
       "sha256": "5e2c3ac4a989e15195d690eaa2d981fba6a9564a0347fe18b0102db9e9750e2a",
       "origin": "validated-build",
       "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3",
+      "version": "0.2.3-preview.20261201.1",
+      "file": "partner-ui-vue3/partner-ui-vue3-0.2.3-preview.20261201.1.zip",
+      "bytes": 12849806,
+      "sha256": "75a8952d50bfd3f5e899b69fd845973c08e6f7f5e63c8f917347dd3215332147",
+      "origin": "validated-build",
+      "provenance": "provenance/989378226122bedcf01a491b5cdb1e9c95405771/release-manifest.json"
     }
   ]
 }
