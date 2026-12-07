@@ -1,0 +1,91 @@
+export const workbenchGroups = [
+  {
+    id: 'basic',
+    label: '基础类',
+    assets: [
+      ['wb-button', '按钮 Button'],
+      ['wb-scrollbar', '滚动条 Scrollbar'],
+      ['wb-input', '输入框 Input'],
+      ['wb-search', '搜索框 Search'],
+      ['wb-link', '文本链接 Link'],
+      ['wb-floating-button', '悬浮按钮 FloatingButton'],
+    ],
+  },
+  {
+    id: 'container',
+    label: '容器类',
+    assets: [
+      ['wb-drawer', '抽屉 Drawer'],
+      ['wb-modal', '对话框 Modal'],
+      ['wb-collapse', '折叠面板 Collapse'],
+      ['wb-card', '卡片 Card'],
+      ['wb-carousel', '走马灯 Carousel'],
+    ],
+  },
+  {
+    id: 'entry',
+    label: '录入类',
+    assets: [
+      ['wb-form', '表单 Form'],
+      ['wb-select', '选择器 Select'],
+      ['wb-cascader', '级联选择器 Cascader'],
+      ['wb-transfer', '穿梭框 Transfer'],
+      ['wb-date-picker', '日期选择器 DatePicker'],
+      ['wb-time-picker', '时间选择器 TimePicker'],
+      ['wb-image-upload', '图片上传 ImageUpload'],
+      ['wb-upload', '文件上传 Upload'],
+
+      ['wb-radio', '单选框 Radio'],
+      ['wb-button-radio-group', '按钮单选组 Button Radio Group'],
+      ['wb-checkbox', '复选框 Checkbox'],
+      ['wb-number-count', '数字计数器 NumberCount'],
+      ['wb-rating', '评分 Rating'],
+      ['wb-slider', '滑动条 Slider'],
+      ['wb-switch', '开关 Switch'],
+    ],
+  },
+  {
+    id: 'navigation',
+    label: '导航类',
+    assets: [
+      ['wb-breadcrumb', '面包屑 Breadcrumb'],
+      ['wb-pagination', '分页器 Pagination'],
+      ['wb-tabs', '页签 Tabs'],
+      ['wb-steps', '步骤条 Steps'],
+      ['wb-footer', '页脚 Footer'],
+      ['wb-dropdown', '下拉菜单 Dropdown'],
+      ['wb-top-nav', '顶部导航 Top Navigation'],
+      ['wb-side-navigation', '侧边导航 Side Navigation'],
+    ],
+  },
+  // Planned entries stay hidden until their corresponding Catalog asset is approved.
+  {
+    id: 'display',
+    label: '展示类',
+    assets: [
+      ['wb-tag', '标签 Tag'],
+      ['wb-table', '表格 Table'],
+      ['wb-badge', '徽标 Badge'],
+      ['wb-tree', '结构树 Tree'],
+      ['wb-timeline', '时间轴 Timeline'],
+      ['wb-avatar', '头像 Avatar'],
+    ],
+  },
+  // Entries become visible only after the corresponding asset is approved in Catalog.
+  {
+    id: 'feedback',
+    label: '反馈类',
+    assets: [
+      ['wb-popover', '气泡框 Popover'],
+      ['wb-tooltip', '文字提示 Tooltip'],
+      ['wb-popconfirm', '气泡确认框 Popconfirm'],
+      ['wb-message', '全局提示 Message'],
+      ['wb-notification', '通知提醒 Notification'],
+      ['wb-alert', '警告提示 Alert'],
+      ['wb-loading', '加载 Loading'],
+      ['wb-skeleton', '骨架屏 Skeleton'],
+      ['wb-feedback-dialog', '反馈对话框 Feedback Dialog'],
+      ['wb-empty-state', '空状态 Empty'],
+    ],
+  },
+];

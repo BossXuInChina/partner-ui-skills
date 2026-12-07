@@ -1,1 +1,0 @@
-import{$ as l,Da as n,ba as o,o as r,q as a}from"./chunk-YZ76NGUX.js";import"./chunk-WOT6VMZA.js";var m={__name:"wb-tag",setup(c){let e=r(!1);return(s,t)=>(l(),o(a(n),{label:"已归档",variant:"basic",interactive:"",selected:e.value,onSelect:t[0]||(t[0]=u=>e.value=!e.value)},null,8,["selected"]))}};export{m as default};

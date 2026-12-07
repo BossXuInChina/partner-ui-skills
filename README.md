@@ -97,7 +97,11 @@ node scripts/emit_project.mjs ./my-demo --components --page partners
 
 ## 从包生成的 Partner UI 图库
 
-`pnpm generate` 刷新锁包参考、原型 runtime 与图库；`pnpm build` 验证漂移并打包。`pnpm gallery:serve` 在本地 HTTP 服务浏览生成的 `shared/gallery`，静态产物也随三个 Skill 放入 `assets/gallery`。图库代码只维护通用浏览器，不维护组件清单；76 个当前条目及 API 均由锁包生成。案例 controls 与公开 props 分别保存，不对未推导项编造默认预览。
+`pnpm generate` 刷新锁包参考、原型运行时和消费 Studio。`pnpm gallery:serve` 启动 HTTP Studio，安装包内可运行 `node scripts/serve_studio.mjs`。离线入口位于 `assets/studio/studio-standalone.html`，可用 Chromium 双击打开。
+
+Studio 沿用 Workbench Preview Studio `4dbf0b7d` 的四栏壳、目录分组、控件与语义样式。最左栏切换 77 个 Workbench、22 个 AI UI 二期与 GenUI、15 个 Portal 楼层。右栏根据正式包声明生成参数控件，使用真实组件渲染实例。浮层挂载在画布 iframe 内，整页预览继承编辑值、主题、取值方案和预设。离线文件复用同一份样式与脚本负载，在页内展开整页舞台。
+
+HarmonyOS Sans 使用 Workbench Studio 随附的原始字体。授权文本随 `assets/studio/FONT-LICENSE.txt` 和离线 HTML 一并分发。
 
 两包的 `components.schema.json` 原始字节由 source.lock.componentsSchemaSha256 校验。维护仓仍是组件规范源头，消费参考和图库只使用 vendor 的发布产物；源码补充仅用于可复现的组件资源编译，不扩展公开 API 或晋升资格。
 

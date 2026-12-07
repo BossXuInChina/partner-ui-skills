@@ -1,0 +1,392 @@
+<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { WorkbenchButton, WorkbenchIcon, WorkbenchLink } from '@workbench/ui-vue3';
+import AssetDocumentation from './AssetDocumentation.vue';
+import PreviewControls from './PreviewControls.vue';
+import PreviewFrame from './PreviewFrame.vue';
+import PreviewIntro from './PreviewIntro.vue';
+import StudioPanel from './StudioPanel.vue';
+import StudioPanelToggle from './StudioPanelToggle.vue';
+import { assetById, assetCategory, assetGroups, assetTitle, matchesAsset, packageOf, packages, views } from './catalog.js';
+import {
+  applyEnvironment, configuredProps, defaultWidth, environmentGroup, inspectorScenario,
+  overlayIds, propSpecs, readConfig, statesFor, validProp, writeConfig,
+} from './configuration.js';
+import { portableCode } from './portable-code.js';
+
+const url = new URL(location.href);
+const offline = typeof window.__PUI_STUDIO_FRAME__ === 'function';
+const selected = ref(readConfig(url));
+const canvasWidth = ref(selected.value.width ?? defaultWidth);
+const revision = ref(0);
+const asset = computed(() => assetById(selected.value.id));
+const pkg = computed(() => packageOf(asset.value));
+const overlayAsset = computed(() => overlayIds.has(asset.value.id));
+const renderView = computed(() => ['preview', 'variants'].includes(selected.value.view));
+const frameConfig = computed(() => ({ ...selected.value, revision: revision.value }));
+
+const compact = matchMedia('(max-width: 1079px)');
+const narrow = matchMedia('(max-width: 740px)');
+const compactShell = ref(compact.matches);
+const narrowShell = ref(narrow.matches);
+const libraryCollapsed = ref(narrow.matches);
+const inspectorCollapsed = ref(compact.matches);
+
+const category = ref('all');
+const search = ref('');
+const collapsedGroups = ref(new Set());
+const lastAsset = new Map([[pkg.value.id, asset.value.id]]);
+const searched = computed(() => pkg.value.assets.filter((entry) => matchesAsset(entry, search.value)));
+const groups = computed(() => assetGroups(pkg.value,
+  searched.value.filter((entry) => category.value === 'all' || assetCategory(pkg.value, entry) === category.value)));
+const categoryCount = (id) => searched.value.filter((entry) => id === 'all' || assetCategory(pkg.value, entry) === id).length;
+const groupExpanded = (id) => Boolean(search.value.trim()) || !collapsedGroups.value.has(id);
+function toggleGroup(id) {
+  if (collapsedGroups.value.has(id)) collapsedGroups.value.delete(id);
+  else collapsedGroups.value.add(id);
+}
+
+const status = ref('loading');
+const searchField = ref(null);
+const libraryToggle = () => {
+  if (libraryCollapsed.value && narrowShell.value) inspectorCollapsed.value = true;
+  libraryCollapsed.value = !libraryCollapsed.value;
+};
+const inspectorToggle = () => {
+  if (inspectorCollapsed.value && narrowShell.value) libraryCollapsed.value = true;
+  inspectorCollapsed.value = !inspectorCollapsed.value;
+};
+
+function updateConfig(update) {
+  selected.value = { ...selected.value, ...update };
+}
+function setAsset(entry, packageChanged = false) {
+  if (entry.id !== selected.value.id) {
+    const state = statesFor(entry)[0].id;
+    const next = { id: entry.id, state, props: configuredProps(entry, state), view: 'preview' };
+    if (packageChanged) next.valueProfile = packageOf(entry).id === 'portal' ? 'portal' : 'workbench';
+    updateConfig(next);
+    lastAsset.set(packageOf(entry).id, entry.id);
+    status.value = 'loading';
+    revision.value += 1;
+  }
+  if (!packageChanged && narrowShell.value) libraryCollapsed.value = true;
+}
+function switchPackage(next) {
+  if (next.id === pkg.value.id) return;
+  search.value = '';
+  category.value = 'all';
+  collapsedGroups.value = new Set();
+  setAsset(assetById(lastAsset.get(next.id) ?? next.first), true);
+}
+async function moveView(event, index) {
+  const direction = { ArrowLeft: -1, ArrowRight: 1 };
+  if (!(event.key in direction) && !['Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const target = event.key === 'Home' ? 0 : event.key === 'End' ? views.length - 1
+    : (index + direction[event.key] + views.length) % views.length;
+  const view = views[target].id;
+  updateConfig({ view });
+  await nextTick();
+  document.getElementById('preview-tab-' + view)?.focus();
+}
+
+const scenario = computed(() => inspectorScenario(asset.value, selected.value.state));
+const controls = computed(() => ({
+  ...selected.value.props,
+  'viewport-width': canvasWidth.value,
+  theme: selected.value.theme,
+  profile: selected.value.valueProfile,
+}));
+function updateControls(values) {
+  canvasWidth.value = values['viewport-width'];
+  const specs = propSpecs(asset.value);
+  updateConfig({
+    theme: values.theme,
+    valueProfile: values.profile,
+    width: selected.value.width === null ? null : canvasWidth.value,
+    props: Object.fromEntries(Object.entries(values).filter(([name, value]) =>
+      Object.hasOwn(specs, name) && validProp(specs[name], value))),
+  });
+}
+function selectState(state) {
+  updateConfig({ state, props: configuredProps(asset.value, state) });
+  revision.value += 1;
+}
+function reset() {
+  const state = statesFor(asset.value)[0].id;
+  canvasWidth.value = defaultWidth;
+  updateConfig({
+    state, props: configuredProps(asset.value, state), width: null, theme: 'light',
+    valueProfile: pkg.value.id === 'portal' ? 'portal' : 'workbench',
+  });
+  revision.value += 1;
+}
+function rendererProp({ id, revision: renderedRevision, name, value }) {
+  if (selected.value.id !== id || revision.value !== renderedRevision ||
+    !validProp(propSpecs(asset.value)[name], value)) return;
+  updateConfig({ props: { ...selected.value.props, [name]: value } });
+}
+function rendererStatus({ id, revision: renderedRevision }) {
+  if (selected.value.id === id && revision.value === renderedRevision) status.value = 'ready';
+}
+
+const code = computed(() => portableCode(asset.value, selected.value.props, selected.value.valueProfile));
+const copyState = ref('');
+const copyLabel = computed(() => copyState.value === 'code' ? '已复制' : '复制导入代码');
+let copyTimer;
+
+async function copy(kind, value) {
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const currentFocus = document.activeElement;
+    const element = document.createElement('textarea');
+    element.className = 'sr-only';
+    element.value = value;
+    document.body.append(element);
+    element.select();
+    const copied = document.execCommand('copy');
+    element.remove();
+    currentFocus?.focus();
+    if (!copied) {
+      copyState.value = 'failed';
+      return;
+    }
+  }
+  copyState.value = kind;
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => (copyState.value = ''), 1600);
+}
+function copyLink() {
+  copy('link', writeConfig(new URL(location.href), selected.value).href);
+}
+
+const pageUrl = computed(() => {
+  const page = writeConfig(new URL('./renderer.html', url), { ...selected.value, view: 'preview' });
+  page.searchParams.set('standalone', '1');
+  return page.href;
+});
+const fullConfig = ref(null);
+const fullDialog = ref(null);
+const returnButton = ref(null);
+let fullTrigger;
+
+async function openFullStage(event) {
+  fullTrigger = event?.currentTarget ?? document.activeElement;
+  fullConfig.value = { ...frameConfig.value, view: 'preview', fullscreen: true };
+  await nextTick();
+  fullDialog.value?.showModal();
+  returnButton.value?.focus();
+}
+function closeFullStage() {
+  fullDialog.value?.close();
+  fullConfig.value = null;
+  fullTrigger?.focus();
+}
+
+const drawerOpen = computed(() => compactShell.value && !inspectorCollapsed.value || narrowShell.value && !libraryCollapsed.value);
+function closeDrawer() {
+  if (compactShell.value && !inspectorCollapsed.value) inspectorToggle();
+  else if (narrowShell.value && !libraryCollapsed.value) libraryToggle();
+}
+function onMediaChange() {
+  if (compact.matches !== compactShell.value) inspectorCollapsed.value = compact.matches;
+  if (narrow.matches !== narrowShell.value) libraryCollapsed.value = narrow.matches;
+  compactShell.value = compact.matches;
+  narrowShell.value = narrow.matches;
+}
+function onKeydown(event) {
+  if (event.key === 'Escape' && !fullConfig.value) {
+    if (drawerOpen.value) closeDrawer();
+    else if (document.activeElement === searchField.value) search.value = '';
+  } else if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+    !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    event.preventDefault();
+    if (libraryCollapsed.value) libraryToggle();
+    nextTick(() => searchField.value?.focus());
+  }
+}
+
+watch(selected, (value) => {
+  applyEnvironment(value);
+  // Share the current configuration while keeping packaged/file hosts usable when
+  // their embedding context disallows replacing browser history.
+  try { history.replaceState(null, '', writeConfig(new URL(location.href), value)); } catch { /* Embedded viewer */ }
+}, { immediate: true });
+
+onMounted(() => {
+  compact.addEventListener('change', onMediaChange);
+  narrow.addEventListener('change', onMediaChange);
+  window.addEventListener('keydown', onKeydown);
+  if (offline && url.searchParams.get('standalone') === '1') openFullStage();
+});
+onBeforeUnmount(() => {
+  compact.removeEventListener('change', onMediaChange);
+  narrow.removeEventListener('change', onMediaChange);
+  window.removeEventListener('keydown', onKeydown);
+  clearTimeout(copyTimer);
+});
+</script>
+
+<template>
+  <div class="studio-shell" :class="{
+    'compact-shell': compactShell, 'narrow-shell': narrowShell,
+    'library-collapsed': libraryCollapsed, 'inspector-collapsed': inspectorCollapsed,
+  }" :data-library-mode="'release'" :data-library-version="pkg.version" :data-package="pkg.id">
+    <aside class="primary-rail" aria-label="伙伴 UI 消费包">
+      <span class="brand-mark" title="Partner UI Consumer Studio">P</span>
+      <nav class="workspace-switcher" aria-label="消费包">
+        <button v-for="item in packages" :key="item.id" type="button" :data-package="item.id"
+          :class="{ active: pkg.id === item.id }" :aria-current="pkg.id === item.id ? 'page' : undefined"
+          :aria-label="item.short" :title="`${item.title} · ${item.name}@${item.version}`" @click="switchPackage(item)">
+          <WorkbenchIcon :name="item.icon" :size="16" />{{ item.short }}
+        </button>
+      </nav>
+      <div class="rail-tools">
+        <button class="icon-button" type="button" data-value-profile-toggle :data-value-profile="selected.valueProfile"
+          :aria-label="`预览取值：${selected.valueProfile === 'portal' ? 'Portal' : 'Workbench'}。点击切换`"
+          :title="`取值：${selected.valueProfile === 'portal' ? 'Portal' : 'Workbench'}`"
+          @click="updateConfig({ valueProfile: selected.valueProfile === 'portal' ? 'workbench' : 'portal' })">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-4-4" /><path d="M20 15H4l4 4" /></svg>
+        </button>
+        <button class="icon-button" type="button"
+          :aria-label="selected.theme === 'light' ? '切换到深色主题' : '切换到浅色主题'"
+          :title="selected.theme === 'light' ? '切换到深色主题' : '切换到浅色主题'"
+          @click="updateConfig({ theme: selected.theme === 'light' ? 'dark' : 'light' })">
+          <WorkbenchIcon :name="`夜间模式/尺寸=16,面性=${selected.theme === 'light' ? 'off' : 'on'}`" :size="16" />
+        </button>
+        <button class="icon-button" type="button" :aria-label="copyState === 'link' ? '已复制链接' : '复制链接'"
+          :title="copyState === 'link' ? '已复制链接' : '复制链接'" @click="copyLink">
+          <WorkbenchIcon :name="copyState === 'link' ? '/ic_public_checkmark_line' : '/ic_public_link_line#2:201'" :size="16" />
+        </button>
+        <span class="pass-indicator" role="img" aria-label="正式消费包" title="正式消费包" />
+        <span class="rail-release" data-studio-release :title="`${pkg.name}@${pkg.version}`">v{{ pkg.version }}</span>
+      </div>
+    </aside>
+    <div v-if="drawerOpen" class="studio-drawer-backdrop" aria-hidden="true" @click="closeDrawer"></div>
+
+    <StudioPanel v-show="!libraryCollapsed" id="asset-library" class="library-panel" label="资产库"
+      aria-label="设计资产库" @collapse="libraryToggle">
+      <template #header>
+        <h1>{{ pkg.library }}</h1><span class="catalog-total">{{ pkg.assets.length }} {{ pkg.unit }}</span>
+      </template>
+      <template #tools>
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          <span class="sr-only">搜索设计资产</span>
+          <input ref="searchField" v-model="search" type="search" autocomplete="off" placeholder="搜索设计资产" />
+        </label>
+        <nav class="asset-navigation" aria-label="资产分类">
+          <button v-for="item in pkg.categories" :key="item.id" class="category-row" type="button"
+            :class="{ active: item.id === category }" :aria-pressed="item.id === category" @click="category = item.id">
+            <WorkbenchIcon :name="item.icon" /><span>{{ item.label }}</span>
+            <span class="category-count">{{ categoryCount(item.id) }}</span>
+          </button>
+        </nav>
+      </template>
+      <div v-if="groups.length" class="asset-section approved-asset-groups">
+        <section v-for="group in groups" :key="group.id" class="approved-asset-group" :data-asset-group="group.id">
+          <button class="section-label-row asset-group-toggle" type="button" :aria-expanded="groupExpanded(group.id)"
+            :aria-controls="'asset-group-' + group.id" @click="toggleGroup(group.id)">
+            <span>{{ group.label }}</span>
+            <span class="asset-group-count"><span aria-hidden="true">·</span> {{ group.assets.length }}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+          <div v-show="groupExpanded(group.id)" :id="'asset-group-' + group.id" class="asset-group-items">
+            <button v-for="entry in group.assets" :key="entry.id" class="asset-row" type="button" :data-asset-id="entry.id"
+              :class="{ active: entry.id === asset.id }" :aria-current="entry.id === asset.id ? 'page' : undefined"
+              :title="`${assetTitle(entry)} · ${entry.publicImport.exportName}`" @click="setAsset(entry)">
+              <span class="asset-thumbnail" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="asset-copy"><strong>{{ assetTitle(entry) }}</strong><small>{{ entry.publicImport.exportName }}</small></span>
+              <span class="asset-state-tag is-released" :data-published-version="entry.version">v{{ entry.version }}</span>
+            </button>
+          </div>
+        </section>
+      </div>
+      <p v-else class="empty-library" role="status">没有匹配的资产。</p>
+      <template #footer>
+        <div class="library-notice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+          <p><strong>稳定消费版</strong> · 仅包含正式公开导出<br />{{ pkg.name }}@{{ pkg.version }}</p>
+        </div>
+      </template>
+    </StudioPanel>
+
+    <main class="workspace preview-workspace asset-workspace">
+      <div class="workspace-toolbar">
+        <div class="breadcrumb">
+          <StudioPanelToggle v-if="libraryCollapsed" label="资产库" controls="asset-library" @toggle="libraryToggle" />
+          <strong class="toolbar-asset-title" :title="assetTitle(asset)">{{ assetTitle(asset) }}</strong>
+        </div>
+        <nav class="preview-view-tabs" role="tablist" aria-label="预览内容">
+          <button v-for="(view, index) in views" :id="'preview-tab-' + view.id" :key="view.id"
+            type="button" role="tab" :aria-selected="selected.view === view.id"
+            :tabindex="selected.view === view.id ? 0 : -1" aria-controls="preview-view-panel"
+            @click="updateConfig({ view: view.id })" @keydown="moveView($event, index)">{{ view.label }}</button>
+        </nav>
+        <div class="toolbar-controls">
+          <WorkbenchLink v-if="!offline" :href="pageUrl" target="_blank" rel="noopener">整页预览</WorkbenchLink>
+          <WorkbenchButton v-else appearance="text" text-layout="inline" @click="openFullStage">整页预览</WorkbenchButton>
+          <StudioPanelToggle v-if="inspectorCollapsed" side="right" label="检查器" controls="asset-inspector" @toggle="inspectorToggle" />
+        </div>
+      </div>
+
+      <section id="preview-view-panel" role="tabpanel" :aria-labelledby="'preview-tab-' + selected.view"
+        class="canvas" :class="['theme-' + selected.theme, {
+          'consumer-document-canvas': !renderView,
+          'page-preview-canvas': overlayAsset && selected.view === 'preview',
+        }]" aria-label="设计资产预览画布">
+        <div v-show="renderView" class="consumer-canvas-stage">
+          <PreviewIntro v-if="overlayAsset && selected.view === 'preview'" class="page-preview-intro"
+            :title="assetTitle(asset)" :description="asset.summary || ''"
+            :scope-label="asset.publicImport.exportName" :authority-label="'v' + asset.version" authority-tone="approved" />
+          <div v-if="selected.width" class="canvas-meta"><span>目标画布 {{ selected.width }}px</span></div>
+          <div class="consumer-viewport-scroll">
+            <div class="viewport-frame" :class="{ 'has-frame-width': selected.width, 'page-preview-frame': overlayAsset && selected.view === 'preview' }"
+              :style="selected.width ? { '--consumer-frame-width': selected.width + 'px' } : null">
+              <PreviewFrame :title="`${assetTitle(asset)} Vue 3 预览`" :config="frameConfig"
+                @updated="rendererProp" @status="rendererStatus" />
+            </div>
+          </div>
+        </div>
+        <AssetDocumentation v-if="!renderView" :asset="asset" :view="selected.view" :code="code"
+          :copy-label="copyLabel" @copy="copy('code', $event)" />
+      </section>
+      <footer class="statusbar">
+        <div><span v-if="status === 'ready'" class="pass-indicator"></span>渲染器{{ status === 'ready' ? '就绪' : '载入中' }}</div>
+        <div>Vue 3 预览 · 隔离画布</div><div>{{ pkg.name }}@{{ pkg.version }}</div>
+        <span class="consumer-font-notice">HarmonyOS Sans</span>
+      </footer>
+    </main>
+
+    <StudioPanel v-show="!inspectorCollapsed" id="asset-inspector" side="right" class="inspector-panel"
+      label="检查器" aria-label="预览检查器" @collapse="inspectorToggle">
+      <template #header>
+        <h2>预览配置</h2>
+        <button type="button" class="quiet-button" @click="reset">重置配置</button>
+      </template>
+      <PreviewControls :key="asset.id" :scenario="scenario" :state="selected.state"
+        :values="controls" :environment-group="environmentGroup" allow-adaptive-width
+        :width-pinned="selected.width !== null" :show-reset="false"
+        state-label="预设状态" :release-label="'稳定消费版 · v' + pkg.version"
+        @update:state="selectState" @update:values="updateControls"
+        @set-width-mode="updateConfig({ width: $event ? canvasWidth : null })" />
+      <template #footer>
+        <WorkbenchButton appearance="secondary" @click="copy('code', code)">{{ copyLabel }}</WorkbenchButton>
+        <span v-if="copyState === 'failed'" role="status">复制失败，可在「可移植代码」中选取代码。</span>
+      </template>
+    </StudioPanel>
+  </div>
+
+  <dialog v-if="offline" ref="fullDialog" class="consumer-fullscreen" aria-labelledby="consumer-full-title"
+    @cancel.prevent="closeFullStage">
+    <header v-if="fullConfig" class="consumer-fullscreen-toolbar">
+      <button ref="returnButton" type="button" class="quiet-button" @click="closeFullStage">返回工作台</button>
+      <strong id="consumer-full-title">{{ assetTitle(asset) }} · 整页预览</strong>
+    </header>
+    <div v-if="fullConfig" class="consumer-fullscreen-frame" :style="{ '--consumer-full-width': fullConfig.width ? fullConfig.width + 'px' : '100%' }">
+      <PreviewFrame :title="`${assetTitle(asset)} 整页预览`" :config="fullConfig" @stage-close="closeFullStage" />
+    </div>
+  </dialog>
+</template>

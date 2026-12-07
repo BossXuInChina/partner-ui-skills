@@ -13,6 +13,10 @@ const mime = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".txt": "text/plain; charset=utf-8",
   ".jpg": "image/jpeg",
 };
 export async function startGalleryServer({ root, port = 4190 } = {}) {

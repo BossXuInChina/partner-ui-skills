@@ -61,7 +61,8 @@ export async function candidateFiles(root, lock, packages) {
   const portalRules = readFileSync(resolve(root, 'shared/portal.md'));
   files.set('shared/references/portal.md', portalRules);
 
-  const contracts = JSON.stringify(buildComponentContracts(root, packages), null, 2) + '\n';
+  const componentContracts = buildComponentContracts(root, packages);
+  const contracts = JSON.stringify(componentContracts, null, 2) + '\n';
   files.set('shared/references/component-contracts.json', contracts);
 
   const require = createRequire(resolve(root, 'package.json'));
@@ -122,6 +123,7 @@ export async function candidateFiles(root, lock, packages) {
       root,
       lock,
       packages,
+      componentContracts,
       outDir: galleryDir,
     });
     for (const file of gallery.files) {

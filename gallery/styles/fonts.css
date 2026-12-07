@@ -1,0 +1,21 @@
+/* Generated from config/runtime-profiles/preview-vue3.json. Do not edit. */
+@font-face {
+  font-family: "HarmonyOS Sans";
+  src: url("../fonts/HarmonyOS_Sans.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "HarmonyOS Sans SC";
+  src: url("../fonts/HarmonyOS_Sans_SC.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+:root {
+  --wb-font-family-sans-en: "HarmonyOS Sans", "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --wb-font-family-sans-zh: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}

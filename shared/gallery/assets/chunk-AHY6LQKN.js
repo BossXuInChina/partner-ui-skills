@@ -1,0 +1,1 @@
+import{s as l}from"./chunk-KPK64RV5.js";import{ba as t,ca as o,d as e,fa as r,ga as n,q as a}from"./chunk-3RH4GERY.js";import"./chunk-WOT6VMZA.js";var s={"aria-busy":"true"},c="正在读取账户信息",u={__name:"wb-loading",setup(i){return(_,p)=>(t(),o("section",s,[n(a(l),{size:24,"aria-label":c}),r("span",null,e(c))]))}};export{u as default};

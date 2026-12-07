@@ -1,0 +1,272 @@
+/* Shared host-panel hierarchy; values and controls keep their own semantics. */
+.inspector-ui {
+  min-width: 0;
+  color: var(--wb-color-text-primary);
+  font-size: var(--wb-font-body-s-font-size);
+  font-weight: var(--wb-font-body-s-font-weight);
+  line-height: var(--wb-font-body-s-line-height);
+  letter-spacing: var(--wb-font-body-s-letter-spacing);
+}
+/* This panel restores its own scroll position when switching tabs. */
+#asset-inspector .studio-panel-body {
+  overflow-anchor: none;
+}
+.inspector-ui .inspector-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wb-spacing-component-sm);
+  margin-bottom: var(--wb-spacing-component-md);
+}
+.inspector-ui .inspector-section-heading h2 {
+  margin: 0;
+  color: var(--wb-color-text-primary);
+  font-size: var(--wb-font-headline-xs-font-size);
+  font-weight: var(--wb-font-headline-xs-font-weight);
+  line-height: var(--wb-font-headline-xs-line-height);
+  letter-spacing: var(--wb-font-headline-xs-letter-spacing);
+}
+.inspector-ui .inspector-section-heading > span,
+.inspector-ui .inspector-note,
+.inspector-ui .preview-control-description,
+.inspector-ui .preview-controls-empty,
+.inspector-ui .preview-contract p,
+.inspector-ui .inspector-disclosure summary small,
+.inspector-ui .token-binding-label small,
+.inspector-ui .token-binding-detail {
+  color: var(--wb-color-text-secondary);
+  font-size: var(--wb-font-caption-m-font-size);
+  font-weight: var(--wb-font-caption-m-font-weight);
+  line-height: var(--wb-font-caption-m-line-height);
+  letter-spacing: var(--wb-font-caption-m-letter-spacing);
+  overflow-wrap: anywhere;
+}
+.inspector-ui .inspector-section-heading > span {
+  white-space: nowrap;
+}
+.inspector-ui .inspector-note,
+.inspector-ui .preview-control-description,
+.inspector-ui .preview-controls-empty {
+  margin: 0;
+}
+.inspector-ui .token-inspector-note {
+  margin-top: var(--wb-spacing-component-sm);
+}
+.inspector-field-label,
+.preview-control-label {
+  min-width: 0;
+  color: var(--wb-color-text-primary);
+  font-size: var(--wb-font-body-s-font-size);
+  font-weight: var(--wb-font-body-s-font-weight);
+  line-height: var(--wb-font-body-s-line-height);
+  letter-spacing: var(--wb-font-body-s-letter-spacing);
+  overflow-wrap: anywhere;
+}
+.inspector-ui .control-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  min-height: 0;
+  gap: var(--wb-spacing-component-sm);
+}
+.inspector-ui .control-row select,
+.inspector-ui .token-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--wb-icon-size-32);
+  padding: var(--wb-spacing-component-xs) var(--wb-spacing-component-sm);
+  border: 1px solid var(--wb-color-border-separator-subtle);
+  border-radius: var(--wb-radius-sm);
+  color: var(--wb-color-text-primary);
+  background: var(--wb-color-surface-card-default);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.inspector-ui .control-row select:hover:enabled,
+.inspector-ui .token-search:hover {
+  border-color: var(--wb-color-border-hover);
+}
+.inspector-ui .control-row input[type='search'],
+.inspector-ui .toggle-row input[type='color'] {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--wb-icon-size-32);
+  border: 1px solid var(--wb-color-border-separator-subtle);
+  border-radius: var(--wb-radius-sm);
+  color: var(--wb-color-text-primary);
+  background: var(--wb-color-surface-card-default);
+  font: inherit;
+}
+.inspector-ui .control-row input[type='search'] {
+  width: 100%;
+  padding: var(--wb-spacing-component-xs) var(--wb-spacing-component-sm);
+}
+.inspector-ui .toggle-row input[type='color'] {
+  width: 52px;
+  padding: var(
+    --wb-candidate-wb-quality-repair-20261023-candidate-existing-demo-inspector-control-padding
+  );
+  cursor: pointer;
+}
+.inspector-ui .control-row select:disabled {
+  color: var(--wb-color-text-disabled);
+  background: var(--wb-color-fill-subtle-disabled);
+  border-color: var(--wb-color-border-disabled);
+}
+.inspector-action {
+  flex-shrink: 0;
+  min-height: var(--wb-icon-size-32);
+  padding: var(--wb-spacing-component-xs) var(--wb-spacing-component-sm);
+  border: 1px solid var(--wb-color-border-separator);
+  border-radius: var(--wb-radius-sm);
+  color: var(--wb-color-text-primary);
+  background: var(--wb-color-surface-card-default);
+  font-size: var(--wb-font-body-s-font-size);
+  font-weight: var(--wb-font-body-s-font-weight);
+  line-height: var(--wb-font-body-s-line-height);
+  letter-spacing: var(--wb-font-body-s-letter-spacing);
+  cursor: pointer;
+}
+.inspector-action:hover:enabled {
+  background: var(--wb-color-fill-hover);
+  border-color: var(--wb-color-border-hover);
+}
+.inspector-action--text {
+  border: 0;
+  color: var(--wb-color-text-action);
+  background: transparent;
+}
+.inspector-action:disabled {
+  color: var(--wb-color-text-disabled);
+  cursor: default;
+}
+.inspector-ui .token-binding {
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--wb-color-border-separator-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+.inspector-ui .inspector-disclosure > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--wb-icon-size-32);
+  gap: var(--wb-spacing-component-sm);
+  padding: var(--wb-spacing-component-sm) 0;
+  color: var(--wb-color-text-primary);
+  font: inherit;
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.inspector-ui .inspector-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.inspector-ui .inspector-disclosure > summary::before {
+  content: none;
+}
+.inspector-ui .inspector-disclosure > summary::after {
+  content: '';
+  display: block;
+  flex: 0 0 var(--wb-icon-size-12);
+  width: var(--wb-icon-size-12);
+  height: var(--wb-icon-size-12);
+  background-color: var(--wb-color-icon-secondary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m6 3 5 5-5 5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.inspector-ui .inspector-disclosure[open] > summary::after {
+  transform: rotate(90deg);
+}
+.inspector-ui .inspector-disclosure:not(.token-binding) > summary > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.inspector-ui .inspector-disclosure > summary > small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.inspector-ui .inspector-disclosure-label {
+  display: grid;
+  gap: var(--wb-spacing-component-xs);
+}
+.inspector-ui .preview-contract p {
+  margin: var(--wb-spacing-component-sm) 0;
+}
+.inspector-ui .token-binding-detail {
+  padding: var(--wb-spacing-component-md);
+  margin-bottom: var(--wb-spacing-component-sm);
+  border-radius: var(--wb-radius-sm);
+  background: var(--wb-color-fill-default);
+  overflow-wrap: anywhere;
+}
+.inspector-ui .token-binding:last-child {
+  border-bottom: 0;
+}
+.inspector-ui .token-binding-label small {
+  display: block;
+}
+.inspector-ui .token-binding-value {
+  color: var(--wb-color-text-primary);
+}
+.inspector-ui .token-binding-detail code {
+  color: var(--wb-color-text-primary);
+}
+.inspector-ui button:focus-visible,
+.inspector-ui input:focus-visible,
+.inspector-ui select:focus-visible,
+.inspector-ui summary:focus-visible {
+  outline: 2px solid var(--wb-color-border-focus);
+  outline-offset: 2px;
+}
+.inspector-panel .inspector-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wb-spacing-component-sm);
+  width: 100%;
+}
+.inspector-panel .inspector-tabs button {
+  min-width: 0;
+  text-align: center;
+}
+
+.preview-controls .preview-control-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--wb-spacing-component-xs);
+}
+.preview-controls .preview-help {
+  display: inline-grid;
+  place-items: center;
+  width: var(--wb-icon-size-24);
+  height: var(--wb-icon-size-24);
+  padding: 0;
+  border: 0;
+  border-radius: var(--wb-radius-full);
+  background: transparent;
+  color: var(--wb-color-icon-secondary);
+  cursor: help;
+}
+.preview-help:focus-visible,
+.preview-select select:focus-visible {
+  outline: 2px solid var(--wb-color-border-focus);
+  outline-offset: 0;
+}
+.preview-select {
+  position: relative;
+}
+.inspector-ui .control-row .preview-select select {
+  appearance: none;
+  padding-inline-end: var(--wb-icon-size-32);
+}
+.preview-select-arrow {
+  position: absolute;
+  inset-inline-end: var(--wb-spacing-component-sm);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  color: var(--wb-color-icon-secondary);
+  pointer-events: none;
+}

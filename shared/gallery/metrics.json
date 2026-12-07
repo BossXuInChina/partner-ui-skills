@@ -3,9 +3,10 @@
   "entries": 114,
   "previews": 114,
   "compiledExamples": 52,
-  "standaloneBytes": 12774964,
-  "initialBytes": 5833906,
-  "totalBytes": 22340103,
+  "standaloneBytes": 26183990,
+  "initialBytes": 23163812,
+  "dynamicBytes": 35628081,
+  "totalBytes": 58791893,
   "runtime": {
     "version": "3.5.42",
     "vueCopies": 1,

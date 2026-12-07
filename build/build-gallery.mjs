@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve, relative, dirname } from 'node:path';
 import { build } from 'esbuild';
-import { parse, compileScript } from 'vue/compiler-sfc';
+import { compileScript, compileStyle, parse } from 'vue/compiler-sfc';
+import { buildComponentContracts } from './component-contracts.mjs';
 import { loadPinnedPackages } from './verify-lock.mjs';
 import { createRequire } from 'node:module';
 import { installedAssets, singleTinyRobot } from '../shared/runtime/build-prototype.mjs';
@@ -31,36 +33,65 @@ const PORTAL_FLOORS = [
   ['portal-site-footer', 'PortalSiteFooter', '官网页脚', '华为伙伴官网标准页脚与链接区。'],
 ];
 
-function studioURL(route, name, bases) {
-  if (!route) return null;
-  if (
-    typeof route !== 'string' ||
-    !route.startsWith('/') ||
-    route.startsWith('//') ||
-    /[\\\s]/.test(route)
-  )
-    throw Error('GALLERY_STUDIO_ROUTE_INVALID');
-  const base = new URL(bases[name]);
-  if (
-    !['http:', 'https:'].includes(base.protocol) ||
-    base.username ||
-    base.password ||
-    base.search ||
-    base.hash
-  )
-    throw Error('GALLERY_STUDIO_BASE_INVALID');
-  const url = new URL(route, base);
-  if (
-    url.origin !== base.origin ||
-    (name === '@workbench/ui-vue3'
-      ? !url.pathname.startsWith('/preview/')
-      : url.pathname !== '/overview.html')
-  )
-    throw Error('GALLERY_STUDIO_ROUTE_INVALID');
-  return url.href;
+// The SFC shell is a local port of Workbench Studio. Compile it with the same Vue
+// compiler already used for the release's portable examples.
+function studioSources(root, fontLoader) {
+  return {
+    name: 'studio-sources',
+    setup(builder) {
+      builder.onLoad({ filter: /\.(?:ttf|webp)$/ }, ({ path }) => {
+        const local = relative(resolve(root, 'gallery'), realpathSync(path)).replaceAll('\\', '/');
+        if (!local.startsWith('fonts/') && !local.startsWith('media/')) return;
+        return {
+          contents: readFileSync(path),
+          loader: path.endsWith('.ttf') ? fontLoader : 'dataurl',
+        };
+      });
+      builder.onResolve({ filter: /^studio-sfc-css:/ }, ({ path }) => ({
+        path: path.slice('studio-sfc-css:'.length),
+        namespace: 'studio-sfc-css',
+      }));
+      const styles = new Map();
+      builder.onLoad({ filter: /.*/, namespace: 'studio-sfc-css' }, ({ path }) => ({
+        contents: styles.get(path),
+        loader: 'css',
+      }));
+      builder.onLoad({ filter: /\.vue$/ }, ({ path }) => {
+        const filename = relative(root, path).replaceAll('\\', '/');
+        const id = 'data-v-' + hash(filename).slice(0, 8);
+        const { descriptor, errors } = parse(readFileSync(path, 'utf8'), { filename });
+        if (errors.length) throw new Error(filename + ' ' + errors.join(' '));
+        const script = compileScript(descriptor, {
+          id,
+          inlineTemplate: true,
+          genDefaultAs: 'studioComponent',
+        }).content;
+        const scoped = descriptor.styles.some((style) => style.scoped);
+        styles.set(
+          filename,
+          descriptor.styles.map((style) => {
+            const result = compileStyle({ source: style.content, filename, id, scoped: style.scoped });
+            if (result.errors.length) throw new Error(filename + ' ' + result.errors.join(' '));
+            return result.code;
+          }).join('\n'),
+        );
+        return {
+          contents: [
+            descriptor.styles.length ? `import "studio-sfc-css:${filename}";` : '',
+            script,
+            scoped ? `studioComponent.__scopeId = "${id}";` : '',
+            'export default studioComponent;',
+          ].join('\n'),
+          loader: 'js',
+          resolveDir: dirname(path),
+          watchFiles: [path],
+        };
+      });
+    },
+  };
 }
 
-export async function buildGallery({ root, lock, packages, outDir }) {
+export async function buildGallery({ root, lock, packages, componentContracts, outDir }) {
   const actual = loadPinnedPackages(root);
   if (
     JSON.stringify(lock) !== JSON.stringify(actual.lock) ||
@@ -68,6 +99,7 @@ export async function buildGallery({ root, lock, packages, outDir }) {
   )
     throw Error('GALLERY_LOCK_IDENTITY_MISMATCH');
 
+  const contracts = (componentContracts ?? buildComponentContracts(root, packages)).components;
   const catalog = [];
   const examples = new Map();
 
@@ -87,22 +119,12 @@ export async function buildGallery({ root, lock, packages, outDir }) {
             targetProductionEligible: false,
             status: { maturity: 'approved', deliveryEligibility: 'stable' },
           },
-          studio: null,
           label,
           kind: 'floor',
           summary,
           publicImport: { moduleName: pkg.name, exportName },
-          props: {
-            title: { type: 'string', required: false },
-            subtitle: { type: 'string', required: false },
-            description: { type: 'string', required: false },
-          },
-          events: [],
-          eventDetails: {},
-          slots: ['default'],
-          slotDetails: {},
-          slotPatterns: [],
-          family: ['portal'],
+          props: {},
+          contract: contracts[exportName],
           useWhen: [summary],
           avoidWhen: [],
           rules: ['按顺序加载 @workbench/ui-vue3/styles.css 与 huawei-partner-portal-ui/styles.css'],
@@ -113,13 +135,14 @@ export async function buildGallery({ root, lock, packages, outDir }) {
           preview: true,
           previewTitle: label,
           previewBoundary: 'Portal 消费级楼层实时渲染',
-          exampleCode: `import { ${exportName} } from 'huawei-partner-portal-ui';\nimport '@workbench/ui-vue3/styles.css';\nimport 'huawei-partner-portal-ui/styles.css';\n\n<${exportName} title="${label}" />`,
+          exampleCode: null,
         });
       }
       continue;
     }
 
     for (const [id, asset] of Object.entries(pkg.metadata.components?.assets ?? {})) {
+      if (!asset.publicImport?.exportName) continue;
       const usage = pkg.metadata.usage?.assets?.[id];
       const candidate = usage?.usageExamples?.find(
         (e) => e.portability === 'portable' && typeof e.code === 'string',
@@ -161,7 +184,6 @@ export async function buildGallery({ root, lock, packages, outDir }) {
           /* Live curated fallback handles interactive preview. */
         }
       }
-      const route = asset.studioPath ?? usage?.studioPath ?? usage?.studio?.paths?.preview;
       catalog.push({
         id,
         source: pkg.name,
@@ -175,12 +197,12 @@ export async function buildGallery({ root, lock, packages, outDir }) {
           targetProductionEligible: pkg.metadata.release?.targetProductionEligible ?? false,
           status: asset.status ?? null,
         },
-        studio: studioURL(route, pkg.name, lock.studioBaseURLs),
         label: asset.label ?? id,
         kind: asset.kind ?? asset.group ?? 'component',
         summary: asset.summary ?? null,
         publicImport: asset.publicImport,
         props: asset.props ?? {},
+        contract: contracts[asset.publicImport.exportName],
         events: asset.events ?? [],
         eventDetails: asset.eventDetails ?? {},
         slots: asset.slots ?? [],
@@ -274,12 +296,14 @@ export async function buildGallery({ root, lock, packages, outDir }) {
       __VUE_PROD_DEVTOOLS__: 'false',
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
     },
-    plugins: [createVirtualPlugin(false), singleTinyRobot(robot), installedAssets(root, aiRoot)],
+    plugins: [studioSources(root, 'file'), createVirtualPlugin(false), singleTinyRobot(robot), installedAssets(root, aiRoot)],
     assetNames: '[name]-[hash]',
     entryNames: '[name]-[hash]',
     chunkNames: 'chunk-[hash]',
     loader: {
       '.png': 'dataurl',
+      '.ttf': 'file',
+      '.webp': 'dataurl',
       '.woff2': 'file',
       '.woff': 'file',
       '.svg': 'dataurl',
@@ -296,10 +320,15 @@ export async function buildGallery({ root, lock, packages, outDir }) {
   if (!main) throw Error('GALLERY_ENTRY_MISSING');
   const mainPath = 'assets/' + main[0].split('/').at(-1);
   const css = main[1].cssBundle ? 'assets/' + main[1].cssBundle.split('/').at(-1) : null;
-  writeFileSync(
-    resolve(outDir, 'index.html'),
-    `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partner UI Consumer Studio</title>${css ? `<link rel="stylesheet" href="./${css}">` : ''}</head><body><div id="app"></div><script type="module" src="./${mainPath}"></script></body></html>\n`,
-  );
+  for (const [file, mode, title] of [
+    ['index.html', 'host', 'Partner UI Consumer Studio'],
+    ['renderer.html', 'renderer', 'Partner UI · 整页预览'],
+  ]) {
+    writeFileSync(
+      resolve(outDir, file),
+      `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>${title}</title>${css ? `<link rel="stylesheet" href="./${css}">` : ''}</head><body><div id="app"></div><script>window.__PUI_STUDIO_MODE__ = '${mode}';</script><script type="module" src="./${mainPath}"></script></body></html>\n`,
+    );
+  }
 
   // 2. Self-contained single-HTML build (for OctoAgent sidebar & offline file://)
   const singleResult = await build({
@@ -319,9 +348,11 @@ export async function buildGallery({ root, lock, packages, outDir }) {
       __VUE_PROD_DEVTOOLS__: 'false',
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
     },
-    plugins: [createVirtualPlugin(true), singleTinyRobot(robot), installedAssets(root, aiRoot)],
+    plugins: [studioSources(root, 'dataurl'), createVirtualPlugin(true), singleTinyRobot(robot), installedAssets(root, aiRoot)],
     loader: {
       '.png': 'dataurl',
+      '.ttf': 'dataurl',
+      '.webp': 'dataurl',
       '.svg': 'dataurl',
       '.woff2': 'dataurl',
       '.woff': 'dataurl',
@@ -330,22 +361,39 @@ export async function buildGallery({ root, lock, packages, outDir }) {
 
   const singleJs = singleResult.outputFiles.find((f) => f.path.endsWith('.js'))?.text ?? '';
   const singleCss = singleResult.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';
-  const encodedPayloads = JSON.stringify([
-    ['style', Buffer.from(singleCss).toString('base64')],
-    ['script', Buffer.from(singleJs).toString('base64')],
-  ]);
+  if (!singleJs || !singleCss) throw Error('GALLERY_STANDALONE_PAYLOAD_MISSING');
+  const encodedPayloads = JSON.stringify(
+    [singleCss, singleJs].map((value) => gzipSync(value, { level: 9 }).toString('base64')),
+  );
+  const fontLicense = readFileSync(resolve(root, 'gallery/fonts/LICENSE.txt'));
+  writeFileSync(resolve(outDir, 'FONT-LICENSE.txt'), fontLicense);
+  const fontNotice = fontLicense.toString('utf8')
+    .replaceAll('\0', '')
+    .replaceAll('-->', '—>')
+    .split(/\r?\n/).map((line) => line.trimEnd()).join('\n').trim();
   writeFileSync(
     resolve(outDir, 'studio-standalone.html'),
-    `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partner UI Consumer Studio（离线单文件版）</title></head><body><div id="app"></div><script>
-(() => {
-  const payloads = ${encodedPayloads};
-  for (const [kind, b64] of payloads) {
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    const text = new TextDecoder().decode(bytes);
-    const el = document.createElement(kind);
-    el.textContent = text;
-    (kind === 'style' ? document.head : document.body).appendChild(el);
-  }
+    `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Partner UI Consumer Studio（离线单文件版）</title><!-- ${fontNotice} --></head><body><div id="app"></div><script>
+(async () => {
+  const [css, js] = await Promise.all(${encodedPayloads}.map(async value => {
+    const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(value) : Uint8Array.from(atob(value), c => c.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }));
+  const styleEnd = '<' + '/style>';
+  const scriptEnd = '<' + '/script>';
+  window.__PUI_STUDIO_MODE__ = 'host';
+  let frameDocument;
+  window.__PUI_STUDIO_FRAME__ = () => frameDocument ??= '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
+    css.replaceAll(/<[/]style/gi, '<\\/style') + styleEnd +
+    '</head><body><div id="app"></div><script>window.__PUI_STUDIO_MODE__ = "renderer";' +
+    js.replaceAll(/<[/]script/gi, '<\\/script') + scriptEnd + '</body></html>';
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.append(style);
+  const script = document.createElement('script');
+  script.textContent = js;
+  document.body.append(script);
 })();
 </script></body></html>\n`,
   );
@@ -411,6 +459,7 @@ export async function buildGallery({ root, lock, packages, outDir }) {
       compiledExamples: examples.size,
       standaloneBytes: statSync(resolve(outDir, 'studio-standalone.html')).size,
       initialBytes,
+      dynamicBytes: totalBytes - initialBytes,
       totalBytes,
       runtime,
     },
