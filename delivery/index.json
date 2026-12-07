@@ -20,6 +20,15 @@
       "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
     },
     {
+      "skill": "design-requirement-canvas",
+      "version": "1.1.2",
+      "file": "design-requirement-canvas/design-requirement-canvas-1.1.2.zip",
+      "bytes": 111602,
+      "sha256": "0d082bacd304b6c9cb2d45bcb44cd53ae754e4ee02ca1f753a061b84fd5bdb45",
+      "origin": "packaged-build",
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+    },
+    {
       "skill": "partner-ui-pages",
       "version": "0.1.0",
       "file": "partner-ui-pages/partner-ui-pages-0.1.0.zip",
@@ -149,6 +158,24 @@
       "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
     },
     {
+      "skill": "partner-ui-review",
+      "version": "0.2.0",
+      "file": "partner-ui-review/partner-ui-review-0.2.0.zip",
+      "bytes": 14835539,
+      "sha256": "2a9c8ca8d4a2108488ca52aedd2336b1932aaaf4c0eb2c272b2c0ecd72987acd",
+      "origin": "packaged-build",
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3-octoagent",
+      "version": "0.3.0",
+      "file": "partner-ui-vue3-octoagent/partner-ui-vue3-octoagent-0.3.0.zip",
+      "bytes": 23256174,
+      "sha256": "8901cc01dce7ac57ca3eea86a75f7b44d4a15a507c10809a20d496b0e049638d",
+      "origin": "packaged-build",
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+    },
+    {
       "skill": "partner-ui-vue3",
       "version": "0.1.0",
       "file": "partner-ui-vue3/partner-ui-vue3-0.1.0.zip",
@@ -199,6 +226,15 @@
       "sha256": "75a8952d50bfd3f5e899b69fd845973c08e6f7f5e63c8f917347dd3215332147",
       "origin": "validated-build",
       "provenance": "provenance/989378226122bedcf01a491b5cdb1e9c95405771/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3",
+      "version": "0.3.0",
+      "file": "partner-ui-vue3/partner-ui-vue3-0.3.0.zip",
+      "bytes": 23214304,
+      "sha256": "078bad6e496f07c46c8532ca7f9e641240175bf923238a2695fd84063926e9cc",
+      "origin": "packaged-build",
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
     }
   ]
 }
