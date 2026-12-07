@@ -1,12 +1,12 @@
-<!-- Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f); huawei-partner-ai-ui@0.3.1-dev.20261121.1 (9e1e87e9e8e8230e7330f1edaf29b3e74081cba7) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e); huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit. -->
 
 # Tokens
 
 ## `@workbench/ui-vue3`
 
-包：`@workbench/ui-vue3@0.5.1-dev.20261121.1` · commit：`651d5bb52c6f91471c6e2269977f854ea3ef706f` · dirty：false
+包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
 
-资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 | Key | 类别 | CSS 变量 | Light | Dark |
 | --- | --- | --- | --- | --- |
@@ -27,6 +27,17 @@
 | color-brand-hover | themed-color | --wb-color-brand-hover | rgb(224 33 40 / 100%) | rgb(238 105 111 / 100%) |
 | color-card-default-fill-disabled | themed-color | --wb-color-card-default-fill-disabled | rgb(255 255 255 / 50%) | rgb(147 147 147 / 10%) |
 | color-card-tinted-fill-disabled | themed-color | --wb-color-card-tinted-fill-disabled | rgb(174 174 174 / 5%) | rgb(255 255 255 / 50%) |
+| color-chart-1 | themed-color | --wb-color-chart-1 | rgb(32 112 243 / 100%) | rgb(32 112 243 / 100%) |
+| color-chart-10 | themed-color | --wb-color-chart-10 | rgb(209 159 0 / 100%) | rgb(209 159 0 / 100%) |
+| color-chart-11 | themed-color | --wb-color-chart-11 | rgb(184 217 249 / 100%) | rgb(0 78 168 / 100%) |
+| color-chart-2 | themed-color | --wb-color-chart-2 | rgb(98 180 46 / 100%) | rgb(98 180 46 / 100%) |
+| color-chart-3 | themed-color | --wb-color-chart-3 | rgb(113 90 251 / 100%) | rgb(113 90 251 / 100%) |
+| color-chart-4 | themed-color | --wb-color-chart-4 | rgb(44 184 201 / 100%) | rgb(44 184 201 / 100%) |
+| color-chart-5 | themed-color | --wb-color-chart-5 | rgb(246 158 57 / 100%) | rgb(246 158 57 / 100%) |
+| color-chart-6 | themed-color | --wb-color-chart-6 | rgb(92 162 233 / 100%) | rgb(92 162 233 / 100%) |
+| color-chart-7 | themed-color | --wb-color-chart-7 | rgb(191 104 250 / 100%) | rgb(138 33 188 / 100%) |
+| color-chart-8 | themed-color | --wb-color-chart-8 | rgb(237 68 138 / 100%) | rgb(196 0 84 / 100%) |
+| color-chart-9 | themed-color | --wb-color-chart-9 | rgb(191 185 250 / 100%) | rgb(85 49 235 / 100%) |
 | color-error | themed-color | --wb-color-error | rgb(224 33 40 / 100%) | rgb(231 67 74 / 100%) |
 | color-error-hover | themed-color | --wb-color-error-hover | rgb(231 67 74 / 100%) | rgb(238 105 111 / 100%) |
 | color-error-subtle | themed-color | --wb-color-error-subtle | rgb(254 231 232 / 100%) | rgb(238 0 34 / 40%) |
@@ -222,7 +233,7 @@
 
 ## `huawei-partner-ai-ui`
 
-包：`huawei-partner-ai-ui@0.3.1-dev.20261121.1` · commit：`9e1e87e9e8e8230e7330f1edaf29b3e74081cba7` · dirty：false
+包：`huawei-partner-ai-ui@0.4.0` · commit：`0d072531307fbc82c9b37efc847d88ad752e722a` · dirty：false
 
 资格（包内声明）：channel=unknown；stableEligible=unknown；targetProductionEligible=unknown。元数据和示例不授予发布或生产批准。
 

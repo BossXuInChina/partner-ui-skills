@@ -17,6 +17,7 @@ import type {
 interface Attempt {
   query: string;
   context: ComposerRequestContext;
+  businessSnapshot?: Readonly<Record<string, unknown>>;
   userId: string;
   assistantId: string;
   idempotencyKey: string;
@@ -24,6 +25,14 @@ interface Attempt {
 
 function copy<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object') {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
 }
 
 function applyDelta<Extension extends ChatPart>(
@@ -145,6 +154,7 @@ export function useChatSession<Extension extends ChatPart = never>(
         idempotencyKey: attempt.idempotencyKey,
         query: attempt.query,
         context: copy(attempt.context),
+        ...(attempt.businessSnapshot ? { businessSnapshot: copy(attempt.businessSnapshot) } : {}),
         messages: copy(messageState.value.filter((message) => message.id !== attempt.assistantId)),
       };
       iterator = transport.stream(request, controller.signal)[Symbol.asyncIterator]();
@@ -195,12 +205,16 @@ export function useChatSession<Extension extends ChatPart = never>(
   async function send(
     query: string,
     context: ComposerRequestContext = { aiEnabled: true, mode: '' },
+    options?: { businessSnapshot?: Readonly<Record<string, unknown>> },
   ) {
     if (disposed || processing.value || !query.trim()) return;
     const userId = createId();
     const attempt: Attempt = {
       query: query.trim(),
       context: copy(context),
+      ...(options?.businessSnapshot
+        ? { businessSnapshot: deepFreeze(copy(options.businessSnapshot)) }
+        : {}),
       userId,
       assistantId: createId(),
       idempotencyKey: createId(),

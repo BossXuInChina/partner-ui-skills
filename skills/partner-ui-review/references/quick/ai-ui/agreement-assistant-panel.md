@@ -1,8 +1,8 @@
-<!-- Generated from huawei-partner-ai-ui@0.3.1-dev.20261121.1 (9e1e87e9e8e8230e7330f1edaf29b3e74081cba7) — do not edit. -->
+<!-- Generated from huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit. -->
 
 # AgreementAssistantPanel — `AgreementAssistantPanel`
 
-包：`huawei-partner-ai-ui@0.3.1-dev.20261121.1` · commit：`9e1e87e9e8e8230e7330f1edaf29b3e74081cba7` · dirty：false
+包：`huawei-partner-ai-ui@0.4.0` · commit：`0d072531307fbc82c9b37efc847d88ad752e722a` · dirty：false
 
 资格（包内声明）：channel=unknown；stableEligible=unknown；targetProductionEligible=unknown。元数据和示例不授予发布或生产批准。
 
@@ -39,20 +39,23 @@
     "businessActionMode": {"type":"BusinessActionMode","required":false,"default":{"kind":"literal","value":"default"},"resolvedType":"'default' | 'host'"},
     "businessDialogScope": {"type":"BusinessDialogScope","required":false,"default":{"kind":"undefined"},"resolvedType":"'region' | 'global'"},
     "windowMode": {"type":"ChatWindowMode","required":false,"default":{"kind":"undefined"},"resolvedType":"'sidebar' | 'floating'"},
+    "sidebarBehavior": {"type":"ChatSidebarBehavior","required":false,"default":{"kind":"undefined"},"resolvedType":"'push' | 'overlay'"},
     "fullscreen": {"type":"boolean","required":false,"default":{"kind":"undefined"}},
     "adapter": {"type":"AgreementAssistantAdapter","required":true,"default":{"kind":"undefined"}},
     "theme": {"type":"'workbench' | 'aurora'","required":false,"default":{"kind":"literal","value":"workbench"}},
     "autoStart": {"type":"boolean","required":false,"default":{"kind":"literal","value":false}},
     "avatarSrc": {"type":"string","required":false,"default":{"kind":"expression","source":"assistantAvatar"}},
+    "announcement": {"type":"AiNoticeProps","required":false,"default":{"kind":"undefined"}},
     "toolbarActions": {"type":"ChatToolbarAction[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "modeOptions": {"type":"ComposerModeOption[]","required":false,"default":{"kind":"factory","source":"() => []"}},
+    "skillOptions": {"type":"ComposerSkillOption[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "welcomeEntries": {"type":"WelcomeBusinessEntry[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "suggestionPills": {"type":"ChatSuggestionPill[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "messagePrompts": {"type":"MessagePromptsResolver","required":false,"default":{"kind":"undefined"},"resolvedType":"(message: UIMessage) => ChatSuggestion[]"},
     "historyOptions": {"type":"ConversationHistoryOptions","required":false,"default":{"kind":"undefined"}},
     "contentRenderers": {"type":"BubbleContentRendererMatch[]","required":false,"default":{"kind":"factory","source":"() => []"}}
   },
-  "events": ["businessAction","workspaceNavigate","windowModeChange","fullscreenChange","windowDragStart","windowDragKeydown","status","toolbarAction","composerChange","welcomeAction"],
+  "events": ["businessAction","workspaceNavigate","windowModeChange","fullscreenChange","windowDragStart","windowDragKeydown","status","toolbarAction","composerChange","welcomeAction","event"],
   "eventDetails": {
     "businessAction": {"signature":"(action: AgreementBusinessAction) => void","parameters":[{"name":"action","type":"AgreementBusinessAction","optional":false,"rest":false}]},
     "workspaceNavigate": {"signature":"(navigation: WorkspaceNavigation) => void","parameters":[{"name":"navigation","type":"WorkspaceNavigation","optional":false,"rest":false}]},
@@ -63,7 +66,8 @@
     "status": {"signature":"(state: { dirty: boolean; busy: boolean }) => void","parameters":[{"name":"state","type":"{ dirty: boolean; busy: boolean }","optional":false,"rest":false}]},
     "toolbarAction": {"signature":"(action: ChatToolbarAction) => void","parameters":[{"name":"action","type":"ChatToolbarAction","optional":false,"rest":false}]},
     "composerChange": {"signature":"(context: ComposerRequestContext) => void","parameters":[{"name":"context","type":"ComposerRequestContext","optional":false,"rest":false}]},
-    "welcomeAction": {"signature":"(entry: WelcomeBusinessEntry) => void","parameters":[{"name":"entry","type":"WelcomeBusinessEntry","optional":false,"rest":false}]}
+    "welcomeAction": {"signature":"(entry: WelcomeBusinessEntry) => void","parameters":[{"name":"entry","type":"WelcomeBusinessEntry","optional":false,"rest":false}]},
+    "event": {"signature":"(event: BubbleEvent) => void","parameters":[{"name":"event","type":"BubbleEvent","optional":false,"rest":false}]}
   },
   "slots": ["toolbar-end"],
   "slotDetails": {

@@ -127,7 +127,7 @@ export function verifyInstalledPackageBytes({ root, pin, installedRoot }) {
   return { fileCount: files.size };
 }
 
-function installedAssets(root, aiRoot) {
+export function installedAssets(root, aiRoot) {
   const avatar = (file) => {
     const real = fs.realpathSync(file);
     if (
@@ -165,7 +165,7 @@ function installedAssets(root, aiRoot) {
   };
 }
 
-function singleTinyRobot(info) {
+export function singleTinyRobot(info) {
   return {
     name: 'single-tiny-robot-context',
     setup(build) {
@@ -179,10 +179,10 @@ function singleTinyRobot(info) {
   };
 }
 
-function validateInputs(root, metafile) {
+export function validateInputs(root, metafile) {
   const vueRoots = new Map();
   for (const input of Object.keys(metafile.inputs)) {
-    if (input === '<define:__PUI_VERSIONS__>') continue;
+    if (input === '<define:__PUI_VERSIONS__>' || input === '<stdin>') continue;
     const file = fs.realpathSync(path.resolve(root, input));
     if (!inside(root, file)) fail('INPUT_OUTSIDE_ROOT');
     const match = input
@@ -190,6 +190,7 @@ function validateInputs(root, metafile) {
       .match(/(?:^|\/)node_modules\/(vue|@vue\/[^/]+|@opentiny\/tiny-robot)\//);
     if (!match) continue;
     const name = match[1];
+    if (name === '@vue/devtools-api') continue; // Router tooling has its own version.
     const info = packageManifest(file, name);
     const expected = name === '@opentiny/tiny-robot' ? '0.5.1' : VUE_VERSION;
     if (info.manifest.version !== expected) fail('RUNTIME_VERSION_MISMATCH:' + name);

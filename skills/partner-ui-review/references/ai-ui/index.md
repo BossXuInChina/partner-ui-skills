@@ -1,8 +1,8 @@
-<!-- Generated from huawei-partner-ai-ui@0.3.1-dev.20261121.1 (9e1e87e9e8e8230e7330f1edaf29b3e74081cba7) — do not edit. -->
+<!-- Generated from huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit. -->
 
 # Partner AI UI 组件索引
 
-包：`huawei-partner-ai-ui@0.3.1-dev.20261121.1` · commit：`9e1e87e9e8e8230e7330f1edaf29b3e74081cba7` · dirty：false
+包：`huawei-partner-ai-ui@0.4.0` · commit：`0d072531307fbc82c9b37efc847d88ad752e722a` · dirty：false
 
 资格（包内声明）：channel=unknown；stableEligible=unknown；targetProductionEligible=unknown。元数据和示例不授予发布或生产批准。
 
@@ -29,8 +29,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -62,8 +62,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -95,8 +95,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -128,8 +128,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -161,8 +161,41 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
+  },
+  "unsupported": [
+    {
+      "code": "CATALOG_SUMMARY_UNAVAILABLE",
+      "reason": "The owning overview catalog has no dedicated summary for this public export; no new prose is invented."
+    }
+  ]
+}
+```
+
+## [AiNotice — AiNotice](ai-notice.md)
+
+[Open in Studio](http://localhost:4178/overview.html?page=messages#messages-alerts)
+
+```json
+{
+  "id": "ai-notice",
+  "summary": null,
+  "group": "component",
+  "status": {
+    "maturity": null,
+    "deliveryEligibility": null,
+    "unsupported": [
+      {
+        "code": "AI_RELEASE_STATUS_UNDECLARED",
+        "reason": "The owning AI UI release metadata declares version/source identity but no component maturity or delivery-eligibility status."
+      }
+    ]
+  },
+  "source": {
+    "package": "huawei-partner-ai-ui",
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -194,8 +227,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -227,8 +260,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -260,8 +293,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   }
 }
 ```
@@ -287,8 +320,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -320,8 +353,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   }
 }
 ```
@@ -347,8 +380,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -380,8 +413,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   }
 }
 ```
@@ -407,9 +440,108 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   }
+}
+```
+
+## [InformationSources — InformationSources](information-sources.md)
+
+[Open in Studio](http://localhost:4178/overview.html?page=information-sources#information-sources-example)
+
+```json
+{
+  "id": "information-sources",
+  "summary": null,
+  "group": "component",
+  "status": {
+    "maturity": null,
+    "deliveryEligibility": null,
+    "unsupported": [
+      {
+        "code": "AI_RELEASE_STATUS_UNDECLARED",
+        "reason": "The owning AI UI release metadata declares version/source identity but no component maturity or delivery-eligibility status."
+      }
+    ]
+  },
+  "source": {
+    "package": "huawei-partner-ai-ui",
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
+  },
+  "unsupported": [
+    {
+      "code": "CATALOG_SUMMARY_UNAVAILABLE",
+      "reason": "The owning overview catalog has no dedicated summary for this public export; no new prose is invented."
+    }
+  ]
+}
+```
+
+## [IntentClarification — IntentClarification](intent-clarification.md)
+
+[Open in Studio](http://localhost:4178/overview.html?page=intent-clarification#intent-clarification-example)
+
+```json
+{
+  "id": "intent-clarification",
+  "summary": null,
+  "group": "component",
+  "status": {
+    "maturity": null,
+    "deliveryEligibility": null,
+    "unsupported": [
+      {
+        "code": "AI_RELEASE_STATUS_UNDECLARED",
+        "reason": "The owning AI UI release metadata declares version/source identity but no component maturity or delivery-eligibility status."
+      }
+    ]
+  },
+  "source": {
+    "package": "huawei-partner-ai-ui",
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
+  },
+  "unsupported": [
+    {
+      "code": "CATALOG_SUMMARY_UNAVAILABLE",
+      "reason": "The owning overview catalog has no dedicated summary for this public export; no new prose is invented."
+    }
+  ]
+}
+```
+
+## [MessageActionButton — MessageActionButton](message-action-button.md)
+
+[Open in Studio](http://localhost:4178/overview.html?page=messages#messages-actions)
+
+```json
+{
+  "id": "message-action-button",
+  "summary": null,
+  "group": "component",
+  "status": {
+    "maturity": null,
+    "deliveryEligibility": null,
+    "unsupported": [
+      {
+        "code": "AI_RELEASE_STATUS_UNDECLARED",
+        "reason": "The owning AI UI release metadata declares version/source identity but no component maturity or delivery-eligibility status."
+      }
+    ]
+  },
+  "source": {
+    "package": "huawei-partner-ai-ui",
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
+  },
+  "unsupported": [
+    {
+      "code": "CATALOG_SUMMARY_UNAVAILABLE",
+      "reason": "The owning overview catalog has no dedicated summary for this public export; no new prose is invented."
+    }
+  ]
 }
 ```
 
@@ -434,8 +566,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   }
 }
 ```
@@ -461,8 +593,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -494,8 +626,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -527,8 +659,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -560,8 +692,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -589,8 +721,8 @@
     "exposed": [],
     "source": {
       "package": "huawei-partner-ai-ui",
-      "version": "0.3.1-dev.20261121.1",
-      "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+      "version": "0.4.0",
+      "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
     },
     "unsupported": [
       {
@@ -610,8 +742,8 @@
     "exposed": [],
     "source": {
       "package": "huawei-partner-ai-ui",
-      "version": "0.3.1-dev.20261121.1",
-      "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+      "version": "0.4.0",
+      "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
     },
     "unsupported": [
       {
@@ -631,8 +763,8 @@
     "exposed": [],
     "source": {
       "package": "huawei-partner-ai-ui",
-      "version": "0.3.1-dev.20261121.1",
-      "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+      "version": "0.4.0",
+      "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
     },
     "unsupported": [
       {
@@ -652,8 +784,8 @@
     "exposed": [],
     "source": {
       "package": "huawei-partner-ai-ui",
-      "version": "0.3.1-dev.20261121.1",
-      "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+      "version": "0.4.0",
+      "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
     },
     "unsupported": [
       {
@@ -673,10 +805,21 @@
     "types": "./dist-lib/index.d.ts",
     "import": "./dist-lib/index.js"
   },
+  "./parts": {
+    "types": "./dist-lib/parts.d.ts",
+    "import": "./dist-lib/parts.js"
+  },
+  "./genui": {
+    "types": "./dist-lib/genui/index.d.ts",
+    "import": "./dist-lib/genui.js"
+  },
   "./styles.css": "./dist-lib/index.css",
   "./release.json": "./dist-lib/release.json",
   "./components.json": "./dist-lib/components.json",
-  "./components.schema.json": "./dist-lib/components.schema.json"
+  "./components.schema.json": "./dist-lib/components.schema.json",
+  "./genui-catalog.json": "./dist-lib/genui-catalog.json",
+  "./assets/icons/manifest.json": "./dist-lib/assets/icons/manifest.json",
+  "./assets/icons/*": "./dist-lib/assets/icons/*"
 }
 ```
 
@@ -686,8 +829,8 @@
 {
   "dependencies": {
     "@opentiny/tiny-robot": "0.5.1",
-    "@opentiny/tiny-robot-kit": "0.4.0",
-    "@opentiny/tiny-robot-svgs": "0.3.5",
+    "@opentiny/tiny-robot-kit": "0.5.1",
+    "@opentiny/tiny-robot-svgs": "0.5.1",
     "dompurify": "3.4.17",
     "markdown-it": "14.3.3"
   },

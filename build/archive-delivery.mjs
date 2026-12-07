@@ -12,7 +12,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { hashFile, SKILLS, verifyDelivery } from './verify-delivery.mjs';
+import { ACTIVE_SKILLS, hashFile, verifyDelivery } from './verify-delivery.mjs';
 
 export function archiveDelivery(input, root) {
   const index = verifyDelivery(root);
@@ -22,10 +22,10 @@ export function archiveDelivery(input, root) {
     throw new Error('Archive requires a clean, identified source commit');
   if (
     !Array.isArray(manifest.skills) ||
-    manifest.skills.length !== SKILLS.length ||
-    new Set(manifest.skills.map((x) => x.name)).size !== SKILLS.length
+    manifest.skills.length !== ACTIVE_SKILLS.length ||
+    new Set(manifest.skills.map((x) => x.name)).size !== ACTIVE_SKILLS.length
   )
-    throw new Error('Release manifest must contain exactly four skills');
+    throw new Error('Release manifest must contain exactly the four active skills');
   const checksums = new Map();
   for (const line of readFileSync(resolve(input, 'SHA256SUMS'), 'utf8').trim().split(/\r?\n/)) {
     const match = /^([a-f0-9]{64})  ([A-Za-z0-9][A-Za-z0-9._+-]*)$/.exec(line);
@@ -50,7 +50,7 @@ export function archiveDelivery(input, root) {
   const planned = [];
   for (const item of manifest.skills) {
     if (
-      !SKILLS.includes(item.name) ||
+      !ACTIVE_SKILLS.includes(item.name) ||
       typeof item.version !== 'string' ||
       !/^[0-9A-Za-z][0-9A-Za-z.+-]*$/.test(item.version) ||
       !Number.isSafeInteger(item.bytes) ||
@@ -116,6 +116,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     mkdirSync(resolve(root, metadataDir), { recursive: true });
     for (const file of [...metadata, ...planned])
       if (!existsSync(file.target)) {
+        mkdirSync(dirname(file.target), { recursive: true });
         copyFileSync(file.src, file.target, constants.COPYFILE_EXCL);
         created.push(file.target);
       }

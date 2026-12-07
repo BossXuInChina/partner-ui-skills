@@ -24,3 +24,7 @@ export const demoApi: PortalRoleLearningApi = {
     return demoRole;
   },
 };
+
+export function createPortalRoleLearningMockApi(): PortalRoleLearningApi {
+  return demoApi;
+}

@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildConsumerPack, standaloneSkills } from './consumer-pack.mjs';
+import { buildConsumerPack, distributedSkills } from './consumer-pack.mjs';
 import { json, packRoot, sha256 } from './verify-lock.mjs';
 
-const names = ['partner-ui-pages', 'partner-ui-vue3', 'partner-ui-review', ...standaloneSkills];
+const names = distributedSkills;
 const semver =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 const dist = resolve(packRoot, 'dist');
@@ -22,7 +22,9 @@ if (lock.releasePolicy !== 'user-decides' || !/^\d{4}-\d{2}-\d{2}$/.test(lock.bu
 
 // Check both identities and complete archives before writing either versioned copy.
 const skills = names.map((name) => {
-  const metadata = json(resolve(packRoot, 'skills', name, 'skill.json'));
+  const sourceSkill = name === 'partner-ui-vue3-octoagent' ? 'partner-ui-vue3' : name;
+  const raw = json(resolve(packRoot, 'skills', sourceSkill, 'skill.json'));
+  const metadata = { ...raw, name };
   if (
     metadata.name !== name ||
     typeof metadata.version !== 'string' ||

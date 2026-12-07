@@ -1,0 +1,3 @@
+import type { LocalIconArtwork } from './createLocalIcon';
+export type AiIconArtworkKey = 'modeArrow' | 'close' | 'history' | 'stop' | 'send' | 'right' | 'image' | 'sidebar' | 'drawer' | 'bookmark' | 'bookmarkActive' | 'newConversation' | 'floating' | 'thinkingExpand' | 'thinking' | 'clear' | 'like' | 'likeActive' | 'dislike' | 'dislikeActive' | 'success' | 'copy' | 'voice' | 'regenerate' | 'fullscreen' | 'exitFullscreen' | 'businessNavigate' | 'welcomePurple' | 'welcomeGreen' | 'welcomeBlue' | 'search' | 'pin' | 'more' | 'ai' | 'check' | 'plus' | 'error' | 'smartFilled' | 'smartActionRight' | 'sourcesLink';
+export declare const artwork: Record<AiIconArtworkKey, LocalIconArtwork>;

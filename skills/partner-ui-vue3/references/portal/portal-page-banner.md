@@ -1,6 +1,6 @@
 # 栏目横幅 · `PortalPageBanner`
 
-来源包 `huawei-partner-portal-ui@0.3.0-dev.20261121.1`，声明文件 `package/dist-lib/portal/PortalPageBanner.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/portal/PortalPageBanner.vue.d.ts`。
 
 `import { PortalPageBanner } from 'huawei-partner-portal-ui'`
 

@@ -1,0 +1,51 @@
+<!-- Generated from huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit. -->
+
+# MessageActionButton — `MessageActionButton`
+
+包：`huawei-partner-ai-ui@0.4.0` · commit：`0d072531307fbc82c9b37efc847d88ad752e722a` · dirty：false
+
+资格（包内声明）：channel=unknown；stableEligible=unknown；targetProductionEligible=unknown。元数据和示例不授予发布或生产批准。
+
+完整资料：[`message-action-button`](<../../ai-ui/message-action-button.md>)。本页省略 Studio controls/cases，不省略已声明的公开 API；预览配置不是 props。
+
+## 资产与已知边界
+
+```json
+{
+  "id": "message-action-button",
+  "kind": "component",
+  "status": {
+    "maturity": null,
+    "deliveryEligibility": null,
+    "unsupported": [{"code":"AI_RELEASE_STATUS_UNDECLARED","reason":"The owning AI UI release metadata declares version/source identity but no component maturity or delivery-eligibility status."}]
+  },
+  "unsupported": [{"code":"CATALOG_SUMMARY_UNAVAILABLE","reason":"The owning overview catalog has no dedicated summary for this public export; no new prose is invented."}],
+  "usageStatus": "unknown",
+  "variantStatus": "unknown"
+}
+```
+
+未声明或为空：version、summary、useWhen、avoidWhen、variantUnsupported、caseSemantics（不代表支持）
+
+## 公开 API
+
+包内声明原样列出；null 与“未声明或为空”字段不代表支持，不猜测签名、嵌套类型或动态 slot 名。
+
+```json
+{
+  "publicImport": {"moduleName":"huawei-partner-ai-ui","exportName":"MessageActionButton"},
+  "props": {"label":{"type":"string","required":true,"default":{"kind":"undefined"}},"disabled":{"type":"boolean","required":false,"default":{"kind":"literal","value":false}}},
+  "events": ["activate"],
+  "eventDetails": {"activate":{"signature":"() => void","parameters":[]}}
+}
+```
+
+未声明或为空：slots、slotDetails、slotPatterns、exposed、family、propNotes、eventNotes、slotNotes（不代表支持）
+
+## 规则与适用条件
+
+未声明或为空：rules、dependencies、foundationKeys、intro、sections、related（不代表支持）
+
+## 官方示例
+
+官方来源 SFC 状态：`unknown`。包内未提供可展开的官方可移植示例；不以场景源码、Studio cases 或手写代码补齐。

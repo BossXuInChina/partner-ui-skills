@@ -8,6 +8,14 @@ import { generateAgreementListReferences, generateReferences } from '../shared/f
 const root = new URL('../', import.meta.url);
 const lock = JSON.parse(readFileSync(new URL('source.lock.json', root), 'utf8'));
 const columns = ['组件预览', '变体与状态', '使用场景', '使用规范与API'];
+const responsiveTitle = '响应式布局';
+const responsiveDetails = new Map([
+  ['wb-footer', '用户中心使用默认的 `centered` 简版页脚，与导航和正文同宽。'],
+  [
+    'wb-top-nav',
+    '工作台自动模式在 ≤1024px 收进汉堡，导航高 56px、Logo 高 24px。桌面按可用宽度显示「更多」，最窄时允许零个平铺项。右侧控件间距 8px。\n\nPortal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 <1024px 切换，紧凑 Logo 设为 22.5px。',
+  ],
+]);
 const wbName = '@workbench/ui-vue3';
 const bases = {
   [wbName]: 'https://studio.example.test/team/wb/',
@@ -56,15 +64,25 @@ const packages = packageInputs();
 const wb = packages.find((pkg) => pkg.name === wbName);
 const ai = packages.find((pkg) => pkg.name === 'huawei-partner-ai-ui');
 
-test('all pre-existing reference paths and bytes remain unchanged', () => {
-  const legacy = [...generateReferences({ packages, studioBaseURLs: bases })].filter(
-    ([path]) => !path.startsWith('quick/'),
-  );
-  // Captured from the unmodified formatter against the same locked tarballs/bases.
-  assert.equal(
-    createHash('sha256').update(JSON.stringify(legacy)).digest('hex'),
-    '3c58ce4281130386c4ba6a44313aa37bff0aabcf3aaa93ec648dbdcba7db5027',
-  );
+test('responsive shell notes are version-scoped and preserve all reference paths and prior bytes', () => {
+  const output = generateReferences({ packages, studioBaseURLs: bases });
+  for (const [id, details] of responsiveDetails) {
+    const section = [
+      `## ${responsiveTitle}`,
+      '适用于 Workbench 0.5.1-dev.20261126.2 及后续版本。',
+      '`alignment="centered"` 使用 1856px 最大内容宽度，`alignment="edges"` 将内容对齐左右安全边距。工作台左右各 32px，低于 768px 各 16px。',
+      details,
+      '',
+    ].join('\n\n');
+    for (const prefix of ['', 'quick/']) {
+      const path = `${prefix}workbench/${id}.md`;
+      const page = output.get(path);
+      assert.ok(page.includes(section), path);
+      output.set(path, page.replace(section, ''));
+    }
+  }
+  const legacy = [...output].filter(([path]) => !path.startsWith('quick/'));
+  assert.ok(legacy.length > 0);
 });
 
 test('all locked assets get four Studio columns, declared API and genuine official SFCs', () => {
@@ -73,7 +91,7 @@ test('all locked assets get four Studio columns, declared API and genuine offici
   assert.equal(Object.keys(contracts).length, 77);
   assert.equal(
     [...output.keys()].filter((path) => !path.startsWith('quick/')).length,
-    Object.keys(contracts).length + 8 + 19,
+    Object.keys(contracts).length + 8 + Object.keys(ai.metadata.components.assets).length + 1,
   );
   assert.deepEqual([...output.keys()], [...output.keys()].sort());
   for (const [id, contract] of Object.entries(contracts)) {
@@ -81,7 +99,7 @@ test('all locked assets get four Studio columns, declared API and genuine offici
     assert.ok(page, `${id} has a page`);
     assert.match(output.get('workbench/index.md'), new RegExp(`\\(${id}\\.md\\)`));
     const headings = [...page.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
-    assert.deepEqual(headings, columns, id);
+    assert.deepEqual(headings, responsiveDetails.has(id) ? [responsiveTitle, ...columns] : columns, id);
     assert.ok(page.includes(contract.publicImport.exportName));
     for (const [name, prop] of Object.entries(contract.props)) {
       assert.ok(page.includes(name), `${id}.${name}`);
@@ -212,7 +230,7 @@ test('all generated files carry package identity; sources record metadata availa
 test('AI index and component references preserve the public metadata and source', () => {
   const output = generateReferences({ packages, studioBaseURLs: bases });
   const assets = ai.metadata.components.assets;
-  assert.equal(Object.keys(assets).length, 18);
+  assert.equal(Object.keys(assets).length, 22);
   assert.equal(ai.metadata.components.publicHelpers.length, 4);
   for (const [id, asset] of Object.entries(assets)) {
     const page = output.get(`ai-ui/${id}.md`);

@@ -43,7 +43,7 @@ Windows 环境若没有 `python3`，使用 `python` 或 `py -3` 执行下列 Pyt
 
 先检查当地工程规则、现有产物和锁定包。使用实际 Catalog、公开入口、类型、实现及既有调用核对能力；区分“源码有”“锁包有”“消费接口可用”“页面已验证”。不要复制示例或旧样板的版本、数量或目录作为以后真值。
 
-若适用且可用，加载目标设计系统的组件消费 Skill：Workbench / 伙伴 AI UI 用 `partner-ui-pages` 或 `partner-ui-vue3` 的 `references/workbench/index.md`、`references/ai-ui.md`（旧称 `workbench-component-usage`）；该 Skill 带 `scripts/assets.mjs` 时先用 `node <该 Skill 根>/scripts/assets.mjs search --query "关键词"` 和 `show --id <id>` 查资产与公开契约，零结果不代表资产不存在，再查上述索引；没有时依据本项目官方资产与接口。该依赖只用于对应系统，不阻塞通用截图审查。
+若适用且可用，加载目标设计系统的组件消费 Skill：Workbench / 伙伴 AI UI / Portal 统一使用 `partner-ui-vue3`（或 OctoAgent 专版 `partner-ui-vue3-octoagent`）的 `references/workbench/index.md`、`references/ai-ui.md`、`references/portal/index.md`；该 Skill 带 `scripts/assets.mjs` 时先用 `node <该 Skill 根>/scripts/assets.mjs search --query "关键词"` 和 `show --id <id>`（默认返回完整契约）查资产与公开契约，零结果不代表资产不存在，再查上述索引；没有时依据本项目官方资产与接口。该依赖只用于对应系统，不阻塞通用截图审查。
 
 已有用户确认的样板时，先实际打开它，把要保留的能力（详情面板、联动、导出、目录结构）写成简短对照表，改完逐项实测。样板用于能力基准，不能直接复制其业务内容、数量或组件结论。
 
@@ -123,7 +123,7 @@ node scripts/test_canvas_browser.mjs --html <scenario>/dist/<name>-画布.html -
 
 ## 7. 交接给页面生成
 
-`scripts/export_handoff.py manifest.json` 生成 `design-handoff/1`：按页列出可直接生成的区块（`use-existing-components`）、等待组件前置的区块、组件前置清单、待评审排除清单、组件实例配置及其状态、样例值、动作与待确认项。它是 `partner-ui-pages` / `partner-ui-vue3` 或产品团队自有流水线的输入；截图通过 `image` 路径引用，交付时与场景 `crops/` 或画布 HTML 一起提供。下游 Agent 读 `generation-brief.json`（`.md` 供人阅读）：只生成 `generation` 为 `use-existing-components` 的区块，`after-component-verification` 等 `preconditions` 验证后再做，区块内 `excludedParts` 与全局 `exclusions` 不绘制也不近似实现。
+`scripts/export_handoff.py manifest.json` 生成 `design-handoff/1`：按页列出可直接生成的区块（`use-existing-components`）、等待组件前置的区块、组件前置清单、待评审排除清单、组件实例配置及其状态、样例值、动作与待确认项。它是 `partner-ui-vue3`（含 Standard / OctoAgent 双版本）或产品团队自有流水线的输入；截图通过 `image` 路径引用，交付时与场景 `crops/` 或画布 HTML 一起提供。下游 Agent 读 `generation-brief.json`（`.md` 供人阅读）：只生成 `generation` 为 `use-existing-components` 的区块，`after-component-verification` 等 `preconditions` 验证后再做，区块内 `excludedParts` 与全局 `exclusions` 不绘制也不近似实现。
 
 ## 规模化（多场景）
 

@@ -1,0 +1,6125 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "name": "@workbench/ui-vue3",
+      "version": "0.5.1-dev.20261121.1",
+      "sourceCommit": "651d5bb52c6f91471c6e2269977f854ea3ef706f"
+    },
+    {
+      "name": "huawei-partner-ai-ui",
+      "version": "0.3.1-dev.20261121.1",
+      "sourceCommit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    }
+  ],
+  "components": {
+    "AgreementAssistantPanel": {
+      "package": "huawei-partner-ai-ui",
+      "id": "agreement-assistant-panel",
+      "exportName": "AgreementAssistantPanel",
+      "props": {
+        "adapter": {
+          "required": true,
+          "kind": "object"
+        },
+        "autoStart": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "avatarSrc": {
+          "required": false,
+          "kind": "string"
+        },
+        "businessActionMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "default",
+            "host"
+          ]
+        },
+        "businessDialogScope": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "global",
+            "region"
+          ]
+        },
+        "contentRenderers": {
+          "required": false,
+          "kind": "array"
+        },
+        "fullscreen": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "historyOptions": {
+          "required": false,
+          "kind": "object"
+        },
+        "icons": {
+          "required": false,
+          "kind": "object"
+        },
+        "messagePrompts": {
+          "required": false,
+          "kind": "function"
+        },
+        "modeOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "suggestionPills": {
+          "required": false,
+          "kind": "array"
+        },
+        "theme": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "workbench",
+            "aurora"
+          ]
+        },
+        "toolbarActions": {
+          "required": false,
+          "kind": "array"
+        },
+        "welcomeEntries": {
+          "required": false,
+          "kind": "array"
+        },
+        "windowMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "sidebar",
+            "floating"
+          ]
+        }
+      },
+      "emits": [
+        "businessAction",
+        "composerChange",
+        "fullscreenChange",
+        "status",
+        "toolbarAction",
+        "welcomeAction",
+        "windowDragKeydown",
+        "windowDragStart",
+        "windowModeChange",
+        "workspaceNavigate"
+      ],
+      "slots": [
+        "toolbar-end"
+      ],
+      "dynamicSlots": []
+    },
+    "AgreementTable": {
+      "package": "huawei-partner-ai-ui",
+      "id": "agreement-table",
+      "exportName": "AgreementTable",
+      "props": {
+        "agreements": {
+          "required": true,
+          "kind": "array"
+        }
+      },
+      "emits": [
+        "open"
+      ],
+      "slots": [
+        "status"
+      ],
+      "dynamicSlots": []
+    },
+    "AiAlert": {
+      "package": "huawei-partner-ai-ui",
+      "id": "ai-alert",
+      "exportName": "AiAlert",
+      "props": {
+        "description": {
+          "required": false,
+          "kind": "string"
+        },
+        "message": {
+          "required": true,
+          "kind": "string"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "error",
+            "neutral"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "AiIcon": {
+      "package": "huawei-partner-ai-ui",
+      "id": "ai-icon",
+      "exportName": "AiIcon",
+      "props": {
+        "name": {
+          "required": true,
+          "kind": "enum",
+          "literals": [
+            "assistant.fallback",
+            "panel.mode",
+            "panel.newConversation",
+            "panel.history",
+            "panel.fullscreen",
+            "panel.exitFullscreen",
+            "panel.close",
+            "composer.voice",
+            "composer.image",
+            "composer.send",
+            "composer.stop",
+            "composer.mode",
+            "composer.expand",
+            "composer.selected",
+            "alert.error",
+            "message.regenerate",
+            "message.copy",
+            "message.like",
+            "message.dislike",
+            "message.bookmark",
+            "message.followUp",
+            "history.clear",
+            "history.search",
+            "history.clearSearch",
+            "history.pin",
+            "history.more",
+            "welcome.entry",
+            "smart.mark",
+            "business.navigate",
+            "business.close",
+            "business.success"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "AiIconProvider": {
+      "package": "huawei-partner-ai-ui",
+      "id": "ai-icon-provider",
+      "exportName": "AiIconProvider",
+      "props": {
+        "icons": {
+          "required": false,
+          "kind": "object"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "AiSummaryCard": {
+      "package": "huawei-partner-ai-ui",
+      "id": "ai-summary-card",
+      "exportName": "AiSummaryCard",
+      "props": {
+        "logo": {
+          "required": false,
+          "kind": "unknown|string|object|function"
+        },
+        "text": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "tags"
+      ],
+      "dynamicSlots": []
+    },
+    "AiToast": {
+      "package": "huawei-partner-ai-ui",
+      "id": "ai-toast",
+      "exportName": "AiToast",
+      "props": {
+        "duration": {
+          "required": false,
+          "kind": "number"
+        },
+        "message": {
+          "required": true,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "success",
+            "error"
+          ]
+        }
+      },
+      "emits": [
+        "close",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "AssistantHostLayout": {
+      "package": "huawei-partner-ai-ui",
+      "id": "assistant-host-layout",
+      "exportName": "AssistantHostLayout",
+      "props": {
+        "flow": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "fullscreen": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "open": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "overlayLayer": {
+          "required": false,
+          "kind": "number"
+        },
+        "sidebarBehavior": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "overlay",
+            "push"
+          ]
+        },
+        "viewportWidth": {
+          "required": false,
+          "kind": "number"
+        },
+        "windowMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "sidebar",
+            "floating"
+          ]
+        }
+      },
+      "emits": [
+        "update:fullscreen",
+        "update:windowMode"
+      ],
+      "slots": [
+        "assistant",
+        "default",
+        "navigation"
+      ],
+      "dynamicSlots": []
+    },
+    "BusinessNavigationCard": {
+      "package": "huawei-partner-ai-ui",
+      "id": "business-navigation-card",
+      "exportName": "BusinessNavigationCard",
+      "props": {
+        "description": {
+          "required": false,
+          "kind": "string"
+        },
+        "target": {
+          "required": true,
+          "kind": "object"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "navigate"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "BusinessOverlayHost": {
+      "package": "huawei-partner-ai-ui",
+      "id": "business-overlay-host",
+      "exportName": "BusinessOverlayHost",
+      "props": {
+        "layer": {
+          "required": false,
+          "kind": "number"
+        },
+        "region": {
+          "required": false,
+          "kind": "object"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "BusinessTable": {
+      "package": "huawei-partner-ai-ui",
+      "id": "business-table",
+      "exportName": "BusinessTable",
+      "props": {
+        "cellText": {
+          "required": false,
+          "kind": "function"
+        },
+        "columns": {
+          "required": true,
+          "kind": "array"
+        },
+        "ellipsis": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "fit": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "minWidth": {
+          "required": false,
+          "kind": "number"
+        },
+        "rowKey": {
+          "required": false,
+          "kind": "string"
+        },
+        "rows": {
+          "required": true,
+          "kind": "array"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "cell"
+      ],
+      "dynamicSlots": []
+    },
+    "ChatPanel": {
+      "package": "huawei-partner-ai-ui",
+      "id": "chat-panel",
+      "exportName": "ChatPanel",
+      "props": {
+        "aborted": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "avatarSrc": {
+          "required": false,
+          "kind": "string"
+        },
+        "closable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "continuationAvailable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "conversationId": {
+          "required": false,
+          "kind": "string"
+        },
+        "conversationView": {
+          "required": false,
+          "kind": "object"
+        },
+        "error": {
+          "required": true,
+          "kind": "string"
+        },
+        "fullscreen": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "historyAvailable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "historyOpen": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "icons": {
+          "required": false,
+          "kind": "object"
+        },
+        "messagePrompts": {
+          "required": false,
+          "kind": "function"
+        },
+        "messages": {
+          "required": true,
+          "kind": "array"
+        },
+        "modeOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "newConversationDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "processing": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "renderers": {
+          "required": false,
+          "kind": "array"
+        },
+        "requestContext": {
+          "required": false,
+          "kind": "object"
+        },
+        "suggestionPills": {
+          "required": false,
+          "kind": "array"
+        },
+        "toolbarActions": {
+          "required": false,
+          "kind": "array"
+        },
+        "welcomeEntries": {
+          "required": false,
+          "kind": "array"
+        },
+        "windowMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "sidebar",
+            "floating"
+          ]
+        }
+      },
+      "emits": [
+        "abort",
+        "close",
+        "composerChange",
+        "conversationViewChange",
+        "event",
+        "fullscreenChange",
+        "historyOpen",
+        "newConversation",
+        "retry",
+        "send",
+        "toolbarAction",
+        "welcomeAction",
+        "windowDragKeydown",
+        "windowDragStart",
+        "windowModeChange"
+      ],
+      "slots": [
+        "toolbar-end"
+      ],
+      "dynamicSlots": []
+    },
+    "ConversationHistoryPanel": {
+      "package": "huawei-partner-ai-ui",
+      "id": "conversation-history-panel",
+      "exportName": "ConversationHistoryPanel",
+      "props": {
+        "anchor": {
+          "required": true,
+          "kind": "object"
+        },
+        "blocked": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "busy": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "clear": {
+          "required": true,
+          "kind": "function"
+        },
+        "error": {
+          "required": true,
+          "kind": "string"
+        },
+        "open": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "readFailed": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "records": {
+          "required": true,
+          "kind": "array"
+        },
+        "remove": {
+          "required": true,
+          "kind": "function"
+        },
+        "select": {
+          "required": true,
+          "kind": "function"
+        },
+        "selected": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "close",
+        "closed",
+        "pin",
+        "reload"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "GlobalMessageStack": {
+      "package": "@workbench/ui-vue3",
+      "id": "GlobalMessageStack",
+      "exportName": "GlobalMessageStack",
+      "props": {
+        "autoClose": {
+          "required": false,
+          "kind": "number"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        }
+      },
+      "emits": [
+        "checkbox",
+        "dismiss",
+        "link"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "UiDialog": {
+      "package": "huawei-partner-ai-ui",
+      "id": "ui-dialog",
+      "exportName": "UiDialog",
+      "props": {
+        "drawer": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "scope": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "global",
+            "region"
+          ]
+        },
+        "theme": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "workbench",
+            "aurora"
+          ]
+        },
+        "titleId": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "close"
+      ],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchAlert": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-alert",
+      "exportName": "WorkbenchAlert",
+      "props": {
+        "checkboxChecked": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "checkboxLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "linkHref": {
+          "required": false,
+          "kind": "string"
+        },
+        "linkLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "message": {
+          "required": true,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "placement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "product",
+            "global",
+            "page",
+            "card",
+            "dialog"
+          ]
+        },
+        "showClose": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "surface": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "semantic",
+            "neutral"
+          ]
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "critical",
+            "error"
+          ]
+        }
+      },
+      "emits": [
+        "close",
+        "link",
+        "update:checkboxChecked",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchAvatar": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-avatar",
+      "exportName": "WorkbenchAvatar",
+      "props": {
+        "color": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "default",
+            "blue",
+            "cyan",
+            "indigo",
+            "green",
+            "orange",
+            "purple"
+          ]
+        },
+        "icon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            24,
+            40,
+            48,
+            60,
+            80,
+            120,
+            "24",
+            "40",
+            "48",
+            "60",
+            "80",
+            "120"
+          ]
+        },
+        "src": {
+          "required": false,
+          "kind": "string"
+        },
+        "text": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "error"
+      ],
+      "slots": [
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchAvatarGroup": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchAvatarGroup",
+      "exportName": "WorkbenchAvatarGroup",
+      "props": {
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "layout": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "row",
+            "multiline"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchBadge": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-badge",
+      "exportName": "WorkbenchBadge",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "hidden": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "placement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "corner",
+            "inline"
+          ]
+        },
+        "value": {
+          "required": false,
+          "kind": "number"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "dot",
+            "number"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchBreadcrumb": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-breadcrumb",
+      "exportName": "WorkbenchBreadcrumb",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "collapseThreshold": {
+          "required": false,
+          "kind": "number"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        }
+      },
+      "emits": [
+        "navigate"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchButton": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-button",
+      "exportName": "WorkbenchButton",
+      "props": {
+        "appearance": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "primary",
+            "secondary",
+            "text",
+            "icon"
+          ]
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "drilldown": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "more",
+            "expand",
+            "collapse"
+          ]
+        },
+        "iconLayout": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "inline",
+            "container"
+          ]
+        },
+        "intent": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "action",
+            "drilldown"
+          ]
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "string"
+        },
+        "textLayout": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "inline",
+            "container"
+          ]
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "default",
+            "dashed"
+          ]
+        }
+      },
+      "emits": [
+        "click"
+      ],
+      "slots": [
+        "default",
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchButtonRadioGroup": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-button-radio-group",
+      "exportName": "WorkbenchButtonRadioGroup",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "fill": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": true,
+          "kind": "string|number"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "small",
+            "large"
+          ]
+        }
+      },
+      "emits": [
+        "change",
+        "update:modelValue"
+      ],
+      "slots": [
+        "item"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchCard": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-card",
+      "exportName": "WorkbenchCard",
+      "props": {
+        "href": {
+          "required": false,
+          "kind": "string"
+        },
+        "rel": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "s",
+            "m",
+            "l",
+            "xl",
+            "xxl",
+            "xxxl"
+          ]
+        },
+        "target": {
+          "required": false,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "display-white",
+            "display-tinted",
+            "operation",
+            "navigation"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [
+        "actions",
+        "default",
+        "footer",
+        "header"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchCardGrid": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchCardGrid",
+      "exportName": "WorkbenchCardGrid",
+      "props": {
+        "showGrid": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchCarousel": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-carousel",
+      "exportName": "WorkbenchCarousel",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "autoplay": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "contentMotion": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "indicatorPlacement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "overlay",
+            "below"
+          ]
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "number"
+        },
+        "showNavigation": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "transitionStyle": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "fade",
+            "slide"
+          ]
+        }
+      },
+      "emits": [
+        "change",
+        "update:modelValue"
+      ],
+      "slots": [
+        "empty",
+        "slide"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchCascader": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-cascader",
+      "exportName": "WorkbenchCascader",
+      "props": {
+        "clearable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "defaultExpandedKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "defaultOpen": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "defaultValue": {
+          "required": false,
+          "kind": "string|number|array"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "inlinePanel": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "mode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "single",
+            "leaf",
+            "all"
+          ]
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "string|number|array"
+        },
+        "open": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "options": {
+          "required": true,
+          "kind": "array"
+        },
+        "placeholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "string"
+        },
+        "tagRemovable": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "change",
+        "clear",
+        "expand",
+        "remove",
+        "update:modelValue",
+        "update:open"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchCascaderOverflow": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchCascaderOverflow",
+      "exportName": "WorkbenchCascaderOverflow",
+      "props": {
+        "anchor": {
+          "required": true,
+          "kind": "object"
+        },
+        "id": {
+          "required": true,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "removable": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "dismiss",
+        "focusout",
+        "remove"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchCascaderPanel": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchCascaderPanel",
+      "exportName": "WorkbenchCascaderPanel",
+      "props": {
+        "columnSelection": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "none",
+            "single",
+            "multiple"
+          ]
+        },
+        "constrained": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "index": {
+          "required": true,
+          "kind": "unknown"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "mode": {
+          "required": false,
+          "kind": "string"
+        },
+        "options": {
+          "required": true,
+          "kind": "array"
+        },
+        "path": {
+          "required": true,
+          "kind": "array"
+        },
+        "selected": {
+          "required": true,
+          "kind": "array"
+        }
+      },
+      "emits": [
+        "choose",
+        "close",
+        "expand",
+        "toggle"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchCertificationDetails": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-certification-details",
+      "exportName": "WorkbenchCertificationDetails",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "details": {
+          "required": true,
+          "kind": "object"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchChart": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-chart",
+      "exportName": "WorkbenchChart",
+      "props": {
+        "appearance": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "default",
+            "analysis"
+          ]
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "barWidth": {
+          "required": false,
+          "kind": "number"
+        },
+        "categories": {
+          "required": false,
+          "kind": "array"
+        },
+        "centerLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "centerUnit": {
+          "required": false,
+          "kind": "string"
+        },
+        "centerValue": {
+          "required": false,
+          "kind": "string|number"
+        },
+        "color": {
+          "required": false,
+          "kind": "string"
+        },
+        "formatter": {
+          "required": false,
+          "kind": "function"
+        },
+        "gaugeMarker": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "height": {
+          "required": false,
+          "kind": "number"
+        },
+        "indicators": {
+          "required": false,
+          "kind": "array"
+        },
+        "labelRotate": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "legend": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "max": {
+          "required": false,
+          "kind": "number"
+        },
+        "maxRight": {
+          "required": false,
+          "kind": "number"
+        },
+        "min": {
+          "required": false,
+          "kind": "number"
+        },
+        "scaleLabels": {
+          "required": false,
+          "kind": "array"
+        },
+        "segments": {
+          "required": false,
+          "kind": "array"
+        },
+        "series": {
+          "required": false,
+          "kind": "array"
+        },
+        "showPercent": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showValues": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "status": {
+          "required": false,
+          "kind": "string"
+        },
+        "thickness": {
+          "required": false,
+          "kind": "number"
+        },
+        "ticks": {
+          "required": false,
+          "kind": "number"
+        },
+        "tooltip": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "bar",
+            "line",
+            "area",
+            "bar-horizontal",
+            "donut",
+            "pie",
+            "gauge",
+            "radar"
+          ]
+        },
+        "unit": {
+          "required": false,
+          "kind": "string"
+        },
+        "unitRight": {
+          "required": false,
+          "kind": "string"
+        },
+        "value": {
+          "required": false,
+          "kind": "number"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "gauge-center"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchCheckbox": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-checkbox",
+      "exportName": "WorkbenchCheckbox",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "description": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "hover": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "indeterminate": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "noWrap": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "update:indeterminate",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchCollapse": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-collapse",
+      "exportName": "WorkbenchCollapse",
+      "props": {},
+      "emits": [],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchCollapseItem": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchCollapseItem",
+      "exportName": "WorkbenchCollapseItem",
+      "props": {
+        "actionDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "actionLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "showIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "action"
+      ],
+      "slots": [
+        "default",
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchCompanyProfileShell": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-company-profile-shell",
+      "exportName": "WorkbenchCompanyProfileShell",
+      "props": {
+        "breadcrumbs": {
+          "required": false,
+          "kind": "array"
+        },
+        "contentClass": {
+          "required": false,
+          "kind": "string|object|function|array"
+        },
+        "contentLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "identity": {
+          "required": true,
+          "kind": "object"
+        },
+        "initialPrimary": {
+          "required": false,
+          "kind": "string"
+        },
+        "initialSecondary": {
+          "required": false,
+          "kind": "string"
+        },
+        "navigation": {
+          "required": true,
+          "kind": "object"
+        },
+        "primaryItems": {
+          "required": true,
+          "kind": "array"
+        },
+        "primaryLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "secondaryItems": {
+          "required": false,
+          "kind": "array"
+        },
+        "secondaryLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "secondaryParent": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "breadcrumb-navigate",
+        "navigation-action",
+        "update:primary",
+        "update:secondary"
+      ],
+      "slots": [
+        "footer",
+        "hint",
+        "primary-content",
+        "secondary-content"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchContentSection": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-content-section",
+      "exportName": "WorkbenchContentSection",
+      "props": {
+        "headingLevel": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "actions",
+        "default",
+        "footer",
+        "heading",
+        "meta"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchDataToolbar": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchDataToolbar",
+      "exportName": "WorkbenchDataToolbar",
+      "props": {
+        "advancedFilterExpanded": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "filterResultText": {
+          "required": false,
+          "kind": "string"
+        },
+        "filterTags": {
+          "required": false,
+          "kind": "array"
+        },
+        "fullscreen": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "refreshing": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showAdvancedFilter": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showViewSwitch": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "compact",
+            "title",
+            "complex"
+          ]
+        },
+        "viewMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "card",
+            "table",
+            "list"
+          ]
+        }
+      },
+      "emits": [
+        "filter-cancel",
+        "filter-confirm",
+        "filter-remove",
+        "filter-reset",
+        "fullscreen-change",
+        "refresh",
+        "settings",
+        "update:advancedFilterExpanded",
+        "update:viewMode",
+        "view-change"
+      ],
+      "slots": [
+        "additional-actions",
+        "advanced-filter-form",
+        "primary-action",
+        "search",
+        "secondary-actions"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchDatePanel": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchDatePanel",
+      "exportName": "WorkbenchDatePanel",
+      "props": {
+        "dateMarkers": {
+          "required": false,
+          "kind": "object"
+        },
+        "fluid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "hoverValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "isDisabled": {
+          "required": false,
+          "kind": "function"
+        },
+        "range": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "selected": {
+          "required": false,
+          "kind": "array"
+        },
+        "showEmptyMarkers": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showNext": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showPrev": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "today": {
+          "required": true,
+          "kind": "unknown"
+        },
+        "view": {
+          "required": false,
+          "kind": "string"
+        },
+        "visibleDate": {
+          "required": true,
+          "kind": "unknown"
+        },
+        "yearStart": {
+          "required": false,
+          "kind": "number"
+        }
+      },
+      "emits": [
+        "changeView",
+        "choose",
+        "hover",
+        "navigate"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchDatePicker": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-date-picker",
+      "exportName": "WorkbenchDatePicker",
+      "props": {
+        "ariaDescribedby": {
+          "required": false,
+          "kind": "string"
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "dateMarkers": {
+          "required": false,
+          "kind": "object"
+        },
+        "defaultOpen": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "disabledDate": {
+          "required": false,
+          "kind": "function"
+        },
+        "flatInline": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "fluid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "inline": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "invalid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "max": {
+          "required": false,
+          "kind": "string"
+        },
+        "min": {
+          "required": false,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "string|array"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "placeholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        },
+        "range": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "shortcuts": {
+          "required": false,
+          "kind": "boolean|array"
+        },
+        "showEmptyMarkers": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showInput": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showTime": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "size": {
+          "required": false,
+          "kind": "string"
+        },
+        "today": {
+          "required": false,
+          "kind": "unknown"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "date",
+            "month",
+            "year",
+            "datetime"
+          ]
+        }
+      },
+      "emits": [
+        "change",
+        "clear",
+        "openChange",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchDraftListFilter": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-draft-list-filter",
+      "exportName": "WorkbenchDraftListFilter",
+      "props": {
+        "applyLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "fieldCount": {
+          "required": false,
+          "kind": "number"
+        },
+        "resetLabel": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "apply",
+        "reset"
+      ],
+      "slots": [
+        "actions",
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchDrawer": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-drawer",
+      "exportName": "WorkbenchDrawer",
+      "props": {
+        "actions": {
+          "required": false,
+          "kind": "array"
+        },
+        "beforeClose": {
+          "required": false,
+          "kind": "function"
+        },
+        "closeOnEsc": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "closeOnMask": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "modal": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "panelSize": {
+          "required": false,
+          "kind": "string|number"
+        },
+        "placement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "right",
+            "bottom"
+          ]
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "action",
+        "close",
+        "update:modelValue"
+      ],
+      "slots": [
+        "default",
+        "footer"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchDropdown": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-dropdown",
+      "exportName": "WorkbenchDropdown",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "checkboxValues": {
+          "required": false,
+          "kind": "array"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "open": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "panelWidth": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "auto",
+            "min",
+            "max"
+          ]
+        },
+        "radioValues": {
+          "required": false,
+          "kind": "object"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "small",
+            "default",
+            "large"
+          ]
+        },
+        "textIntent": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "action",
+            "drilldown"
+          ]
+        },
+        "textLayout": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "container",
+            "inline"
+          ]
+        },
+        "triggerType": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "button",
+            "text",
+            "icon"
+          ]
+        }
+      },
+      "emits": [
+        "action",
+        "update:checked",
+        "update:open",
+        "update:radio"
+      ],
+      "slots": [
+        "trigger"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchEmptyIcon": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchEmptyIcon",
+      "exportName": "WorkbenchEmptyIcon",
+      "props": {
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "string|number"
+        },
+        "type": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchEmptyState": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-empty-state",
+      "exportName": "WorkbenchEmptyState",
+      "props": {
+        "busy": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "description": {
+          "required": false,
+          "kind": "string"
+        },
+        "level": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "local",
+            "card",
+            "page"
+          ]
+        },
+        "live": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "off",
+            "polite"
+          ]
+        },
+        "locale": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "zh-CN",
+            "en-US"
+          ]
+        },
+        "primaryText": {
+          "required": false,
+          "kind": "string"
+        },
+        "retry": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "secondaryText": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "auto",
+            "small",
+            "default",
+            "large"
+          ]
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "no-data",
+            "no-results",
+            "network-error",
+            "load-failed",
+            "forbidden",
+            "removed",
+            "expired",
+            "coming-soon"
+          ]
+        }
+      },
+      "emits": [
+        "primary",
+        "retry",
+        "secondary"
+      ],
+      "slots": [
+        "actions",
+        "description",
+        "illustration",
+        "title"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchEventCalendar": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-event-calendar",
+      "exportName": "WorkbenchEventCalendar",
+      "props": {
+        "agendaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "emptyText": {
+          "required": false,
+          "kind": "string"
+        },
+        "events": {
+          "required": true,
+          "kind": "array"
+        },
+        "initialDate": {
+          "required": true,
+          "kind": "string"
+        },
+        "today": {
+          "required": false,
+          "kind": "object"
+        }
+      },
+      "emits": [
+        "open",
+        "select"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchExpandCard": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-expand-card",
+      "exportName": "WorkbenchExpandCard",
+      "props": {
+        "expanded": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "update:expanded"
+      ],
+      "slots": [
+        "default",
+        "icon",
+        "title"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchFeedbackDialog": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-feedback-dialog",
+      "exportName": "WorkbenchFeedbackDialog",
+      "props": {
+        "actionHandler": {
+          "required": false,
+          "kind": "function"
+        },
+        "beforeClose": {
+          "required": false,
+          "kind": "function"
+        },
+        "checkboxChecked": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "checkboxLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "message": {
+          "required": true,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "pending": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "primaryAction": {
+          "required": true,
+          "kind": "object"
+        },
+        "secondaryAction": {
+          "required": false,
+          "kind": "object"
+        },
+        "showGrid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "critical",
+            "error"
+          ]
+        }
+      },
+      "emits": [
+        "action",
+        "action-error",
+        "close",
+        "close-error",
+        "update:checkboxChecked",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchFileIcon": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchFileIcon",
+      "exportName": "WorkbenchFileIcon",
+      "props": {
+        "filename": {
+          "required": false,
+          "kind": "string"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "string|number"
+        },
+        "type": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchFilterChips": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-filter-chips",
+      "exportName": "WorkbenchFilterChips",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchFloatingButton": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-floating-button",
+      "exportName": "WorkbenchFloatingButton",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "defaultVisibleCount": {
+          "required": false,
+          "kind": "number"
+        },
+        "expanded": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "ratings": {
+          "required": false,
+          "kind": "object"
+        },
+        "showBackToTop": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "single",
+            "group"
+          ]
+        }
+      },
+      "emits": [
+        "action",
+        "back-to-top",
+        "rating-change",
+        "update:expanded",
+        "update:ratings"
+      ],
+      "slots": [
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchFollowupRows": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-followup-rows",
+      "exportName": "WorkbenchFollowupRows",
+      "props": {
+        "members": {
+          "required": false,
+          "kind": "array"
+        },
+        "rows": {
+          "required": true,
+          "kind": "array"
+        }
+      },
+      "emits": [
+        "add",
+        "delete",
+        "update-field"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchFooter": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-footer",
+      "exportName": "WorkbenchFooter",
+      "props": {
+        "copyright": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "links": {
+          "required": false,
+          "kind": "array"
+        },
+        "registration": {
+          "required": false,
+          "kind": "object"
+        }
+      },
+      "emits": [
+        "select"
+      ],
+      "slots": [
+        "copyright"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchForm": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-form",
+      "exportName": "WorkbenchForm",
+      "props": {
+        "density": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "comfortable",
+            "compact"
+          ]
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "labelPosition": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "top",
+            "left"
+          ]
+        },
+        "labelWidth": {
+          "required": false,
+          "kind": "string"
+        },
+        "mode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "readonly",
+            "editable",
+            "mixed"
+          ]
+        },
+        "model": {
+          "required": true,
+          "kind": "object"
+        },
+        "showGrid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "singleLine": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        },
+        "titleVisible": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "invalid",
+        "submit"
+      ],
+      "slots": [
+        "actions",
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchFormGroup": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchFormGroup",
+      "exportName": "WorkbenchFormGroup",
+      "props": {
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "nested": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchFormItem": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchFormItem",
+      "exportName": "WorkbenchFormItem",
+      "props": {
+        "formatter": {
+          "required": false,
+          "kind": "function"
+        },
+        "hint": {
+          "required": false,
+          "kind": "string"
+        },
+        "label": {
+          "required": true,
+          "kind": "string"
+        },
+        "labelPosition": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "top",
+            "left"
+          ]
+        },
+        "labelWidth": {
+          "required": false,
+          "kind": "string"
+        },
+        "message": {
+          "required": false,
+          "kind": "string"
+        },
+        "mode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "",
+            "readonly",
+            "editable"
+          ]
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "unknown"
+        },
+        "prop": {
+          "required": false,
+          "kind": "string"
+        },
+        "required": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "rules": {
+          "required": false,
+          "kind": "array"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "",
+            "s",
+            "m",
+            "l",
+            "xl",
+            "base"
+          ]
+        },
+        "validateStatus": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "",
+            "error"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default",
+        "readonly",
+        "readonly-actions"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchIcon": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchIcon",
+      "exportName": "WorkbenchIcon",
+      "props": {
+        "color": {
+          "required": false,
+          "kind": "string"
+        },
+        "colorSplit": {
+          "required": false,
+          "kind": "object"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "name": {
+          "required": true,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "string|number"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchImageUpload": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-image-upload",
+      "exportName": "WorkbenchImageUpload",
+      "props": {
+        "accept": {
+          "required": false,
+          "kind": "string"
+        },
+        "batchDownload": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "defaultValue": {
+          "required": false,
+          "kind": "array"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "downloadable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "hint": {
+          "required": false,
+          "kind": "string"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "maxCount": {
+          "required": false,
+          "kind": "number"
+        },
+        "maxSize": {
+          "required": false,
+          "kind": "number"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "array"
+        },
+        "multiple": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        },
+        "showNames": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "uploadRequest": {
+          "required": false,
+          "kind": "function"
+        }
+      },
+      "emits": [
+        "batch-download",
+        "cancel",
+        "change",
+        "download",
+        "error",
+        "preview",
+        "progress",
+        "reject",
+        "remove",
+        "retry",
+        "success",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchImageUploadTile": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchImageUploadTile",
+      "exportName": "WorkbenchImageUploadTile",
+      "props": {
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "downloadable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "item": {
+          "required": true,
+          "kind": "object"
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        },
+        "showName": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "cancel",
+        "download",
+        "preview",
+        "remove",
+        "retry"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchInfoList": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-info-list",
+      "exportName": "WorkbenchInfoList",
+      "props": {
+        "href": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchInformationCard": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-information-card",
+      "exportName": "WorkbenchInformationCard",
+      "props": {
+        "actions": {
+          "required": false,
+          "kind": "array"
+        },
+        "bodySize": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            14
+          ]
+        },
+        "description": {
+          "required": false,
+          "kind": "string"
+        },
+        "footer": {
+          "required": false,
+          "kind": "object"
+        },
+        "headerActions": {
+          "required": false,
+          "kind": "array"
+        },
+        "href": {
+          "required": false,
+          "kind": "string"
+        },
+        "rel": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "s",
+            "m",
+            "l",
+            "xl",
+            "xxl",
+            "xxxl"
+          ]
+        },
+        "structure": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "icon",
+            "text-action"
+          ]
+        },
+        "tags": {
+          "required": false,
+          "kind": "array"
+        },
+        "target": {
+          "required": false,
+          "kind": "string"
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "display-white",
+            "display-tinted",
+            "operation",
+            "navigation"
+          ]
+        }
+      },
+      "emits": [
+        "action"
+      ],
+      "slots": [
+        "actions",
+        "content",
+        "footer",
+        "header",
+        "header-actions",
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchInput": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-input",
+      "exportName": "WorkbenchInput",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "maxLength": {
+          "required": false,
+          "kind": "number"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "placeholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "prefixDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "prefixOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "prefixPlaceholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "prefixValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "required": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "resizable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showPrefixIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showSuffixIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showTrailingIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "28",
+            "32"
+          ]
+        },
+        "state": {
+          "required": false,
+          "kind": "string"
+        },
+        "suffixDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "type": {
+          "required": false,
+          "kind": "string"
+        },
+        "unit": {
+          "required": false,
+          "kind": "string"
+        },
+        "unitFilterLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "unitOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "validate": {
+          "required": false,
+          "kind": "function"
+        }
+      },
+      "emits": [
+        "update:modelValue",
+        "update:prefixValue",
+        "update:unit",
+        "validation"
+      ],
+      "slots": [
+        "prefix-icon",
+        "suffix-icon",
+        "trailing-icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchLink": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-link",
+      "exportName": "WorkbenchLink",
+      "props": {
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "href": {
+          "required": true,
+          "kind": "string"
+        },
+        "rel": {
+          "required": false,
+          "kind": "string"
+        },
+        "target": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "click"
+      ],
+      "slots": [
+        "default",
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchLoading": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-loading",
+      "exportName": "WorkbenchLoading",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "inverse": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "number"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchManagementFormModal": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-management-form-modal",
+      "exportName": "WorkbenchManagementFormModal",
+      "props": {
+        "contentClass": {
+          "required": false,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "m",
+            "l"
+          ]
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [
+        "default",
+        "footer",
+        "notice",
+        "supplement"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchMediaCard": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-media-card",
+      "exportName": "WorkbenchMediaCard",
+      "props": {
+        "actions": {
+          "required": false,
+          "kind": "array"
+        },
+        "badge": {
+          "required": false,
+          "kind": "string"
+        },
+        "bodySize": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            14
+          ]
+        },
+        "description": {
+          "required": false,
+          "kind": "string"
+        },
+        "footer": {
+          "required": false,
+          "kind": "object"
+        },
+        "headerActions": {
+          "required": false,
+          "kind": "array"
+        },
+        "href": {
+          "required": false,
+          "kind": "string"
+        },
+        "mediaKind": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "image",
+            "video"
+          ]
+        },
+        "mediaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "rel": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "s",
+            "m",
+            "l",
+            "xl",
+            "xxl",
+            "xxxl"
+          ]
+        },
+        "tags": {
+          "required": false,
+          "kind": "array"
+        },
+        "target": {
+          "required": false,
+          "kind": "string"
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "display-white",
+            "display-tinted",
+            "operation",
+            "navigation"
+          ]
+        }
+      },
+      "emits": [
+        "action"
+      ],
+      "slots": [
+        "actions",
+        "content",
+        "footer",
+        "header",
+        "header-actions",
+        "media"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchMessage": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-message",
+      "exportName": "WorkbenchMessage",
+      "props": {
+        "autoClose": {
+          "required": false,
+          "kind": "number"
+        },
+        "checkboxChecked": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "checkboxLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "linkHref": {
+          "required": false,
+          "kind": "string"
+        },
+        "linkLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "message": {
+          "required": true,
+          "kind": "string"
+        },
+        "messageKey": {
+          "required": false,
+          "kind": "string|number"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "placement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "global",
+            "dialog"
+          ]
+        },
+        "showClose": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "critical",
+            "error",
+            "loading"
+          ]
+        }
+      },
+      "emits": [
+        "close",
+        "link",
+        "update:checkboxChecked",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchMetricCard": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-metric-card",
+      "exportName": "WorkbenchMetricCard",
+      "props": {
+        "actions": {
+          "required": false,
+          "kind": "array"
+        },
+        "footer": {
+          "required": false,
+          "kind": "object"
+        },
+        "headerActions": {
+          "required": false,
+          "kind": "array"
+        },
+        "href": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "labelPosition": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "above",
+            "below"
+          ]
+        },
+        "layout": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "row",
+            "multi",
+            "column"
+          ]
+        },
+        "rel": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "s",
+            "m",
+            "l",
+            "xl",
+            "xxl",
+            "xxxl"
+          ]
+        },
+        "target": {
+          "required": false,
+          "kind": "string"
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "display-white"
+          ]
+        }
+      },
+      "emits": [
+        "action"
+      ],
+      "slots": [
+        "actions",
+        "empty",
+        "footer",
+        "header",
+        "header-actions",
+        "icon",
+        "item"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchModal": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-modal",
+      "exportName": "WorkbenchModal",
+      "props": {
+        "actions": {
+          "required": false,
+          "kind": "array"
+        },
+        "ariaDescribedby": {
+          "required": false,
+          "kind": "string"
+        },
+        "beforeClose": {
+          "required": false,
+          "kind": "function"
+        },
+        "closeOnEsc": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "closeOnMask": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "readonly": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showGrid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "s",
+            "m",
+            "l",
+            "xl"
+          ]
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        },
+        "topNavigationHeight": {
+          "required": false,
+          "kind": "string|number"
+        }
+      },
+      "emits": [
+        "action",
+        "close",
+        "update:modelValue"
+      ],
+      "slots": [
+        "close-icon",
+        "default",
+        "footer"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchMoreAction": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-more-action",
+      "exportName": "WorkbenchMoreAction",
+      "props": {
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "click"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchNestedConfirmation": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-nested-confirmation",
+      "exportName": "WorkbenchNestedConfirmation",
+      "props": {
+        "childBusy": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "childOpen": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "childSize": {
+          "required": false,
+          "kind": "string"
+        },
+        "childTitle": {
+          "required": true,
+          "kind": "string"
+        },
+        "parentBusy": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "parentOpen": {
+          "required": true,
+          "kind": "boolean"
+        },
+        "parentSize": {
+          "required": false,
+          "kind": "string"
+        },
+        "parentTitle": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "request-close-child",
+        "request-close-parent"
+      ],
+      "slots": [
+        "child",
+        "child-footer",
+        "parent",
+        "parent-footer"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchNotification": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-notification",
+      "exportName": "WorkbenchNotification",
+      "props": {
+        "duration": {
+          "required": false,
+          "kind": "number"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "surface": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "default",
+            "subtle"
+          ]
+        }
+      },
+      "emits": [
+        "dismiss",
+        "link"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchNumberCount": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-number-count",
+      "exportName": "WorkbenchNumberCount",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "max": {
+          "required": false,
+          "kind": "number"
+        },
+        "min": {
+          "required": false,
+          "kind": "number"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "number"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "step": {
+          "required": false,
+          "kind": "number"
+        }
+      },
+      "emits": [
+        "change",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchPagination": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-pagination",
+      "exportName": "WorkbenchPagination",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "middlePageCount": {
+          "required": false,
+          "kind": "number"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "number"
+        },
+        "pageSize": {
+          "required": false,
+          "kind": "number"
+        },
+        "pageSizeOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "simpleEditable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "simpleMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "click",
+            "select",
+            "input"
+          ]
+        },
+        "total": {
+          "required": true,
+          "kind": "number"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "default",
+            "full",
+            "simple"
+          ]
+        }
+      },
+      "emits": [
+        "change",
+        "page-size-change",
+        "update:modelValue",
+        "update:pageSize"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchPedestalIcon": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-pedestal-icon",
+      "exportName": "WorkbenchPedestalIcon",
+      "props": {
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "name": {
+          "required": true,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "number"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchPolicyLinks": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-policy-links",
+      "exportName": "WorkbenchPolicyLinks",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "href": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchPopconfirm": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-popconfirm",
+      "exportName": "WorkbenchPopconfirm",
+      "props": {
+        "beforeConfirm": {
+          "required": false,
+          "kind": "function"
+        },
+        "cancelDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "cancelText": {
+          "required": false,
+          "kind": "string"
+        },
+        "confirmDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "confirmText": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "message": {
+          "required": false,
+          "kind": "string"
+        },
+        "open": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "pending": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "placement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "top-start",
+            "top",
+            "top-end",
+            "right-start",
+            "right",
+            "right-end",
+            "bottom-start",
+            "bottom",
+            "bottom-end",
+            "left-start",
+            "left",
+            "left-end"
+          ]
+        },
+        "showCancel": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "info",
+            "warning",
+            "danger",
+            "critical",
+            "error"
+          ]
+        }
+      },
+      "emits": [
+        "cancel",
+        "confirm",
+        "confirm-error",
+        "update:open"
+      ],
+      "slots": [
+        "trigger"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchPopover": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-popover",
+      "exportName": "WorkbenchPopover",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "open": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "placement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "top-start",
+            "top",
+            "top-end",
+            "right-start",
+            "right",
+            "right-end",
+            "bottom-start",
+            "bottom",
+            "bottom-end",
+            "left-start",
+            "left",
+            "left-end"
+          ]
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "update:open"
+      ],
+      "slots": [
+        "default",
+        "trigger"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchQuickAppCard": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-quick-app-card",
+      "exportName": "WorkbenchQuickAppCard",
+      "props": {
+        "actions": {
+          "required": false,
+          "kind": "array"
+        },
+        "footer": {
+          "required": false,
+          "kind": "object"
+        },
+        "headerActions": {
+          "required": false,
+          "kind": "array"
+        },
+        "href": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "layout": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "row",
+            "multi",
+            "column"
+          ]
+        },
+        "rel": {
+          "required": false,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "s",
+            "m",
+            "l",
+            "xl",
+            "xxl",
+            "xxxl"
+          ]
+        },
+        "target": {
+          "required": false,
+          "kind": "string"
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "display-white"
+          ]
+        }
+      },
+      "emits": [
+        "action",
+        "activate"
+      ],
+      "slots": [
+        "actions",
+        "empty",
+        "footer",
+        "header",
+        "header-actions",
+        "item"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchRadio": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-radio",
+      "exportName": "WorkbenchRadio",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "description": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "hover": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "name": {
+          "required": true,
+          "kind": "string"
+        },
+        "noWrap": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "value": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchRating": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-rating",
+      "exportName": "WorkbenchRating",
+      "props": {
+        "ariaDescribedby": {
+          "required": false,
+          "kind": "string"
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "descriptionMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "none",
+            "text",
+            "numeric",
+            "per-star"
+          ]
+        },
+        "descriptionPlacement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "right",
+            "bottom"
+          ]
+        },
+        "descriptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "invalid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "max": {
+          "required": false,
+          "kind": "number"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "number"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "readOnly": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "step": {
+          "required": false,
+          "kind": "number"
+        }
+      },
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchReadonlyFields": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-readonly-fields",
+      "exportName": "WorkbenchReadonlyFields",
+      "props": {
+        "columns": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "density": {
+          "required": false,
+          "kind": "string"
+        },
+        "fields": {
+          "required": true,
+          "kind": "array"
+        },
+        "labelPosition": {
+          "required": false,
+          "kind": "string"
+        },
+        "labelWidth": {
+          "required": false,
+          "kind": "string"
+        },
+        "model": {
+          "required": true,
+          "kind": "object"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        },
+        "titleVisible": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "copy"
+      ],
+      "slots": [],
+      "dynamicSlots": [
+        "value-*"
+      ]
+    },
+    "WorkbenchRecordCard": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-record-card",
+      "exportName": "WorkbenchRecordCard",
+      "props": {
+        "actions": {
+          "required": false,
+          "kind": "array"
+        },
+        "deletable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "favorite": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "href": {
+          "required": false,
+          "kind": "string"
+        },
+        "openOnTitle": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "selectDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "selectLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "selectable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "selected": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "starred": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "status": {
+          "required": false,
+          "kind": "string"
+        },
+        "tags": {
+          "required": false,
+          "kind": "array"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        },
+        "tone": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "action",
+        "delete",
+        "favorite",
+        "open",
+        "select"
+      ],
+      "slots": [
+        "default",
+        "footer",
+        "header-actions",
+        "progress"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchRecordWorkspace": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-record-workspace",
+      "exportName": "WorkbenchRecordWorkspace",
+      "props": {
+        "checked": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "indeterminate": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "selectableCount": {
+          "required": false,
+          "kind": "number"
+        },
+        "selectedCount": {
+          "required": false,
+          "kind": "number"
+        },
+        "toolbarClass": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "toggle-all"
+      ],
+      "slots": [
+        "actions",
+        "default",
+        "filters",
+        "footer"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchScrollbar": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-scrollbar",
+      "exportName": "WorkbenchScrollbar",
+      "props": {
+        "axis": {
+          "required": false,
+          "kind": "string"
+        },
+        "describedby": {
+          "required": false,
+          "kind": "string"
+        },
+        "label": {
+          "required": true,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "string"
+        },
+        "state": {
+          "required": false,
+          "kind": "string"
+        },
+        "trackInsets": {
+          "required": false,
+          "kind": "object"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchSearch": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-search",
+      "exportName": "WorkbenchSearch",
+      "props": {
+        "appearance": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "standard",
+            "global"
+          ]
+        },
+        "conditions": {
+          "required": false,
+          "kind": "array"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "fields": {
+          "required": false,
+          "kind": "array"
+        },
+        "filterOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "filterValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "helpText": {
+          "required": false,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "placeholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "prefixDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "prefixOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "prefixValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        },
+        "searchIconPosition": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "left",
+            "right"
+          ]
+        },
+        "showPanel": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showPrefixIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showSuffixIcon": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "suffixDisabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "suffixOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "suffixValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "type": {
+          "required": false,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "outlined",
+            "filled"
+          ]
+        },
+        "wrapConditions": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "clear",
+        "condition-change",
+        "filter-change",
+        "search",
+        "update:conditions",
+        "update:filterValue",
+        "update:modelValue",
+        "update:prefixValue",
+        "update:suffixValue"
+      ],
+      "slots": [
+        "filter-icon",
+        "prefix-icon",
+        "suffix-icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchSectionedEditor": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-sectioned-editor",
+      "exportName": "WorkbenchSectionedEditor",
+      "props": {
+        "sections": {
+          "required": true,
+          "kind": "array"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchSelect": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-select",
+      "exportName": "WorkbenchSelect",
+      "props": {
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "array"
+        },
+        "multiple": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "options": {
+          "required": true,
+          "kind": "array"
+        },
+        "panelClass": {
+          "required": false,
+          "kind": "string"
+        },
+        "placeholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "required": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showPanel": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "state": {
+          "required": false,
+          "kind": "string"
+        },
+        "teleportPanel": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchSideNavigation": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-side-navigation",
+      "exportName": "WorkbenchSideNavigation",
+      "props": {
+        "activeItem": {
+          "required": false,
+          "kind": "string"
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "collapsed": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "collapsible": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "expandedItems": {
+          "required": false,
+          "kind": "array"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "panelDensity": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "small",
+            "default",
+            "large"
+          ]
+        },
+        "panelExpandAll": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "panelItemId": {
+          "required": false,
+          "kind": "string"
+        },
+        "panelMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "flyout",
+            "popup",
+            "columns"
+          ]
+        },
+        "showDivider": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showFlyoutIcons": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "topToggle": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "width": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "select",
+        "update:activeItem",
+        "update:collapsed",
+        "update:expandedItems",
+        "update:panelItemId"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchSkeleton": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-skeleton",
+      "exportName": "WorkbenchSkeleton",
+      "props": {
+        "animated": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "lines": {
+          "required": false,
+          "kind": "number"
+        },
+        "showTitle": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "title-text",
+            "text",
+            "media-text",
+            "item-text",
+            "hero-text"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchSkeletonBlock": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchSkeletonBlock",
+      "exportName": "WorkbenchSkeletonBlock",
+      "props": {
+        "animated": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "radius": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "sm",
+            "lg"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchSlider": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-slider",
+      "exportName": "WorkbenchSlider",
+      "props": {
+        "ariaDescribedby": {
+          "required": false,
+          "kind": "string"
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "invalid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "max": {
+          "required": false,
+          "kind": "number"
+        },
+        "min": {
+          "required": false,
+          "kind": "number"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "number|array"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "range": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showInput": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showTickLabels": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showTicks": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showTooltip": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "step": {
+          "required": false,
+          "kind": "number"
+        },
+        "tickLabelMode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "all",
+            "endpoints"
+          ]
+        },
+        "tickLabels": {
+          "required": false,
+          "kind": "object|array"
+        },
+        "type": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "continuous",
+            "discrete"
+          ]
+        },
+        "unit": {
+          "required": false,
+          "kind": "string"
+        },
+        "wideInput": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchStaticFields": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-static-fields",
+      "exportName": "WorkbenchStaticFields",
+      "props": {
+        "fields": {
+          "required": true,
+          "kind": "array"
+        },
+        "label": {
+          "required": true,
+          "kind": "string"
+        },
+        "model": {
+          "required": true,
+          "kind": "object"
+        }
+      },
+      "emits": [
+        "copy"
+      ],
+      "slots": [],
+      "dynamicSlots": [
+        "action-*",
+        "value-*"
+      ]
+    },
+    "WorkbenchStatusIcon": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchStatusIcon",
+      "exportName": "WorkbenchStatusIcon",
+      "props": {
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "name": {
+          "required": true,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "string|number"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchSteps": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-steps",
+      "exportName": "WorkbenchSteps",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "compactEdges": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "current": {
+          "required": false,
+          "kind": "number"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "number"
+        },
+        "nodeType": {
+          "required": false,
+          "kind": "string"
+        },
+        "readonly": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "size": {
+          "required": false,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "change",
+        "update:modelValue"
+      ],
+      "slots": [
+        "description",
+        "icon",
+        "title"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchSwitch": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-switch",
+      "exportName": "WorkbenchSwitch",
+      "props": {
+        "ariaDescribedby": {
+          "required": false,
+          "kind": "string"
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "invalid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "loading": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "value": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchSystemIcon": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchSystemIcon",
+      "exportName": "WorkbenchSystemIcon",
+      "props": {
+        "color": {
+          "required": false,
+          "kind": "string"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "name": {
+          "required": true,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "string|number"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchTable": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-table",
+      "exportName": "WorkbenchTable",
+      "props": {
+        "actionsFixed": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "caption": {
+          "required": false,
+          "kind": "string"
+        },
+        "columnFilters": {
+          "required": false,
+          "kind": "object"
+        },
+        "columnWidths": {
+          "required": false,
+          "kind": "object"
+        },
+        "columns": {
+          "required": true,
+          "kind": "array"
+        },
+        "emptyKind": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "initial",
+            "filtered"
+          ]
+        },
+        "errorMessage": {
+          "required": false,
+          "kind": "string"
+        },
+        "expandable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "expandedRowKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "isRowExpandable": {
+          "required": false,
+          "kind": "function"
+        },
+        "isRowSelectable": {
+          "required": false,
+          "kind": "function"
+        },
+        "loading": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "page": {
+          "required": false,
+          "kind": "number"
+        },
+        "pageSize": {
+          "required": false,
+          "kind": "number"
+        },
+        "pageSizeOptions": {
+          "required": false,
+          "kind": "array"
+        },
+        "resizable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "rowActions": {
+          "required": false,
+          "kind": "function|array"
+        },
+        "rowGroup": {
+          "required": false,
+          "kind": "object"
+        },
+        "rowKey": {
+          "required": true,
+          "kind": "string|function"
+        },
+        "rows": {
+          "required": false,
+          "kind": "array"
+        },
+        "selectable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "selectedRowKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "selectionFixed": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "sort": {
+          "required": false,
+          "kind": "object"
+        },
+        "striped": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "total": {
+          "required": false,
+          "kind": "number"
+        }
+      },
+      "emits": [
+        "column-filter",
+        "column-filter-change",
+        "column-width-change",
+        "expand-change",
+        "page-change",
+        "page-size-change",
+        "retry",
+        "row-action",
+        "selection-change",
+        "sort-change",
+        "update:columnFilters",
+        "update:columnWidths",
+        "update:expandedRowKeys",
+        "update:page",
+        "update:pageSize",
+        "update:selectedRowKeys",
+        "update:sort"
+      ],
+      "slots": [
+        "batch-actions",
+        "empty",
+        "error",
+        "expanded-actions",
+        "expanded-content",
+        "row-actions",
+        "toolbar-actions",
+        "toolbar-leading"
+      ],
+      "dynamicSlots": [
+        "cell-*",
+        "header-*"
+      ]
+    },
+    "WorkbenchTableActionsSelection": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-table-actions-selection",
+      "exportName": "WorkbenchTableActionsSelection",
+      "props": {
+        "actionsFixed": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "caption": {
+          "required": false,
+          "kind": "string"
+        },
+        "columns": {
+          "required": true,
+          "kind": "array"
+        },
+        "page": {
+          "required": false,
+          "kind": "number"
+        },
+        "pageSize": {
+          "required": false,
+          "kind": "number"
+        },
+        "rowActions": {
+          "required": false,
+          "kind": "function|array"
+        },
+        "rowKey": {
+          "required": false,
+          "kind": "string|function"
+        },
+        "rows": {
+          "required": true,
+          "kind": "array"
+        },
+        "selectedIds": {
+          "required": true,
+          "kind": "array"
+        },
+        "selectionFixed": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "sort": {
+          "required": false,
+          "kind": "object"
+        },
+        "total": {
+          "required": false,
+          "kind": "number"
+        }
+      },
+      "emits": [
+        "column-filter",
+        "page-change",
+        "page-size-change",
+        "row-action",
+        "selection-change",
+        "sort-change",
+        "update:page",
+        "update:pageSize",
+        "update:selectedIds",
+        "update:sort"
+      ],
+      "slots": [
+        "row-actions",
+        "toolbar-actions",
+        "toolbar-leading"
+      ],
+      "dynamicSlots": [
+        "cell-*"
+      ]
+    },
+    "WorkbenchTabs": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-tabs",
+      "exportName": "WorkbenchTabs",
+      "props": {
+        "addable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "align": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "start",
+            "center"
+          ]
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": true,
+          "kind": "string|number"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "small",
+            "large"
+          ]
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "basic",
+            "divider",
+            "rail",
+            "segment"
+          ]
+        }
+      },
+      "emits": [
+        "add",
+        "change",
+        "remove",
+        "update:modelValue"
+      ],
+      "slots": [
+        "panel",
+        "tab"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchTabsHeader": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-tabs-header",
+      "exportName": "WorkbenchTabsHeader",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": true,
+          "kind": "string|number"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "small",
+            "large"
+          ]
+        }
+      },
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [
+        "extra"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchTag": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-tag",
+      "exportName": "WorkbenchTag",
+      "props": {
+        "action": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "none",
+            "add",
+            "remove"
+          ]
+        },
+        "categoryIndex": {
+          "required": false,
+          "kind": "number"
+        },
+        "cornerTone": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "new",
+            "hot",
+            "discount",
+            "off"
+          ]
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "interactive": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "label": {
+          "required": true,
+          "kind": "string|number"
+        },
+        "placement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "top-left",
+            "top-right"
+          ]
+        },
+        "selected": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showFull": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "status": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "waiting",
+            "info",
+            "success",
+            "warning",
+            "alert",
+            "error",
+            "none"
+          ]
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "basic",
+            "status-subtle",
+            "status-dot",
+            "category",
+            "corner",
+            "status-primary"
+          ]
+        }
+      },
+      "emits": [
+        "add",
+        "remove",
+        "select"
+      ],
+      "slots": [
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchTimePicker": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-time-picker",
+      "exportName": "WorkbenchTimePicker",
+      "props": {
+        "ariaDescribedby": {
+          "required": false,
+          "kind": "string"
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "defaultOpen": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "inline": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "invalid": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "string|array"
+        },
+        "name": {
+          "required": false,
+          "kind": "string"
+        },
+        "placeholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        },
+        "range": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showNow": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showSeconds": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "teleportPanel": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "use12Hours": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "cancel",
+        "change",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchTimeline": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-timeline",
+      "exportName": "WorkbenchTimeline",
+      "props": {
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "layout": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "standard",
+            "compact"
+          ]
+        },
+        "nodeType": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "dot",
+            "icon"
+          ]
+        }
+      },
+      "emits": [],
+      "slots": [
+        "description",
+        "image",
+        "node",
+        "time",
+        "title"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchTooltip": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-tooltip",
+      "exportName": "WorkbenchTooltip",
+      "props": {
+        "content": {
+          "required": false,
+          "kind": "string"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "open": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "overflowOnly": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "placement": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "top-start",
+            "top",
+            "top-end",
+            "right-start",
+            "right",
+            "right-end",
+            "bottom-start",
+            "bottom",
+            "bottom-end",
+            "left-start",
+            "left",
+            "left-end"
+          ]
+        },
+        "showArrow": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "update:open"
+      ],
+      "slots": [
+        "content",
+        "trigger"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchTopNav": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-top-nav",
+      "exportName": "WorkbenchTopNav",
+      "props": {
+        "actions": {
+          "required": false,
+          "kind": "array"
+        },
+        "activeTab": {
+          "required": false,
+          "kind": "string"
+        },
+        "alignment": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "edges",
+            "centered"
+          ]
+        },
+        "brandTitle": {
+          "required": false,
+          "kind": "string"
+        },
+        "currentLanguage": {
+          "required": false,
+          "kind": "string"
+        },
+        "currentSite": {
+          "required": false,
+          "kind": "string"
+        },
+        "languages": {
+          "required": false,
+          "kind": "array"
+        },
+        "mode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "portal",
+            "workbench"
+          ]
+        },
+        "showSiteSwitcher": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "sites": {
+          "required": false,
+          "kind": "array"
+        },
+        "tabMenus": {
+          "required": false,
+          "kind": "object"
+        },
+        "tabs": {
+          "required": false,
+          "kind": "array"
+        },
+        "userMenuItems": {
+          "required": false,
+          "kind": "array"
+        },
+        "userState": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "guest",
+            "authenticated"
+          ]
+        }
+      },
+      "emits": [
+        "action",
+        "login",
+        "navigate",
+        "notification",
+        "register",
+        "search",
+        "select-language",
+        "select-site",
+        "select-tab-entry",
+        "select-user-action",
+        "update:activeTab"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchTransactionStageProgress": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-transaction-stage-progress",
+      "exportName": "WorkbenchTransactionStageProgress",
+      "props": {
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "current": {
+          "required": false,
+          "kind": "number"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "number"
+        },
+        "readonly": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "change",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchTransfer": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-transfer",
+      "exportName": "WorkbenchTransfer",
+      "props": {
+        "checkedKeys": {
+          "required": false,
+          "kind": "object"
+        },
+        "defaultCheckedKeys": {
+          "required": false,
+          "kind": "object"
+        },
+        "defaultExpandedKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "defaultValue": {
+          "required": false,
+          "kind": "array"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "mode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "manual",
+            "auto"
+          ]
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "array"
+        },
+        "pageSize": {
+          "required": false,
+          "kind": "number"
+        },
+        "pagination": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "searchable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "titles": {
+          "required": false,
+          "kind": "array"
+        }
+      },
+      "emits": [
+        "change",
+        "check",
+        "page-change",
+        "search",
+        "update:checkedKeys",
+        "update:modelValue"
+      ],
+      "slots": [
+        "empty",
+        "item"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchTransferPanel": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchTransferPanel",
+      "exportName": "WorkbenchTransferPanel",
+      "props": {
+        "checkedKeys": {
+          "required": true,
+          "kind": "array"
+        },
+        "defaultExpandedKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "mode": {
+          "required": true,
+          "kind": "string"
+        },
+        "pageSize": {
+          "required": false,
+          "kind": "number"
+        },
+        "pagination": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "searchable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "side": {
+          "required": true,
+          "kind": "string"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "check",
+        "move",
+        "page-change",
+        "search"
+      ],
+      "slots": [
+        "empty",
+        "item"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchTree": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-tree",
+      "exportName": "WorkbenchTree",
+      "props": {
+        "checkStrictly": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "checkable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "checkedKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "defaultCheckedKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "defaultExpandedKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "editable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "emptyText": {
+          "required": false,
+          "kind": "string"
+        },
+        "expandedKeys": {
+          "required": false,
+          "kind": "array"
+        },
+        "items": {
+          "required": false,
+          "kind": "array"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "string|number"
+        },
+        "placeholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "search": {
+          "required": false,
+          "kind": "string"
+        },
+        "searchable": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showActions": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showCount": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showIcons": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "showLine": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "title": {
+          "required": false,
+          "kind": "string"
+        },
+        "titleIcon": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "check",
+        "delete",
+        "expand",
+        "more",
+        "rename",
+        "select",
+        "update:checkedKeys",
+        "update:expandedKeys",
+        "update:modelValue",
+        "update:search"
+      ],
+      "slots": [
+        "label",
+        "title-actions"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkbenchUpload": {
+      "package": "@workbench/ui-vue3",
+      "id": "wb-upload",
+      "exportName": "WorkbenchUpload",
+      "props": {
+        "accept": {
+          "required": false,
+          "kind": "string"
+        },
+        "autoUpload": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "background": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "beforeUpload": {
+          "required": false,
+          "kind": "function"
+        },
+        "customRequest": {
+          "required": false,
+          "kind": "function"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "hint": {
+          "required": false,
+          "kind": "string"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "limit": {
+          "required": false,
+          "kind": "number"
+        },
+        "listType": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "text",
+            "compact",
+            "card"
+          ]
+        },
+        "maxSize": {
+          "required": false,
+          "kind": "number"
+        },
+        "mode": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "click",
+            "drag"
+          ]
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "array"
+        },
+        "multiple": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        },
+        "showTrigger": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [
+        "change",
+        "download",
+        "error",
+        "pause",
+        "preview",
+        "progress",
+        "reject",
+        "remove",
+        "resume",
+        "select",
+        "success",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchUploadFileItem": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchUploadFileItem",
+      "exportName": "WorkbenchUploadFileItem",
+      "props": {
+        "background": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "file": {
+          "required": true,
+          "kind": "object"
+        },
+        "listType": {
+          "required": false,
+          "kind": "string"
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "download",
+        "pause",
+        "preview",
+        "remove",
+        "resume",
+        "retry"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkbenchUploadFileList": {
+      "package": "@workbench/ui-vue3",
+      "id": "WorkbenchUploadFileList",
+      "exportName": "WorkbenchUploadFileList",
+      "props": {
+        "background": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "disabled": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "files": {
+          "required": false,
+          "kind": "array"
+        },
+        "label": {
+          "required": false,
+          "kind": "string"
+        },
+        "listType": {
+          "required": false,
+          "kind": "string"
+        },
+        "previewState": {
+          "required": false,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "download",
+        "pause",
+        "preview",
+        "remove",
+        "resume",
+        "retry"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkspaceSmartCard": {
+      "package": "huawei-partner-ai-ui",
+      "id": "workspace-smart-card",
+      "exportName": "WorkspaceSmartCard",
+      "props": {
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "logo": {
+          "required": false,
+          "kind": "unknown|string|object|function"
+        },
+        "tag": {
+          "required": false,
+          "kind": "object"
+        },
+        "title": {
+          "required": true,
+          "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "outlined",
+            "embedded"
+          ]
+        }
+      },
+      "emits": [
+        "activate",
+        "navigate"
+      ],
+      "slots": [
+        "body",
+        "footer"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkspaceSmartIcon": {
+      "package": "huawei-partner-ai-ui",
+      "id": "workspace-smart-icon",
+      "exportName": "WorkspaceSmartIcon",
+      "props": {
+        "logo": {
+          "required": false,
+          "kind": "unknown|string|object|function"
+        }
+      },
+      "emits": [],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "WorkspaceSmartTabs": {
+      "package": "huawei-partner-ai-ui",
+      "id": "workspace-smart-tabs",
+      "exportName": "WorkspaceSmartTabs",
+      "props": {
+        "align": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "start",
+            "center"
+          ]
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": true,
+          "kind": "string"
+        }
+      },
+      "emits": [
+        "change",
+        "update:modelValue"
+      ],
+      "slots": [
+        "panel"
+      ],
+      "dynamicSlots": []
+    },
+    "WorkspaceSmartTag": {
+      "package": "huawei-partner-ai-ui",
+      "id": "workspace-smart-tag",
+      "exportName": "WorkspaceSmartTag",
+      "props": {
+        "autoFollowHighlight": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "fragments": {
+          "required": true,
+          "kind": "array"
+        },
+        "logo": {
+          "required": false,
+          "kind": "unknown|string|object|function"
+        }
+      },
+      "emits": [
+        "activate",
+        "highlightCenter"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    }
+  }
+}

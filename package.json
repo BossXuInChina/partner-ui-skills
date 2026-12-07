@@ -1,6 +1,6 @@
 {
   "name": "partner-ui-skills",
-  "version": "0.3.0-dev.20261121.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.22.0",
@@ -12,7 +12,7 @@
     "build": "node build/consumer-pack.mjs",
     "check:generated": "node build/consumer-pack.mjs --check",
     "verify:lock": "node build/verify-lock.mjs",
-    "test": "node --test tests/build.test.mjs tests/format.test.mjs tests/runtime.test.mjs tests/vue-rules.test.mjs tests/smoke-options.test.mjs tests/harness-route-sizes.test.mjs tests/feature-tools.test.mjs tests/convert-prototype.test.mjs tests/gallery.test.mjs tests/review.test.mjs tests/project.test.mjs tests/components.test.mjs tests/asset-query.test.mjs tests/archive-delivery.test.mjs",
+    "test": "node --test tests/build.test.mjs tests/format.test.mjs tests/runtime.test.mjs tests/vue-rules.test.mjs tests/smoke-options.test.mjs tests/harness-route-sizes.test.mjs tests/feature-tools.test.mjs tests/convert-prototype.test.mjs tests/gallery.test.mjs tests/review.test.mjs tests/project.test.mjs tests/components.test.mjs tests/asset-query.test.mjs tests/archive-delivery.test.mjs tests/vue3-preview.test.mjs tests/export-project.test.mjs tests/preview-verify.test.mjs",
     "test:projects": "node --test tests/project.test.mjs",
     "test:templates": "node build/test-templates.mjs",
     "verify:harness": "node build/verify-harness.mjs",
@@ -26,13 +26,14 @@
   },
   "dependencies": {
     "@opentiny/tiny-robot": "0.5.1",
-    "@opentiny/tiny-robot-kit": "0.4.0",
-    "@workbench/ui-vue3": "file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz",
+    "@opentiny/tiny-robot-kit": "0.5.1",
+    "@workbench/ui-vue3": "file:vendor/workbench-ui-vue3-0.6.0.tgz",
     "dompurify": "3.4.17",
-    "huawei-partner-ai-ui": "file:vendor/huawei-partner-ai-ui-0.3.1-dev.20261121.1.tgz",
-    "huawei-partner-portal-ui": "file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz",
+    "huawei-partner-ai-ui": "file:vendor/huawei-partner-ai-ui-0.4.0.tgz",
+    "huawei-partner-portal-ui": "file:vendor/huawei-partner-portal-ui-0.3.0.tgz",
     "markdown-it": "14.3.3",
-    "vue": "3.5.42"
+    "vue": "3.5.42",
+    "@opentiny/tiny-robot-svgs": "0.5.1"
   },
   "devDependencies": {
     "@vue/compiler-sfc": "3.5.42",
@@ -43,6 +44,14 @@
     "less": "4.2.2",
     "playwright": "1.63.0",
     "postcss": "8.5.6",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vue-router": "4.6.4"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.21.0",
+      "onFail": "ignore"
+    }
   }
 }

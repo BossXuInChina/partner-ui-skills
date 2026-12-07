@@ -1,12 +1,12 @@
-<!-- Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
 
 # 图表 Chart — `WorkbenchChart`
 
 资产：`wb-chart` · 类型：`component` · 资产合同版本：`1.0.0`
 
-包：`@workbench/ui-vue3@0.5.1-dev.20261121.1` · commit：`651d5bb52c6f91471c6e2269977f854ea3ef706f` · dirty：false
+包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
 
-资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 ## 组件预览
 
@@ -103,10 +103,10 @@ type支持bar/line/area/bar-horizontal/donut/pie/gauge/radar。直角坐标图�
 
 id：`wb-chart-rule-2` · must / confirmed
 
-默认系列色按登记调色板循环，仅在业务需要时用series.color覆盖。图表整体为role=img并提供ariaLabel；关键数值同时在页面文字中呈现，悬浮提示不是唯一信息来源。
+默认系列色依次使用 Foundation color-chart-1 至 color-chart-11，超过 11 个系列从第一色循环；Light/Dark 按主题切换，业务需要时可用 series.color 覆盖。单色仪表默认使用 color-chart-1，可用 color 覆盖；分段仪表使用显式指定的颜色。图表整体提供 ariaLabel；关键数值同时在页面文字中呈现，颜色和悬浮提示不是唯一信息来源。
 
 **适用条件**：看板图表
 
 ### Foundation 引用
 
-`color-info-primary`、`color-info-secondary`、`color-warning`、`color-none`、`color-none-subtle`、`color-border-separator`、`color-fill-hover`、`color-text-primary`、`color-text-secondary`、`color-surface-overlay`、`color-surface-card-default`、`font-body-s`、`font-body-m`、`font-caption-m`、`font-display-s`、`font-display-xs`、`radius-xs`、`radius-md`、`radius-full`、`shadow-base`、`spacing-component-xs`、`spacing-component-sm`、`spacing-component-md`、`spacing-component-lg`
+`color-chart-1`、`color-chart-2`、`color-chart-3`、`color-chart-4`、`color-chart-5`、`color-chart-6`、`color-chart-7`、`color-chart-8`、`color-chart-9`、`color-chart-10`、`color-chart-11`、`color-info-primary`、`color-info-secondary`、`color-warning`、`color-none`、`color-none-subtle`、`color-border-separator`、`color-fill-hover`、`color-text-primary`、`color-text-secondary`、`color-surface-overlay`、`color-surface-card-default`、`font-body-s`、`font-body-m`、`font-caption-m`、`font-display-s`、`font-display-xs`、`radius-xs`、`radius-md`、`radius-full`、`shadow-base`、`spacing-component-xs`、`spacing-component-sm`、`spacing-component-md`、`spacing-component-lg`

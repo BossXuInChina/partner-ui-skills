@@ -1,25 +1,29 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue';
 import {
-  WorkbenchTopNav,
   WorkbenchBreadcrumb,
   WorkbenchButton,
   WorkbenchTable,
   WorkbenchTag,
   WorkbenchButtonRadioGroup,
 } from '@workbench/ui-vue3';
+import WorkbenchHostShell from '@scaffold/host/WorkbenchHostShell.vue';
 import MessagesHost from '@scaffold/feedback/MessagesHost.vue';
 import type { AssistantWorkspaceApi } from './api';
 import type { WorkspaceHistoryStorage } from './types';
 import { usePage } from './usePage';
 import { text, welcome, pills, prompts } from './locale';
 defineOptions({ name: 'AiAssistantWorkspacePage' });
-const props = defineProps<{
-  api: AssistantWorkspaceApi;
-  historyNamespace: string;
-  storage?: WorkspaceHistoryStorage;
-  persistHistory?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    api: AssistantWorkspaceApi;
+    historyNamespace: string;
+    storage?: WorkspaceHistoryStorage;
+    persistHistory?: boolean;
+    shell?: 'standalone' | 'host';
+  }>(),
+  { shell: 'standalone', storage: undefined },
+);
 const AssistantHostLayout = defineAsyncComponent(() =>
   import('huawei-partner-ai-ui').then((module) => module.AssistantHostLayout),
 );
@@ -29,8 +33,8 @@ const WorkspaceSmartCard = defineAsyncComponent(() =>
 const AgreementAssistantPanel = defineAsyncComponent(() =>
   import('huawei-partner-ai-ui').then((module) => module.AgreementAssistantPanel),
 );
-const AssistantCloseButton = defineAsyncComponent(
-  () => import('@scaffold/ai/AssistantCloseButton.vue'),
+const AssistantCloseButton = defineAsyncComponent(() =>
+  import('@scaffold/ai/AssistantCloseButton.vue').then((module) => module.default),
 );
 const page = usePage(props.api, {
   historyNamespace: props.historyNamespace,
@@ -57,25 +61,25 @@ const {
 } = page;
 </script>
 <template>
-  <div
-    class="feature-page workspace-host"
-    :data-template-ready="ready && !loading ? 'true' : 'false'"
+  <component
+    :is="shell === 'standalone' ? WorkbenchHostShell : 'div'"
+    v-bind="
+      shell === 'standalone' ? { wide: true, tabs: text.tabs, sites: text.sites, activeTab } : {}
+    "
+    v-on="shell === 'standalone' ? { 'update:active-tab': page.navigateTab } : {}"
   >
-    <AssistantHostLayout
-      v-model:window-mode="ai.mode"
-      v-model:fullscreen="ai.full"
-      :open="ai.open"
-      sidebar-behavior="push"
+    <div
+      class="feature-page"
+      :data-template-ready="ready && !loading ? 'true' : 'false'"
     >
-      <template #navigation
-        ><WorkbenchTopNav
-          :tabs="text.tabs"
-          :sites="text.sites"
-          :active-tab="activeTab"
-          @update:active-tab="page.navigateTab"
-      /></template>
-      <div class="workspace">
-        <main class="feature-container feature-stack workspace-main">
+      <AssistantHostLayout
+        v-model:window-mode="ai.mode"
+        v-model:fullscreen="ai.full"
+        :open="ai.open"
+        sidebar-behavior="push"
+        flow
+      >
+        <section class="feature-container feature-stack workspace-main">
           <WorkbenchBreadcrumb
             :items="text.crumbs"
             @navigate="page.breadcrumb"
@@ -172,63 +176,56 @@ const {
               >
             </p>
           </section>
-        </main>
-      </div>
-      <template
-        #assistant="{
-          windowMode,
-          fullscreen,
-          toggleFullscreen,
-          switchMode,
-          dragStart,
-          dragKeydown,
-        }"
-      >
-        <div
-          class="partner-ai assistant-frame"
-          data-ai-component="AgreementAssistantPanel"
+        </section>
+        <template
+          #assistant="{
+            windowMode,
+            fullscreen,
+            toggleFullscreen,
+            switchMode,
+            dragStart,
+            dragKeydown,
+          }"
         >
-          <p
-            v-if="assistantError"
-            role="alert"
+          <div
+            class="partner-ai assistant-frame"
+            data-ai-component="AgreementAssistantPanel"
           >
-            {{ text.assistantLoadError }}
-            <WorkbenchButton @click="page.loadRenderers">{{ text.retry }}</WorkbenchButton>
-          </p>
-          <AgreementAssistantPanel
-            v-else-if="ready"
-            :ref="setPanel"
-            :adapter="api.assistant"
-            business-action-mode="host"
-            :window-mode="windowMode"
-            :fullscreen="fullscreen"
-            :welcome-entries="welcome"
-            :suggestion-pills="pills"
-            :message-prompts="prompts"
-            :content-renderers="renderers"
-            :history-options="history"
-            @fullscreen-change="toggleFullscreen"
-            @window-mode-change="switchMode"
-            @window-drag-start="dragStart"
-            @window-drag-keydown="dragKeydown"
-            @workspace-navigate="page.onNavigate"
-            @business-action="page.onBusiness"
-            ><template #toolbar-end><AssistantCloseButton @click="ai.open = false" /></template
-          ></AgreementAssistantPanel>
-        </div>
-      </template>
-    </AssistantHostLayout>
-    <MessagesHost :messages="feedback" />
-  </div>
+            <p
+              v-if="assistantError"
+              role="alert"
+            >
+              {{ text.assistantLoadError }}
+              <WorkbenchButton @click="page.loadRenderers">{{ text.retry }}</WorkbenchButton>
+            </p>
+            <AgreementAssistantPanel
+              v-else-if="ready"
+              :ref="setPanel"
+              :adapter="api.assistant"
+              business-action-mode="host"
+              :window-mode="windowMode"
+              :fullscreen="fullscreen"
+              :welcome-entries="welcome"
+              :suggestion-pills="pills"
+              :message-prompts="prompts"
+              :content-renderers="renderers"
+              :history-options="history"
+              @fullscreen-change="toggleFullscreen"
+              @window-mode-change="switchMode"
+              @window-drag-start="dragStart"
+              @window-drag-keydown="dragKeydown"
+              @workspace-navigate="page.onNavigate"
+              @business-action="page.onBusiness"
+              ><template #toolbar-end><AssistantCloseButton @click="ai.open = false" /></template
+            ></AgreementAssistantPanel>
+          </div>
+        </template>
+      </AssistantHostLayout>
+      <MessagesHost :messages="feedback" />
+    </div>
+  </component>
 </template>
 <style scoped>
-.workspace-host {
-  height: 100vh;
-}
-.workspace {
-  height: 100%;
-  overflow: auto;
-}
 .workspace-main {
   padding-block: var(--wb-spacing-component-lg) var(--wb-spacing-layout-section-gap-large);
 }
@@ -246,6 +243,8 @@ const {
   background: transparent;
 }
 .assistant-frame {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   min-height: 0;
 }

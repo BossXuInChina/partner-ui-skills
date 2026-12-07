@@ -1,5 +1,5 @@
 {
-  "_generated": "Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f); huawei-partner-ai-ui@0.3.1-dev.20261121.1 (9e1e87e9e8e8230e7330f1edaf29b3e74081cba7) — do not edit.",
+  "_generated": "Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e); huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit.",
   "schemaVersion": 1,
   "entries": [
     {
@@ -1701,6 +1701,20 @@
       ]
     },
     {
+      "id": "ai-notice",
+      "package": "huawei-partner-ai-ui",
+      "name": "AiNotice",
+      "label": "AiNotice",
+      "kind": "component",
+      "summary": null,
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "quick/ai-ui/ai-notice.md",
+      "reference": "ai-ui/ai-notice.md",
+      "exampleStatus": "unknown",
+      "searchAliases": []
+    },
+    {
       "id": "ai-summary-card",
       "package": "huawei-partner-ai-ui",
       "name": "AiSummaryCard",
@@ -1844,6 +1858,48 @@
         "对话历史",
         "会话记录"
       ]
+    },
+    {
+      "id": "information-sources",
+      "package": "huawei-partner-ai-ui",
+      "name": "InformationSources",
+      "label": "InformationSources",
+      "kind": "component",
+      "summary": null,
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "quick/ai-ui/information-sources.md",
+      "reference": "ai-ui/information-sources.md",
+      "exampleStatus": "unknown",
+      "searchAliases": []
+    },
+    {
+      "id": "intent-clarification",
+      "package": "huawei-partner-ai-ui",
+      "name": "IntentClarification",
+      "label": "IntentClarification",
+      "kind": "component",
+      "summary": null,
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "quick/ai-ui/intent-clarification.md",
+      "reference": "ai-ui/intent-clarification.md",
+      "exampleStatus": "unknown",
+      "searchAliases": []
+    },
+    {
+      "id": "message-action-button",
+      "package": "huawei-partner-ai-ui",
+      "name": "MessageActionButton",
+      "label": "MessageActionButton",
+      "kind": "component",
+      "summary": null,
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "quick/ai-ui/message-action-button.md",
+      "reference": "ai-ui/message-action-button.md",
+      "exampleStatus": "unknown",
+      "searchAliases": []
     },
     {
       "id": "ui-dialog",

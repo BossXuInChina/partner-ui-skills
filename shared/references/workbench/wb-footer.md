@@ -1,12 +1,20 @@
-<!-- Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
 
 # 页脚 Footer — `WorkbenchFooter`
 
+## 响应式布局
+
+适用于 Workbench 0.5.1-dev.20261126.2 及后续版本。
+
+`alignment="centered"` 使用 1856px 最大内容宽度，`alignment="edges"` 将内容对齐左右安全边距。工作台左右各 32px，低于 768px 各 16px。
+
+用户中心使用默认的 `centered` 简版页脚，与导航和正文同宽。
+
 资产：`wb-footer` · 类型：`component` · 资产合同版本：`1.0.0`
 
-包：`@workbench/ui-vue3@0.5.1-dev.20261121.1` · commit：`651d5bb52c6f91471c6e2269977f854ea3ef706f` · dirty：false
+包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
 
-资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 ## 组件预览
 
@@ -249,6 +257,7 @@ function onSelect(item) { window.alert(item.label) }
 
 | 名称 | 类型 | 默认 | 可选值 | 说明 |
 | --- | --- | --- | --- | --- |
+| alignment | String | centered | edges / centered |  |
 | copyright | String | {"kind":"reference","name":"footerCopyright"} |  | 版权文本；不传时采用组件默认值。 |
 | disabled | Boolean | false |  | 整体禁用可操作入口，但保留静态版权与备案信息。 |
 | links | Array | {"kind":"function"} |  | 入口数组；条目含id、label及可选href、target、rel、disabled。 |

@@ -1,5 +1,5 @@
 {
   "name": "partner-ui-vue3",
-  "version": "0.2.3-preview.20261201.1",
-  "releasePolicy": "user-decides"
+  "version": "0.3.0",
+  "profile": "standard"
 }

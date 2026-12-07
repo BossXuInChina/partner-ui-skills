@@ -1,9 +1,9 @@
 {
-  "_generated": "Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f) — do not edit.",
+  "_generated": "Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit.",
   "schemaVersion": "1.0",
   "packageName": "@workbench/ui-vue3",
-  "version": "0.5.1-dev.20261121.1",
-  "sourceCommit": "651d5bb52c6f91471c6e2269977f854ea3ef706f",
+  "version": "0.6.0",
+  "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e",
   "sourceHasLocalChanges": false,
   "iconCount": 1205,
   "families": [

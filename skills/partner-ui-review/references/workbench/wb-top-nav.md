@@ -1,12 +1,22 @@
-<!-- Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
 
 # 顶部导航 Top Navigation — `WorkbenchTopNav`
 
+## 响应式布局
+
+适用于 Workbench 0.5.1-dev.20261126.2 及后续版本。
+
+`alignment="centered"` 使用 1856px 最大内容宽度，`alignment="edges"` 将内容对齐左右安全边距。工作台左右各 32px，低于 768px 各 16px。
+
+工作台自动模式在 ≤1024px 收进汉堡，导航高 56px、Logo 高 24px。桌面按可用宽度显示「更多」，最窄时允许零个平铺项。右侧控件间距 8px。
+
+Portal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 <1024px 切换，紧凑 Logo 设为 22.5px。
+
 资产：`wb-top-nav` · 类型：`component` · 资产合同版本：`1.0.3`
 
-包：`@workbench/ui-vue3@0.5.1-dev.20261121.1` · commit：`651d5bb52c6f91471c6e2269977f854ea3ef706f` · dirty：false
+包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
 
-资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 ## 组件预览
 
@@ -668,6 +678,7 @@ function selectSite(value) { currentSite.value = value }
 | activeTab | String | home |  | 受控当前业务页签。 |
 | alignment | String | centered | edges / centered | centered 默认沿用响应式版心；edges 两侧留 32px。 |
 | brandTitle | String | 伙伴工作台 |  | 工作台模式的品牌标题，默认“伙伴工作台”；空白值回退为默认标题，portal 模式使用默认标题。 |
+| compactMode | String | auto | auto / mobile / desktop |  |
 | currentLanguage | String | zh-CN |  | 受控当前语言value。 |
 | currentSite | String | partner |  | 受控当前站点value。 |
 | languages | Array | {"kind":"function"} |  | 语言菜单项。 |

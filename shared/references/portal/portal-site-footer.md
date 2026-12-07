@@ -1,6 +1,6 @@
 # 官网页脚 · `PortalSiteFooter`
 
-来源包 `huawei-partner-portal-ui@0.3.0-dev.20261121.1`，声明文件 `package/dist-lib/portal/PortalSiteFooter.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/portal/PortalSiteFooter.vue.d.ts`。
 
 `import { PortalSiteFooter } from 'huawei-partner-portal-ui'`
 

@@ -6,11 +6,11 @@ import { fileURLToPath } from 'node:url';
 const fail = (message) => { throw new Error('ASSET_QUERY: ' + message); };
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const kinds = ['component', 'block', 'pattern'];
-const help = `node scripts/assets.mjs search --query <text> [--kind component|block|pattern] [--package <name>] [--limit 5] [--offset 0] [--paths]
-node scripts/assets.mjs show --id <id> [--package <name>] [--view quick|full|task]
-Space-separated terms must all match. A zero or partial result does not prove an asset is missing.
+const help = `node scripts/assets.mjs search --query <text> [--kind component|block|pattern] [--package <name>] [--limit 10] [--offset 0] [--paths]
+node scripts/assets.mjs show --id <id> [--package <name>] [--view full|quick|task|sig]
+node scripts/assets.mjs show --ids <id1,id2,...> [--package <name>] [--view full|quick|sig]
+Space-separated terms must all match. Default show view is full (complete Props/Events/Slots/examples).
 --paths adds reference paths (relative to this Skill's references directory). Querying does NOT validate the runtime or project lock.
-The optional task view is available in Vue3 for wb-table and wb-draft-list-filter (agreement list).
 `;
 const zeroHint = 'No match. This does not prove the asset is missing. Retry with one shorter keyword or the English export name, then read references/workbench/index.md and references/ai-ui.md.';
 const cjkRun = /[\u3400-\u9fff\uf900-\ufaff]+/g;
@@ -33,7 +33,7 @@ function parse(argv) {
   if (argv.length === 0 || (argv.length === 1 && argv[0] === '--help')) return { command: 'help' };
   const [command, ...rest] = argv;
   const allowed = command === 'search' ? ['--query', '--kind', '--package', '--limit', '--offset', '--paths']
-    : command === 'show' ? ['--id', '--package', '--view'] : fail('expected search or show');
+    : command === 'show' ? ['--id', '--ids', '--package', '--view'] : fail('expected search or show');
   const options = { command };
   for (let i = 0; i < rest.length; i++) {
     const flag = rest[i];
@@ -44,10 +44,30 @@ function parse(argv) {
     options[flag] = value;
   }
   if (command === 'search' && !options['--query']) fail('--query required (no implicit full catalog dump)');
-  if (command === 'show' && !options['--id']) fail('--id required');
+  if (command === 'show' && !options['--id'] && !options['--ids']) fail('--id or --ids required');
+  if (command === 'show' && options['--id'] && options['--ids']) fail('specify either --id or --ids, not both');
   if (options['--kind'] && !kinds.includes(options['--kind'])) fail('invalid kind');
-  if (options['--view'] && !['quick', 'full', 'task'].includes(options['--view'])) fail('invalid view');
+  if (options['--view'] && !['quick', 'full', 'task', 'sig'].includes(options['--view'])) fail('invalid view');
   return options;
+}
+function signature(root, entry, id, packageName) {
+  const hint = 'no sig view for this asset; use --view quick';
+  if (!existsSync(resolve(root, 'component-contracts.json'))) fail(hint);
+  const { components } = JSON.parse(readInside(root, 'component-contracts.json'));
+  const key = id.toLowerCase();
+  const contract = Object.values(components).find(c => entry
+    ? c.package === entry.package && (c.id === entry.id || c.exportName === entry.name)
+    : (!packageName || c.package === packageName) && c.exportName.toLowerCase() === key);
+  if (!contract) fail(hint);
+  const props = Object.entries(contract.props).map(([name, p]) => {
+    const kind = p.literals?.map(value => JSON.stringify(value)).join(' | ') ?? p.kind;
+    return name + (p.required ? '*' : '') + ' (' + kind + ')';
+  });
+  return [
+    contract.exportName + ' (' + contract.package + ' · id: ' + contract.id + ')',
+    'Props: ' + (props.join(', ') || '—'),
+    'Emits: ' + (contract.emits.join(', ') || '—') + ' | Slots: ' + ([...contract.slots, ...contract.dynamicSlots].join(', ') || '—'),
+  ].join('\n') + '\n';
 }
 export function queryAssets(skillRoot, argv) {
   const options = parse(argv);
@@ -72,20 +92,43 @@ export function queryAssets(skillRoot, argv) {
   }
   let entries = index.entries.filter(e => !options['--package'] || e.package === options['--package']);
   if (options.command === 'show') {
-    entries = entries.filter(e => e.id === options['--id']);
-    if (!entries.length) fail('asset not found');
-    if (entries.length !== 1) fail('ambiguous id; specify --package');
-    const [entry] = entries;
-    if (options['--view'] === 'task') {
-      try { return readInside(root, 'task/' + entry.reference); }
-      catch (error) {
-        if (error.code === 'ENOENT') fail('no task view for this asset; use --view quick or --view full');
-        throw error;
+    const view = options['--view'] ?? 'full';
+    const showOne = (rawId) => {
+      let matched = entries.filter(e => e.id === rawId);
+      if (!matched.length) {
+        const query = rawId.trim().toLowerCase();
+        const toKebab = value => value
+          .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+          .replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
+          .toLowerCase();
+        matched = entries.filter(e =>
+          e.id.toLowerCase() === query ||
+          (typeof e.name === 'string' && (e.name.toLowerCase() === query || toKebab(e.name) === query)) ||
+          (e.searchAliases ?? []).some(alias => alias.toLowerCase() === query)
+        );
       }
+      if (view === 'sig' && matched.length <= 1)
+        return signature(root, matched[0], rawId, options['--package']);
+      if (!matched.length) fail('asset not found: ' + rawId);
+      if (matched.length !== 1) fail('ambiguous id; specify --package: ' + rawId);
+      const [entry] = matched;
+      if (view === 'task') {
+        try { return readInside(root, 'task/' + entry.reference); }
+        catch (error) {
+          if (error.code === 'ENOENT') fail('no task view for this asset; use --view full or --view quick');
+          throw error;
+        }
+      }
+      return readInside(root, view === 'quick' ? entry.quickReference : entry.reference);
+    };
+    if (options['--ids']) {
+      const ids = [...new Set(options['--ids'].split(',').map(s => s.trim()).filter(Boolean))];
+      if (!ids.length) fail('--ids requires at least one id');
+      return ids.map(id => showOne(id)).join('\n---\n\n');
     }
-    return readInside(root, options['--view'] === 'full' ? entry.reference : entry.quickReference);
+    return showOne(options['--id']);
   }
-  const limit = number(options['--limit'], 5, 1, 50);
+  const limit = number(options['--limit'], 10, 1, 50);
   const offset = number(options['--offset'], 0, 0, Number.MAX_SAFE_INTEGER);
   const terms = options['--query'].trim().toLowerCase().split(/\s+/);
   const lower = value => typeof value === 'string' ? value.toLowerCase() : null;
