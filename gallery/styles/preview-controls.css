@@ -1,8 +1,4 @@
 /* Host controls keep native input semantics and the existing renderer contract. */
-.preview-controls__actions {
-  display: flex;
-  justify-content: flex-end;
-}
 .preview-controls .state-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--wb-spacing-component-xs);
@@ -89,73 +85,4 @@
 }
 .preview-controls .toggle-row input:hover:enabled {
   border-color: var(--wb-color-border-hover);
-}
-.preview-control-bounds,
-.preview-control-disabled-note {
-  display: block;
-}
-.preview-controls .tuning-control {
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.preview-controls .tuning-control-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--wb-spacing-component-sm);
-}
-.preview-controls .number-field {
-  display: flex;
-  gap: var(--wb-spacing-component-xs);
-}
-.preview-controls .number-field input {
-  border-color: var(--wb-color-border-separator-subtle);
-  min-height: var(--wb-icon-size-32);
-}
-.preview-controls .tuning-control input[type='range'] {
-  display: block;
-  min-width: 0;
-  margin: var(--wb-spacing-component-xs) 0;
-  accent-color: var(--wb-color-icon-secondary);
-}
-.preview-controls .control-range-marks {
-  gap: var(--wb-spacing-component-xs);
-}
-.preview-controls .control-range-marks button {
-  border-color: var(--wb-color-border-separator-subtle);
-  background: var(--wb-color-fill-default);
-  min-width: 0;
-  font-size: var(--wb-font-caption-m-font-size);
-  font-weight: var(--wb-font-caption-m-font-weight);
-  line-height: var(--wb-font-caption-m-line-height);
-  letter-spacing: var(--wb-font-caption-m-letter-spacing);
-}
-.preview-controls .control-range-marks button:hover:enabled {
-  background: var(--wb-color-fill-hover);
-}
-.preview-controls .control-range-marks button.active {
-  background: var(--wb-color-surface-card-default);
-  box-shadow: var(--wb-shadow-sm);
-}
-.preview-controls .is-disabled .preview-control-label,
-.preview-controls .is-disabled .preview-control-description {
-  color: var(--wb-color-text-disabled);
-}
-.preview-controls .is-disabled input,
-.preview-controls .is-disabled select,
-.preview-controls .is-disabled button,
-.preview-controls .is-disabled label {
-  cursor: not-allowed;
-}
-.preview-controls .toggle-row input:disabled {
-  background: var(--wb-color-fill-subtle-disabled);
-  border-color: var(--wb-color-border-disabled);
-}
-.preview-controls .toggle-row input:disabled::before {
-  background: var(--wb-color-icon-disabled);
-}
-.preview-controls .number-field input:disabled,
-.preview-controls .control-range-marks button:disabled {
-  color: var(--wb-color-text-disabled);
-  border-color: var(--wb-color-border-disabled);
 }

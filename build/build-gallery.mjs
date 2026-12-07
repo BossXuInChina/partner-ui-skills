@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib';
 import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve, relative, dirname } from 'node:path';
 import { build } from 'esbuild';
+import postcss from 'postcss';
 import { compileScript, compileStyle, parse } from 'vue/compiler-sfc';
 import { buildComponentContracts } from './component-contracts.mjs';
 import { loadPinnedPackages } from './verify-lock.mjs';
@@ -32,6 +33,163 @@ const PORTAL_FLOORS = [
   ['portal-site-layout', 'PortalSiteLayout', '官网页面壳', '包含顶部导航与标准页脚的官网整体页面框架。'],
   ['portal-site-footer', 'PortalSiteFooter', '官网页脚', '华为伙伴官网标准页脚与链接区。'],
 ];
+
+function releaseFile(pkg, subpath) {
+  const entry = pkg.manifest.exports[subpath];
+  const target = typeof entry === 'string' ? entry : (entry?.import ?? entry?.default);
+  if (!target?.startsWith('./')) throw Error(`Missing Foundation export ${pkg.name}/${subpath}`);
+  return 'package/' + target.slice(2);
+}
+
+const tokenSections = {
+  color: 'colors', typography: 'typography', spacing: 'spacing', layout: 'spacing',
+  radius: 'radius', shadow: 'radius', icon: 'icons', asset: 'spacing',
+};
+
+function tokenGroup(domain, name) {
+  if (domain === 'color') {
+    if (/(?:brand|accent|link)/.test(name)) return '品牌与强调';
+    if (/(?:text|icon|muted|placeholder)/.test(name)) return '文字与图标';
+    if (/(?:bg|surface|fill|overlay|scrim)/.test(name)) return '背景与填充';
+    if (/(?:border|divider)/.test(name)) return '边框与分隔线';
+    return '功能色';
+  }
+  return {
+    typography: '字体与字阶', spacing: '尺寸与间距', layout: '页面布局',
+    radius: '圆角', shadow: '阴影', icon: '图标尺寸', asset: '组件取值',
+  }[domain];
+}
+
+function foundationToken(key, domain, variables, source) {
+  return { key, label: key, domain, section: tokenSections[domain], group: tokenGroup(domain, key), variables, source };
+}
+
+function cssTokenDomain(name, value) {
+  if (/radius/.test(name)) return 'radius';
+  if (/(?:shadow|elevation)$/.test(name)) return 'shadow';
+  if (/(?:font|letter-spacing)|-(?:line|weight)$/.test(name) ||
+    /(?:text|title|body|caption|heading|label|placeholder|subtitle)-size$/.test(name)) return 'typography';
+  if (/^(?:#|rgba?\(|hsla?\(|color-mix\(|(?:linear|radial)-gradient\(|transparent$)/i.test(value) ||
+    /(?:color|bg|text|muted|accent|border|divider|fill|scrim|gradient)$/.test(name) ||
+    name.startsWith('--partner-ai-color-')) return 'color';
+  if (/icon.*(?:size|width|height)$/.test(name)) return 'icon';
+  return 'spacing';
+}
+
+const releaseCss = (pkg) => pkg.readPackagedFile(releaseFile(pkg, './styles.css')).toString('utf8');
+
+function cssFoundation(styles, source, isBase, isDark, domainFor) {
+  const css = postcss.parse(styles, { from: source });
+  const base = new Map();
+  const dark = new Map();
+  const responsive = new Map();
+  css.walkDecls(/^--/, (decl) => {
+    const { prop, value, parent } = decl;
+    if (parent.type !== 'rule') return;
+    const selectors = parent.selectors;
+    const media = parent.parent.type === 'atrule' && parent.parent.name === 'media';
+    if (selectors.some((selector) => isBase(selector, prop))) {
+      if (media) {
+        const items = responsive.get(prop) ?? [];
+        items.push({ media: parent.parent.params, value });
+        responsive.set(prop, items);
+      } else if (parent.parent.type === 'root') base.set(prop, value);
+    }
+    if (parent.parent.type === 'root' && selectors.some((selector) => isDark(selector, prop)))
+      dark.set(prop, value);
+  });
+  return [...base].map(([name, light]) => foundationToken(
+    name, domainFor(name, light), [{ name, light, dark: dark.get(name) ?? light, responsive: responsive.get(name) }], source,
+  ));
+}
+
+function buildFoundation(packages) {
+  const [workbench, ai, portal] = ['@workbench/ui-vue3', 'huawei-partner-ai-ui', 'huawei-partner-portal-ui']
+    .map((name) => packages.find((pkg) => pkg.name === name));
+  const wbTokens = Object.values(workbench.metadata.tokens.tokens).map((record) => ({
+    ...foundationToken(record.foundationKey, record.domain, record.cssVariables.map(({ name, values }) => (
+      { name, light: values.light, dark: values.dark }
+    )), '@workbench/ui-vue3/tokens.json'),
+    colors: record.kind === 'themed-color' ? { light: record.light.color, dark: record.dark.color } : undefined,
+    fontFamily: record.kind === 'font-family-contract'
+      ? { designName: record.designName, platformFallback: record.platformFallback } : undefined,
+  }));
+  const wbValues = new Map(wbTokens.flatMap((record) => record.variables.map((variable) =>
+    [variable.name, { variable, domain: record.domain, source: record.source }])));
+  const groups = {
+    system: '系统图标', status: '状态图标', file: '文件图标', empty: '空状态图标', pedestal: '底托图标',
+    panel: '面板', message: '消息', composer: '输入区', history: '历史会话', business: '业务', welcome: '欢迎页',
+  };
+  const wbIcons = workbench.metadata.icons.icons.map((icon) => ({
+    key: `icon:${icon.family}:${icon.key}`,
+    name: icon.components[0].props.name,
+    label: icon.displayName,
+    alias: icon.alias,
+    section: 'icons',
+    group: groups[icon.family],
+    component: icon.components[0].publicImport.exportName,
+    size: icon.exported,
+    source: '@workbench/ui-vue3/icons.json',
+  }));
+
+  const aiScope = ['.partner-ai', '.partner-ai-card-theme', '.partner-assistant-host', '.partner-ai-tooltip-content', '.ai-toast'];
+  const aiTokens = cssFoundation(releaseCss(ai), ai.name + '/styles.css',
+    (selector, name) => name.startsWith('--partner-ai-') && aiScope.includes(selector),
+    (selector, name) => name.startsWith('--partner-ai-') &&
+      /^(?:\[data-wb-theme=dark\]\s+\.partner-ai|\.partner-ai(?:-card-theme)?\[data-wb-theme=dark\])$/.test(selector),
+    cssTokenDomain,
+  );
+  const manifestFile = releaseFile(ai, './assets/icons/manifest.json');
+  const aiManifest = JSON.parse(ai.readPackagedFile(manifestFile).toString('utf8'));
+  if (aiManifest.packageName !== ai.name || aiManifest.version !== ai.version)
+    throw Error('AI Foundation icon manifest identity mismatch');
+  const aiIcons = aiManifest.icons.map((icon) => {
+    const svg = ai.readPackagedFile(dirname(manifestFile) + '/' + icon.assetFile).toString('utf8');
+    const viewBox = svg.match(/\bviewBox="([^"]+)"/)?.[1];
+    const [, , width, height] = viewBox?.split(/\s+/).map(Number) ?? [];
+    return {
+      key: 'icon:' + icon.key,
+      name: icon.key,
+      label: icon.key,
+      section: 'icons',
+      group: groups[icon.category],
+      size: width && height ? { width, height } : null,
+      mask: icon.color === 'inherit',
+      image: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'),
+      source: ai.name + '/assets/icons/' + icon.assetFile,
+    };
+  });
+
+  const profileSource = '@workbench/ui-vue3/profiles/portal.json';
+  const profile = JSON.parse(workbench.readPackagedFile(releaseFile(workbench, './profiles/portal.json')).toString('utf8'));
+  const portalStyles = releaseCss(portal);
+  const portalTokens = [
+    ...profile.variables.map(({ variable: name, domain, value: light, lightOnly, workbench: base }) =>
+      foundationToken(name, domain === 'asset' && name.endsWith('-radius') ? 'radius' : domain,
+        [{ name, light, dark: lightOnly ? (wbValues.get(name)?.variable.dark ?? base) : light }], profileSource)),
+    ...cssFoundation(portalStyles, portal.name + '/styles.css', (selector) => selector === '.pt-site', () => false, () => 'layout'),
+  ];
+  const portalOverrides = new Set(portalTokens.map((record) => record.key));
+  const inheritedNames = new Set([...portalStyles.matchAll(/var\((--wb-[a-z0-9-]+)/g)].map(([, name]) => name));
+  for (const name of inheritedNames) {
+    const inherited = wbValues.get(name);
+    if (inherited && !portalOverrides.has(name))
+      portalTokens.push(foundationToken(name, inherited.domain, [inherited.variable], inherited.source));
+  }
+  const portalEntry = portal.readPackagedFile(releaseFile(portal, '.')).toString('utf8');
+  const portalIconNames = new Set([...portalEntry.matchAll(/\bname:\s*("(?:[^"\\]|\\.)*")/g)]
+    .map(([, name]) => JSON.parse(name)));
+  // The Portal library ships its icon usage through WorkbenchIcon in its public entry.
+  const portalIcons = wbIcons.filter((icon) =>
+    icon.component === 'WorkbenchIcon' && [icon.name, icon.alias].some((name) => portalIconNames.has(name)),
+  ).map((icon) => ({ ...icon, group: '官网复用的工作台图标' }));
+
+  return {
+    [workbench.name]: { tokens: wbTokens, icons: wbIcons },
+    [ai.name]: { tokens: aiTokens, icons: aiIcons },
+    [portal.name]: { tokens: portalTokens, icons: portalIcons },
+  };
+}
 
 // The SFC shell is a local port of Workbench Studio. Compile it with the same Vue
 // compiler already used for the release's portable examples.
@@ -100,6 +258,7 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
     throw Error('GALLERY_LOCK_IDENTITY_MISMATCH');
 
   const contracts = (componentContracts ?? buildComponentContracts(root, packages)).components;
+  const foundation = buildFoundation(actual.packages);
   const catalog = [];
   const examples = new Map();
 
@@ -238,8 +397,8 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
   const createVirtualPlugin = (eager) => ({
     name: 'gallery-data',
     setup(b) {
-      b.onResolve({ filter: /^gallery:catalog$/ }, () => ({
-        path: 'catalog',
+      b.onResolve({ filter: /^gallery:(?:catalog|foundation)$/ }, ({ path }) => ({
+        path: path.slice('gallery:'.length),
         namespace: 'gallery',
       }));
       b.onResolve({ filter: /^gallery:examples$/ }, () => ({
@@ -251,8 +410,9 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
         namespace: 'gallery-example',
       }));
       b.onLoad({ filter: /.*/, namespace: 'gallery' }, (args) => {
-        if (args.path === 'catalog') {
-          return { contents: `export default ${JSON.stringify(catalog)}`, loader: 'js', resolveDir: root };
+        if (args.path === 'catalog' || args.path === 'foundation') {
+          const data = args.path === 'catalog' ? catalog : foundation;
+          return { contents: `export default ${JSON.stringify(data)}`, loader: 'js', resolveDir: root };
         }
         const keys = [...examples.keys()];
         if (eager) {
@@ -457,6 +617,8 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
       entries: catalog.length,
       previews: catalog.filter((a) => a.preview).length,
       compiledExamples: examples.size,
+      foundation: Object.fromEntries(Object.entries(foundation).map(([name, { tokens, icons }]) =>
+        [name, { tokens: tokens.length, icons: icons.length }])),
       standaloneBytes: statSync(resolve(outDir, 'studio-standalone.html')).size,
       initialBytes,
       dynamicBytes: totalBytes - initialBytes,

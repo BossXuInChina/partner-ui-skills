@@ -2,10 +2,8 @@ import { assetById, packageOf, packages, views } from './catalog.js';
 import { curatedStates, fixtureProps } from './fixtures.js';
 
 export const overlayIds = new Set(['wb-drawer', 'wb-modal', 'wb-feedback-dialog', 'ui-dialog']);
-export const defaultWidth = 1280;
-export const minWidth = 280;
-export const maxWidth = 1920;
-export const environmentGroup = '画布与环境';
+const minWidth = 280;
+const maxWidth = 1920;
 const defaultState = { id: 'default', label: '默认', props: {} };
 
 export const slotTextDefaults = {
@@ -24,7 +22,7 @@ const propLabel = {
 };
 const enumLabels = {
   primary: '主要', secondary: '次要', text: '文字', icon: '图标', right: '右侧', bottom: '底部',
-  default: '默认', light: '浅色', dark: '深色', workbench: 'Workbench', portal: 'Portal',
+  default: '默认',
 };
 const option = (value) => ({ value, label: enumLabels[value] ?? String(value) });
 const scalar = (value) => ['string', 'boolean', 'number'].includes(typeof value);
@@ -124,19 +122,8 @@ export function configuredProps(asset, state) {
   return { ...baseProps(asset), ...statesFor(asset).find((item) => item.id === state)?.props };
 }
 
-const environmentControls = [
-  {
-    id: 'viewport-width', label: '画布宽度', type: 'range', target: 'viewport-width',
-    min: minWidth, max: maxWidth, marks: [1280, 1024, 768, 390, 320], unit: 'px',
-    group: environmentGroup, default: defaultWidth,
-  },
-  { id: 'theme', label: '预览主题', type: 'select', options: ['light', 'dark'].map(option), group: environmentGroup, default: 'light', presentation: 'segments' },
-  { id: 'profile', label: '取值方案', type: 'select', options: ['workbench', 'portal'].map(option), group: environmentGroup, default: 'workbench', presentation: 'segments' },
-];
-
 export function inspectorScenario(asset, state) {
   const initial = configuredProps(asset, state);
-  const group = '组件属性参数';
   const specs = propSpecs(asset);
   const priority = overlayIds.has(asset.id)
     ? ['modelValue', 'placement', 'size', 'panelSize', 'title', 'drawer', 'modal', 'scope']
@@ -160,13 +147,10 @@ export function inspectorScenario(asset, state) {
       description: [name, spec.kind === 'enum' ? spec.literals.join(' / ') : spec.kind,
         spec.required ? '必填' : '', spec.adapter ? 'Studio 示例配置' : ''].filter(Boolean).join(' · '),
       options: spec.literals?.map(option),
-      default: value, kind: spec.kind, required: spec.required, group,
+      kind: spec.kind, required: spec.required,
     }];
   });
-  const environment = environmentControls.map((control) => control.id === 'profile'
-    ? { ...control, default: packageOf(asset).id === 'portal' ? 'portal' : 'workbench' }
-    : control);
-  return { id: asset.id, states: statesFor(asset), controls: [...environment, ...controls] };
+  return { states: statesFor(asset), controls };
 }
 
 export function readConfig(url) {

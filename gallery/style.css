@@ -2,6 +2,7 @@
 @import './styles/preview-runtime.css';
 @import './styles/preview-controls.css';
 @import './styles/inspector-ui.css';
+@import './styles/foundation-workspace.css';
 
 .preview-workspace .workspace-toolbar {
   display: grid;
@@ -155,10 +156,6 @@
   padding: var(--wb-spacing-component-xs) var(--wb-spacing-component-sm);
   background: var(--wb-color-fill-default);
   border-radius: var(--wb-radius-sm);
-}
-.preview-control-segments {
-  justify-content: space-between;
-  gap: var(--wb-spacing-component-sm);
 }
 .preview-json-control,
 .inspector-ui .control-row input[type='number'] {

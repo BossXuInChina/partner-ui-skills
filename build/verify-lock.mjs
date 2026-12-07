@@ -164,6 +164,9 @@ export function loadPinnedPackages(root = packRoot) {
       ...entry,
       manifest: packaged,
       metadata,
+      readPackagedFile(member) {
+        return archiveBytes(tarball, member, members);
+      },
       readDeclaration(member) {
         if (!member.endsWith('.d.ts')) fail('declaration path required');
         return archiveBytes(tarball, member, members).toString('utf8');

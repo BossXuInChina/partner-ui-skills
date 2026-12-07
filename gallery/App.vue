@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { WorkbenchButton, WorkbenchIcon, WorkbenchLink } from '@workbench/ui-vue3';
 import AssetDocumentation from './AssetDocumentation.vue';
 import PreviewControls from './PreviewControls.vue';
@@ -9,15 +9,23 @@ import StudioPanel from './StudioPanel.vue';
 import StudioPanelToggle from './StudioPanelToggle.vue';
 import { assetById, assetCategory, assetGroups, assetTitle, matchesAsset, packageOf, packages, views } from './catalog.js';
 import {
-  applyEnvironment, configuredProps, defaultWidth, environmentGroup, inspectorScenario,
+  applyEnvironment, configuredProps, inspectorScenario,
   overlayIds, propSpecs, readConfig, statesFor, validProp, writeConfig,
 } from './configuration.js';
 import { portableCode } from './portable-code.js';
 
+const FoundationView = defineAsyncComponent(() => import('./FoundationView.vue').then(({ default: view }) => view));
+const workspaces = [
+  { id: 'foundation', label: '基础', icon: '文件/尺寸=16' },
+  { id: 'assets', label: '资产', icon: '图层/尺寸=16' },
+];
 const url = new URL(location.href);
 const offline = typeof window.__PUI_STUDIO_FRAME__ === 'function';
 const selected = ref(readConfig(url));
-const canvasWidth = ref(selected.value.width ?? defaultWidth);
+const mode = ref(url.searchParams.get('mode') === 'foundation' ? 'foundation' : 'assets');
+const foundationSection = ref(url.searchParams.get('section') ?? 'colors');
+const foundationKey = ref(url.searchParams.get('token') ?? '');
+const foundationSearch = ref('');
 const revision = ref(0);
 const asset = computed(() => assetById(selected.value.id));
 const pkg = computed(() => packageOf(asset.value));
@@ -47,7 +55,6 @@ function toggleGroup(id) {
 }
 
 const status = ref('loading');
-const searchField = ref(null);
 const libraryToggle = () => {
   if (libraryCollapsed.value && narrowShell.value) inspectorCollapsed.value = true;
   libraryCollapsed.value = !libraryCollapsed.value;
@@ -56,6 +63,15 @@ const inspectorToggle = () => {
   if (inspectorCollapsed.value && narrowShell.value) libraryCollapsed.value = true;
   inspectorCollapsed.value = !inspectorCollapsed.value;
 };
+function revealFoundationInspector() {
+  if (narrowShell.value) libraryCollapsed.value = true;
+  inspectorCollapsed.value = false;
+}
+function setMode(next) {
+  if (next === mode.value) return;
+  if (next === 'assets') status.value = 'loading';
+  mode.value = next;
+}
 
 function updateConfig(update) {
   selected.value = { ...selected.value, ...update };
@@ -75,9 +91,22 @@ function setAsset(entry, packageChanged = false) {
 function switchPackage(next) {
   if (next.id === pkg.value.id) return;
   search.value = '';
+  foundationSearch.value = '';
+  foundationKey.value = '';
   category.value = 'all';
   collapsedGroups.value = new Set();
   setAsset(assetById(lastAsset.get(next.id) ?? next.first), true);
+}
+async function movePackage(event, index) {
+  const direction = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 };
+  if (!(event.key in direction) && !['Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const target = event.key === 'Home' ? 0 : event.key === 'End' ? packages.length - 1
+    : (index + direction[event.key] + packages.length) % packages.length;
+  const next = packages[target];
+  switchPackage(next);
+  await nextTick();
+  document.getElementById('consumer-package-' + next.id)?.focus();
 }
 async function moveView(event, index) {
   const direction = { ArrowLeft: -1, ArrowRight: 1 };
@@ -92,19 +121,9 @@ async function moveView(event, index) {
 }
 
 const scenario = computed(() => inspectorScenario(asset.value, selected.value.state));
-const controls = computed(() => ({
-  ...selected.value.props,
-  'viewport-width': canvasWidth.value,
-  theme: selected.value.theme,
-  profile: selected.value.valueProfile,
-}));
 function updateControls(values) {
-  canvasWidth.value = values['viewport-width'];
   const specs = propSpecs(asset.value);
   updateConfig({
-    theme: values.theme,
-    valueProfile: values.profile,
-    width: selected.value.width === null ? null : canvasWidth.value,
     props: Object.fromEntries(Object.entries(values).filter(([name, value]) =>
       Object.hasOwn(specs, name) && validProp(specs[name], value))),
   });
@@ -115,11 +134,7 @@ function selectState(state) {
 }
 function reset() {
   const state = statesFor(asset.value)[0].id;
-  canvasWidth.value = defaultWidth;
-  updateConfig({
-    state, props: configuredProps(asset.value, state), width: null, theme: 'light',
-    valueProfile: pkg.value.id === 'portal' ? 'portal' : 'workbench',
-  });
+  updateConfig({ state, props: configuredProps(asset.value, state), width: null });
   revision.value += 1;
 }
 function rendererProp({ id, revision: renderedRevision, name, value }) {
@@ -158,8 +173,19 @@ async function copy(kind, value) {
   clearTimeout(copyTimer);
   copyTimer = setTimeout(() => (copyState.value = ''), 1600);
 }
+function studioUrl() {
+  const address = writeConfig(new URL(location.href), selected.value);
+  const query = address.searchParams;
+  for (const name of ['mode', 'section', 'token']) query.delete(name);
+  if (mode.value === 'foundation') {
+    query.set('mode', mode.value);
+    query.set('section', foundationSection.value);
+    if (foundationKey.value) query.set('token', foundationKey.value);
+  }
+  return address;
+}
 function copyLink() {
-  copy('link', writeConfig(new URL(location.href), selected.value).href);
+  copy('link', studioUrl().href);
 }
 
 const pageUrl = computed(() => {
@@ -197,29 +223,34 @@ function onMediaChange() {
   narrowShell.value = narrow.matches;
 }
 function onKeydown(event) {
+  const field = document.querySelector('.library-panel input[type="search"]');
   if (event.key === 'Escape' && !fullConfig.value) {
     if (drawerOpen.value) closeDrawer();
-    else if (document.activeElement === searchField.value) search.value = '';
+    else if (document.activeElement === field)
+      (mode.value === 'foundation' ? foundationSearch : search).value = '';
   } else if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
     !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
     event.preventDefault();
     if (libraryCollapsed.value) libraryToggle();
-    nextTick(() => searchField.value?.focus());
+    nextTick(() => field?.focus());
   }
 }
 
-watch(selected, (value) => {
-  applyEnvironment(value);
+watch(selected, applyEnvironment, { immediate: true });
+watch([selected, mode, foundationSection, foundationKey], () => {
   // Share the current configuration while keeping packaged/file hosts usable when
   // their embedding context disallows replacing browser history.
-  try { history.replaceState(null, '', writeConfig(new URL(location.href), value)); } catch { /* Embedded viewer */ }
+  try { history.replaceState(null, '', studioUrl()); } catch { /* Embedded viewer */ }
 }, { immediate: true });
+watch(() => asset.value.id, () => {
+  document.querySelector('#asset-inspector .studio-panel-body')?.scrollTo(0, 0);
+}, { flush: 'post' });
 
 onMounted(() => {
   compact.addEventListener('change', onMediaChange);
   narrow.addEventListener('change', onMediaChange);
   window.addEventListener('keydown', onKeydown);
-  if (offline && url.searchParams.get('standalone') === '1') openFullStage();
+  if (offline && mode.value === 'assets' && url.searchParams.get('standalone') === '1') openFullStage();
 });
 onBeforeUnmount(() => {
   compact.removeEventListener('change', onMediaChange);
@@ -233,14 +264,21 @@ onBeforeUnmount(() => {
   <div class="studio-shell" :class="{
     'compact-shell': compactShell, 'narrow-shell': narrowShell,
     'library-collapsed': libraryCollapsed, 'inspector-collapsed': inspectorCollapsed,
-  }" :data-library-mode="'release'" :data-library-version="pkg.version" :data-package="pkg.id">
+  }" data-library-mode="release" :data-library-version="pkg.version" :data-package="pkg.id" :data-workspace="mode">
     <aside class="primary-rail" aria-label="伙伴 UI 消费包">
-      <span class="brand-mark" title="Partner UI Consumer Studio">P</span>
-      <nav class="workspace-switcher" aria-label="消费包">
-        <button v-for="item in packages" :key="item.id" type="button" :data-package="item.id"
-          :class="{ active: pkg.id === item.id }" :aria-current="pkg.id === item.id ? 'page' : undefined"
-          :aria-label="item.short" :title="`${item.title} · ${item.name}@${item.version}`" @click="switchPackage(item)">
-          <WorkbenchIcon :name="item.icon" :size="16" />{{ item.short }}
+      <span class="brand-mark" :title="pkg.title">{{ pkg.mark }}</span>
+      <div class="package-switcher" role="radiogroup" aria-label="切换消费包">
+        <button v-for="(item, index) in packages" :id="'consumer-package-' + item.id" :key="item.id"
+          type="button" role="radio" :aria-checked="pkg.id === item.id" :tabindex="pkg.id === item.id ? 0 : -1"
+          :title="`${item.title} · ${item.name}@${item.version}`" @click="switchPackage(item)"
+          @keydown="movePackage($event, index)">{{ item.short }}</button>
+      </div>
+      <div class="rail-divider" aria-hidden="true"></div>
+      <nav class="workspace-switcher" aria-label="设计工作区">
+        <button v-for="item in workspaces" :key="item.id" type="button"
+          :class="{ active: mode === item.id }" :aria-current="mode === item.id ? 'page' : undefined"
+          @click="setMode(item.id)">
+          <WorkbenchIcon :name="item.icon" :size="16" />{{ item.label }}
         </button>
       </nav>
       <div class="rail-tools">
@@ -266,6 +304,13 @@ onBeforeUnmount(() => {
     </aside>
     <div v-if="drawerOpen" class="studio-drawer-backdrop" aria-hidden="true" @click="closeDrawer"></div>
 
+    <FoundationView v-if="mode === 'foundation'" :pkg="pkg" :theme="selected.theme"
+      :library-collapsed="libraryCollapsed" :inspector-collapsed="inspectorCollapsed" :copy-state="copyState"
+      v-model:section="foundationSection" v-model:record-key="foundationKey" v-model:search="foundationSearch"
+      @toggle-library="libraryToggle" @toggle-inspector="inspectorToggle"
+      @select-section="narrowShell && !libraryCollapsed && libraryToggle()"
+      @inspect="revealFoundationInspector" @copy="copy" />
+    <template v-else>
     <StudioPanel v-show="!libraryCollapsed" id="asset-library" class="library-panel" label="资产库"
       aria-label="设计资产库" @collapse="libraryToggle">
       <template #header>
@@ -275,7 +320,7 @@ onBeforeUnmount(() => {
         <label class="search-field">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
           <span class="sr-only">搜索设计资产</span>
-          <input ref="searchField" v-model="search" type="search" autocomplete="off" placeholder="搜索设计资产" />
+          <input v-model="search" type="search" autocomplete="off" placeholder="搜索设计资产" />
         </label>
         <nav class="asset-navigation" aria-label="资产分类">
           <button v-for="item in pkg.categories" :key="item.id" class="category-row" type="button"
@@ -367,16 +412,14 @@ onBeforeUnmount(() => {
         <button type="button" class="quiet-button" @click="reset">重置配置</button>
       </template>
       <PreviewControls :key="asset.id" :scenario="scenario" :state="selected.state"
-        :values="controls" :environment-group="environmentGroup" allow-adaptive-width
-        :width-pinned="selected.width !== null" :show-reset="false"
-        state-label="预设状态" :release-label="'稳定消费版 · v' + pkg.version"
-        @update:state="selectState" @update:values="updateControls"
-        @set-width-mode="updateConfig({ width: $event ? canvasWidth : null })" />
+        :values="selected.props" :width="selected.width" @update:state="selectState"
+        @update:values="updateControls" @update:width="updateConfig({ width: $event })" />
       <template #footer>
         <WorkbenchButton appearance="secondary" @click="copy('code', code)">{{ copyLabel }}</WorkbenchButton>
         <span v-if="copyState === 'failed'" role="status">复制失败，可在「可移植代码」中选取代码。</span>
       </template>
     </StudioPanel>
+    </template>
   </div>
 
   <dialog v-if="offline" ref="fullDialog" class="consumer-fullscreen" aria-labelledby="consumer-full-title"

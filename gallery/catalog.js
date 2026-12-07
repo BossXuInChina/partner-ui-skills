@@ -54,9 +54,9 @@ const portalGroups = [
 ];
 
 export const packages = [
-  { id: 'workbench', name: '@workbench/ui-vue3', short: '工作台', title: 'Workbench 工作台组件库', library: 'Workbench 资产', icon: block.icon, first: 'wb-button', unit: '个稳定', categories: [all, component, block, pattern] },
-  { id: 'ai-ui', name: 'huawei-partner-ai-ui', short: 'AI UI', title: 'AI UI 二期与 GenUI', library: 'AI UI 二期资产', icon: pattern.icon, first: 'ai-summary-card', unit: '个稳定', categories: [all, ...aiGroups] },
-  { id: 'portal', name: 'huawei-partner-portal-ui', short: '官网', title: 'Portal 官网楼层', library: 'Portal 官网楼层', icon: floor.icon, first: 'portal-hero', unit: '个楼层', categories: [all, floor] },
+  { id: 'workbench', name: '@workbench/ui-vue3', short: '工作台', mark: 'W', title: 'Workbench 工作台组件库', library: 'Workbench 资产', first: 'wb-button', unit: '个稳定', categories: [all, component, block, pattern] },
+  { id: 'ai-ui', name: 'huawei-partner-ai-ui', short: 'AI', mark: 'A', title: 'AI UI 二期与 GenUI', library: 'AI UI 二期资产', first: 'ai-summary-card', unit: '个稳定', categories: [all, ...aiGroups] },
+  { id: 'portal', name: 'huawei-partner-portal-ui', short: '官网', mark: 'P', title: 'Portal 官网楼层', library: 'Portal 官网楼层', first: 'portal-hero', unit: '个楼层', categories: [all, floor] },
 ].map((pkg) => {
   const assets = catalog.filter((asset) => asset.source === pkg.name);
   return { ...pkg, version: assets[0].version, assets };

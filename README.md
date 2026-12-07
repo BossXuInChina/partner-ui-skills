@@ -99,7 +99,11 @@ node scripts/emit_project.mjs ./my-demo --components --page partners
 
 `pnpm generate` 刷新锁包参考、原型运行时和消费 Studio。`pnpm gallery:serve` 启动 HTTP Studio，安装包内可运行 `node scripts/serve_studio.mjs`。离线入口位于 `assets/studio/studio-standalone.html`，可用 Chromium 双击打开。
 
-Studio 沿用 Workbench Preview Studio `4dbf0b7d` 的四栏壳、目录分组、控件与语义样式。最左栏切换 77 个 Workbench、22 个 AI UI 二期与 GenUI、15 个 Portal 楼层。右栏根据正式包声明生成参数控件，使用真实组件渲染实例。浮层挂载在画布 iframe 内，整页预览继承编辑值、主题、取值方案和预设。离线文件复用同一份样式与脚本负载，在页内展开整页舞台。
+Studio 沿用 Workbench Preview Studio `4dbf0b7d` 的四栏布局。最左栏上方切换工作台、AI、官网，再进入「基础」或「资产」。首次打开显示资产，也可用 `?mode=foundation` 直达基础规范。主题和取值方案位于最左栏底部。
+
+基础规范从锁定发布包读取。Workbench 使用 `tokens.json` 和 `icons.json`，AI UI 使用样式变量和 40 个独立 SVG，Portal 使用官网样式、Portal Profile 与实际引用的 Workbench Token 和图标。选择条目后可在检查器查看来源、复制变量名或图标名称，并核对浅色和深色取值。
+
+资产库包含 77 个 Workbench 资产、22 个 AI UI 二期与 GenUI 资产、15 个 Portal 楼层。右栏先显示预设和组件属性，画布宽度通过属性下方的下拉选择。浮层挂载在画布 iframe 内，整页预览继承编辑值、主题、取值方案和预设。离线文件复用同一份样式与脚本负载，在页内展开整页舞台。
 
 HarmonyOS Sans 使用 Workbench Studio 随附的原始字体。授权文本随 `assets/studio/FONT-LICENSE.txt` 和离线 HTML 一并分发。
 
