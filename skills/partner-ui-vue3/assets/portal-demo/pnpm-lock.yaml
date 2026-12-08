@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@workbench/ui-vue3':
-        specifier: file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz
-        version: file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3))
+        specifier: file:vendor/workbench-ui-vue3-0.6.0.tgz
+        version: file:vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3))
       huawei-partner-portal-ui:
-        specifier: file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz
-        version: file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz(@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))
+        specifier: file:vendor/huawei-partner-portal-ui-0.3.0.tgz
+        version: file:vendor/huawei-partner-portal-ui-0.3.0.tgz(@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))
       vue:
         specifier: 3.5.42
         version: 3.5.42(typescript@5.9.3)
@@ -454,9 +454,9 @@ packages:
   '@vue/shared@3.5.46':
     resolution: {integrity: sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g==}
 
-  '@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz':
-    resolution: {integrity: sha512-rgf63GVFD8i9in4EEplJv5GWLhHuEt3RdUBpm6JK592hWp04Ijo39B98UXU3pxVowm1nklIUSH4wSs7ZIspDWA==, tarball: file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz}
-    version: 0.5.1-dev.20261121.1
+  '@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.6.0.tgz':
+    resolution: {integrity: sha512-9/vmuDOAkK+sUw5aqkbgdDzfmYKSmcx7Tf17GVwjk20pDOv+J6o3Btzv5E/K4D7yFjXRWBRLtoJYSsaEadnt6A==, tarball: file:vendor/workbench-ui-vue3-0.6.0.tgz}
+    version: 0.6.0
     peerDependencies:
       vue: '>=3.5.13 <=3.5.42'
 
@@ -510,12 +510,12 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  huawei-partner-portal-ui@file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz:
-    resolution: {integrity: sha512-nXH2Dhi2BlIjHY0m9JuqHzOyi/OwYTDqWiaQ31CLEWV9OiFsKq0sl002f5/DdY6eZeW5xmLOvP6RNOD1Z52DvA==, tarball: file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz}
-    version: 0.3.0-dev.20261121.1
+  huawei-partner-portal-ui@file:vendor/huawei-partner-portal-ui-0.3.0.tgz:
+    resolution: {integrity: sha512-HRd1mqByyiz00GHDrJNpMOS/HE0AxdDyzy/Mg26dmYPZolAXt8xseNu3YCBnO8BjnwJXqvyGQw4r541lqaezAg==, tarball: file:vendor/huawei-partner-portal-ui-0.3.0.tgz}
+    version: 0.3.0
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      '@workbench/ui-vue3': ^0.5.0 || ^0.5.1-dev.0
+      '@workbench/ui-vue3': ^0.6.0 || ^0.5.0
       vue: '>=3.5.13 <=3.5.42'
 
   magic-string@0.30.21:
@@ -990,7 +990,7 @@ snapshots:
 
   '@vue/shared@3.5.46': {}
 
-  '@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3))':
+  '@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3))':
     dependencies:
       vue: 3.5.42(typescript@5.9.3)
 
@@ -1050,9 +1050,9 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  huawei-partner-portal-ui@file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz(@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3)):
+  huawei-partner-portal-ui@file:vendor/huawei-partner-portal-ui-0.3.0.tgz(@workbench/ui-vue3@file:vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3)):
     dependencies:
-      '@workbench/ui-vue3': file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz(vue@3.5.42(typescript@5.9.3))
+      '@workbench/ui-vue3': file:vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3))
       vue: 3.5.42(typescript@5.9.3)
 
   magic-string@0.30.21:

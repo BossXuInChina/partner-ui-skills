@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+import { gzipSync } from 'fflate';
 import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve, relative, dirname, basename } from 'node:path';
 import { build } from 'esbuild';
@@ -514,7 +514,7 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
     ['host.css', 'host.js', 'renderer.css', 'renderer.js', 'fonts.css'].map((name) => {
       const file = singleResult.outputFiles.find((file) => basename(file.path) === name);
       if (!file?.contents.length) throw Error('GALLERY_STANDALONE_PAYLOAD_MISSING: ' + name);
-      return gzipSync(file.contents, { level: 9 }).toString('base64');
+      return Buffer.from(gzipSync(file.contents, { level: 9, mtime: 0 })).toString('base64');
     }),
   );
   const fontLicense = readFileSync(resolve(root, 'gallery/fonts/LICENSE.txt'));

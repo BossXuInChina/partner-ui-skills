@@ -201,14 +201,14 @@ test('ordinary checks reject hand edits, missing files, unrecorded pages and can
   }));
 test('consumer quick references reject hand edits, missing and unrecorded files', () =>
   fixture((root) => {
-    const name = 'skills/partner-ui-pages/references/quick/workbench/example.md';
+    const name = 'skills/partner-ui-vue3/references/quick/workbench/example.md';
     const files = new Map([[name, 'source contract\n']]);
     writeGenerated(root, files);
     checkGenerated(root, files);
     writeFileSync(resolve(root, name), 'edited');
     assert.throws(() => checkGenerated(root, files), /GENERATED_DRIFT/);
     writeGenerated(root, files);
-    const extra = resolve(root, 'skills/partner-ui-pages/references/quick/forged.md');
+    const extra = resolve(root, 'skills/partner-ui-vue3/references/quick/forged.md');
     writeFileSync(extra, 'not from package');
     assert.throws(() => checkGenerated(root, files), /unrecorded/);
     rmSync(extra);
@@ -218,7 +218,10 @@ test('consumer quick references reject hand edits, missing and unrecorded files'
 
 test('generation rejects escaping paths and protects edited retired generated files', () =>
   fixture((root) => {
-    assert.throws(() => writeGenerated(root, new Map([['../escape', 'bad']])), /PATH_ESCAPES/);
+    assert.throws(
+      () => writeGenerated(root, new Map([['../escape', 'bad']])),
+      /GENERATED_PATH_INVALID|PATH_ESCAPES/,
+    );
     const files = new Map([['shared/references/retired.md', 'generated']]);
     writeGenerated(root, files);
     writeFileSync(resolve(root, 'shared/references/retired.md'), 'a local edit');
@@ -253,7 +256,10 @@ test('self-contained archives keep source and lockfiles while excluding installe
     ])
       cpSync(resolve(packRoot, name), resolve(root, name));
     mkdirSync(resolve(root, 'vendor'));
-    writeFileSync(resolve(root, 'vendor/input.tgz'), 'fixture archive');
+    const fixtureLock = json(resolve(root, 'source.lock.json'));
+    for (const pkg of fixtureLock.packages) {
+      writeFileSync(resolve(root, pkg.tarball), 'fixture archive ' + pkg.name);
+    }
     mkdirSync(resolve(root, 'shared/runtime'), { recursive: true });
     writeFileSync(resolve(root, 'shared/runtime/builder.mjs'), 'export {};');
     mkdirSync(resolve(root, 'shared/gallery/assets'), { recursive: true });
@@ -264,7 +270,7 @@ test('self-contained archives keep source and lockfiles while excluding installe
     writeFileSync(resolve(root, 'shared/gallery/assets/app.js'), 'export {};');
     mkdirSync(resolve(root, 'gallery'), { recursive: true });
     writeFileSync(resolve(root, 'gallery/serve.mjs'), 'export {};');
-    for (const skill of ['partner-ui-pages', 'partner-ui-vue3', 'partner-ui-review']) {
+    for (const skill of ['partner-ui-vue3', 'partner-ui-review']) {
       const folder = resolve(root, 'skills', skill);
       mkdirSync(resolve(folder, 'assets/harness/src'), { recursive: true });
       writeFileSync(resolve(folder, 'SKILL.md'), '# Skill');
@@ -272,6 +278,13 @@ test('self-contained archives keep source and lockfiles while excluding installe
         resolve(folder, 'skill.json'),
         JSON.stringify({ name: skill, version: '1.0.0' }),
       );
+      if (skill === 'partner-ui-vue3') {
+        writeFileSync(resolve(folder, 'SKILL.octoagent.md'), '# OctoAgent Skill');
+        writeFileSync(
+          resolve(folder, 'skill.octoagent.json'),
+          JSON.stringify({ name: 'partner-ui-vue3-octoagent', version: '1.0.0' }),
+        );
+      }
       writeFileSync(resolve(folder, 'assets/harness/src/main.ts'), 'export {};');
       for (const name of ['node_modules', 'dist', 'test-results', '.artifacts']) {
         mkdirSync(resolve(folder, 'assets/harness', name), { recursive: true });
@@ -300,8 +313,8 @@ test('self-contained archives keep source and lockfiles while excluding installe
     writeFileSync(resolve(canvas, 'node_modules/private-output.txt'), 'dep');
     packageSkills(root, json(resolve(root, 'source.lock.json')));
     for (const skill of [
-      'partner-ui-pages',
       'partner-ui-vue3',
+      'partner-ui-vue3-octoagent',
       'partner-ui-review',
       'design-requirement-canvas',
     ])
@@ -324,7 +337,7 @@ test('self-contained archives keep source and lockfiles while excluding installe
       'design-requirement-canvas/scripts/build_canvas.py',
       'design-requirement-canvas/skill.json',
     ]);
-    for (const skill of ['partner-ui-pages', 'partner-ui-vue3', 'partner-ui-review']) {
+    for (const skill of ['partner-ui-vue3', 'partner-ui-review']) {
       const members = JSON.parse(
         execFileSync(
           'python3',
@@ -338,7 +351,7 @@ test('self-contained archives keep source and lockfiles while excluding installe
       );
       assert.ok(members.includes(skill + '/assets/harness/src/main.ts'));
       assert.ok(members.includes(skill + '/pnpm-lock.yaml'));
-      assert.ok(members.includes(skill + '/vendor/input.tgz'));
+      assert.ok(members.includes(skill + '/' + fixtureLock.packages[0].tarball));
       if (skill === 'partner-ui-vue3') {
         assert.ok(members.includes(skill + '/assets/templates/portal-role-learning/Page.vue'));
         assert.ok(members.includes(skill + '/assets/harness/src/templates/workbench-list/Page.vue'));

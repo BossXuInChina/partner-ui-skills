@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { zipSync, strToU8 } from 'fflate';
 import { archiveDelivery } from '../build/archive-delivery.mjs';
-import { verifyDelivery, SKILLS } from '../build/verify-delivery.mjs';
+import { verifyDelivery, ACTIVE_SKILLS, SKILLS } from '../build/verify-delivery.mjs';
 import { checkDeliveryRelease } from '../build/check-delivery-release.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
@@ -22,7 +22,7 @@ function makeRelease(temp, label, commit) {
   const dir = resolve(temp, label);
   mkdirSync(dir);
   const version = '1.0.0-preview.1';
-  const skills = SKILLS.map((name) => {
+  const skills = ACTIVE_SKILLS.map((name) => {
     const file = `${name}-${version}.zip`;
     const bytes = Buffer.from(
       zipSync({

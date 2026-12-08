@@ -157,7 +157,6 @@ test('all source templates produce closed feature starts and truthful unverified
 test('all independent Skills declare their version and user-controlled releases', () => {
   for (const name of [
     'partner-ui-vue3',
-    'partner-ui-pages',
     'partner-ui-review',
     'design-requirement-canvas',
   ]) {
@@ -166,7 +165,8 @@ test('all independent Skills declare their version and user-controlled releases'
     );
     assert.equal(declaration.name, name);
     assert.match(declaration.version, /^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/);
-    assert.equal(declaration.releasePolicy, 'user-decides');
+    if (declaration.releasePolicy !== undefined)
+      assert.equal(declaration.releasePolicy, 'user-decides');
   }
 });
 

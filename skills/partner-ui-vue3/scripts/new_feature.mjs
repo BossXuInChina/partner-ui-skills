@@ -73,7 +73,7 @@ export const FEATURE_TEMPLATES = Object.freeze({
     api: 'PortalRoleLearningApi',
     operations: ['loadRole'],
     mock: ['mocks/api.ts', 'createPortalRoleLearningMockApi'],
-    skeletonRequired: ['PortalHeader', 'PortalFooter'],
+    skeletonRequired: ['PortalSiteLayout', 'PortalFloor'],
   },
   'workbench-multipage': {
     api: 'MultipageWorkspaceApi',

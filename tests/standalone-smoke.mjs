@@ -21,7 +21,7 @@ const run = (exe, args, cwd = work) => {
 const node = (...args) => run(process.execPath, args);
 try {
   const names = [
-    'partner-ui-pages',
+    'partner-ui-vue3-octoagent',
     'partner-ui-vue3',
     'partner-ui-review',
     'design-requirement-canvas',
@@ -30,13 +30,19 @@ try {
     assert.ok(existsSync(join(dist, name, 'SKILL.md')), `${name}: missing SKILL.md`);
     assert.equal(JSON.parse(readFileSync(join(dist, name, 'skill.json'), 'utf8')).name, name);
   }
-  const pages = join(dist, names[0]);
-  const demo = join(work, '演示项目 space');
-  node(join(pages, 'scripts/new_project.mjs'), '--out', demo, '--id', 'standalone-demo');
-  node(join(pages, 'scripts/check_project.mjs'), demo);
-  node(join(pages, 'scripts/emit_project.mjs'), demo, '--single');
-  assert.ok(existsSync(join(demo, 'out-single/index.html')));
-  console.log('PASS partner-ui-pages: create, validate and export single HTML');
+  const octo = join(dist, names[0]);
+  const octoFeature = join(work, '演示项目 space');
+  node(
+    join(octo, 'scripts/new_feature.mjs'),
+    'octo-demo',
+    '--template',
+    'workbench-list',
+    '--out',
+    octoFeature,
+  );
+  assert.ok(existsSync(join(octoFeature, 'delivery.json')));
+  assert.ok(existsSync(join(octo, 'scripts/preview_sfc.mjs')));
+  console.log('PASS partner-ui-vue3-octoagent: verify bundled package identity and generate feature');
 
   const vue = join(dist, names[1]);
   const feature = join(work, '功能 space');
