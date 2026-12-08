@@ -16,19 +16,27 @@ const books = [
   ['AI', '0.4.0', 'ai-summary-card', 22, 'A'],
   ['官网', '0.3.0', 'portal-hero', 15, 'P'],
 ];
-const frameOf = (page) => page.frameLocator('#preview-view-panel .viewport-frame iframe');
 const control = (page, name) => page.locator('#asset-inspector #control-' + name);
 const packageRadio = (page, name) => page.getByRole('radiogroup', { name: '切换消费包' })
   .getByRole('radio', { name, exact: true });
 const workspaces = (page) => page.getByRole('navigation', { name: '设计工作区' });
 const previewHeading = (page) => page.locator('#preview-view-panel > [data-preview-intro] h1');
-const variantCards = (page) => frameOf(page).locator('.specimen-variant-card[data-variant-state]');
+const variantCards = (frame) => frame.locator('.specimen-variant-card[data-variant-state]');
 const foundationCategory = (page, name) => page.getByRole('navigation', { name: '基础规范分类' })
   .getByRole('button', { name });
 const foundationEntry = (page, key) => page.locator(`.foundation-canvas [data-foundation-entry="${key}"]`);
 
+async function frameOf(page) {
+  // Resolve the sandboxed srcdoc frame once per check before querying its contents.
+  const iframe = await page.locator('#preview-view-panel .viewport-frame iframe').elementHandle();
+  const frame = await iframe.contentFrame();
+  await iframe.dispose();
+  assert.ok(frame, 'isolated asset renderer is mounted');
+  return frame;
+}
+
 async function waitForAsset(page, id) {
-  const stage = frameOf(page).locator(`.renderer-stage[data-rendered-asset="${id}"]`);
+  const stage = (await frameOf(page)).locator(`.renderer-stage[data-rendered-asset="${id}"]`);
   await stage.waitFor();
   return stage;
 }
@@ -84,6 +92,7 @@ function headingPosition(heading) {
 }
 
 async function checkPreviewHeading(page, assetId) {
+  const frame = await frameOf(page);
   await page.evaluate(() => document.fonts.ready.then(() => null));
   const heading = previewHeading(page);
   const original = await heading.elementHandle();
@@ -92,7 +101,6 @@ async function checkPreviewHeading(page, assetId) {
     for (const view of ['variants', 'api', 'code', 'preview']) {
       await page.locator('#preview-tab-' + view).click();
       if (view === 'preview' || view === 'variants') {
-        const frame = frameOf(page);
         await frame.locator(`[data-rendered-asset="${assetId}"][data-renderer-view="${view}"]`).waitFor();
         assert.equal(await frame.locator('[data-preview-intro]').count(), 0);
       } else {
@@ -243,7 +251,7 @@ async function checkFoundation(page, address, http) {
 }
 
 async function checkControls(page) {
-  const frame = frameOf(page);
+  const frame = await frameOf(page);
   const grid = await page.locator('.studio-shell').evaluate((shell) =>
     getComputedStyle(shell).gridTemplateColumns.split(' '));
   assert.equal(grid[0], '56px');
@@ -292,7 +300,7 @@ async function checkControls(page) {
   assert.equal(await variants.getAttribute('aria-selected'), 'true');
   assert.equal(await variants.getAttribute('id'), await page.getByRole('tabpanel').getAttribute('aria-labelledby'));
   await frame.getByRole('region', { name: '正式包便携示例' }).getByRole('button', { name: '创建申请' }).waitFor();
-  const cards = variantCards(page);
+  const cards = variantCards(frame);
   assert.deepEqual(await cards.locator(':scope > h2').allTextContents(), ['主要按钮', '次要按钮', '文字按钮', '禁用']);
   assert.equal(await frame.locator('#variant-states').count(), 0);
   const secondary = frame.getByRole('region', { name: '次要按钮' });
@@ -316,7 +324,7 @@ async function checkControls(page) {
 }
 
 async function checkDrawer(page) {
-  const frame = frameOf(page);
+  const frame = await frameOf(page);
   const heading = previewHeading(page);
   const original = await heading.elementHandle();
   const position = await headingPosition(heading);
@@ -367,9 +375,9 @@ async function checkDrawer(page) {
 async function checkOverlayCards(page, id, examples) {
   await selectAsset(page, id);
   await page.locator('#preview-tab-variants').click();
-  const frame = frameOf(page);
+  const frame = await frameOf(page);
   await frame.locator('[data-renderer-view="variants"]').waitFor();
-  const cards = variantCards(page);
+  const cards = variantCards(frame);
   const expected = await page.locator('#preview-states button').evaluateAll((buttons) => buttons.map((button) => button.value));
   assert.deepEqual(await cards.evaluateAll((cards) => cards.map((card) => card.dataset.variantState)), expected);
 
@@ -385,7 +393,7 @@ async function checkOverlayCards(page, id, examples) {
 }
 
 async function checkIsolation(page) {
-  const frame = frameOf(page);
+  const frame = await frameOf(page);
   const host = page.locator('html');
   const selectors = [
     'body', '.studio-shell', '.workspace-switcher button', '.rail-tools button', '#asset-library h1',
@@ -449,7 +457,7 @@ async function checkIsolation(page) {
 }
 
 async function checkAi(page) {
-  const frame = frameOf(page);
+  const frame = await frameOf(page);
   await switchPackage(page, ...books[1]);
   assert.equal(await frame.locator('.renderer-stage--ai').evaluate((el) => getComputedStyle(el).backgroundColor),
     'rgb(255, 255, 255)');
@@ -465,7 +473,7 @@ async function checkAi(page) {
   await checkPreviewHeading(page, 'workspace-smart-card');
   await page.locator('#preview-tab-variants').click();
   await frame.locator('[data-renderer-view="variants"]').waitFor();
-  assert.deepEqual(await variantCards(page).locator(':scope > h2').allTextContents(),
+  assert.deepEqual(await variantCards(frame).locator(':scope > h2').allTextContents(),
     ['协议到期提醒', '工作区内嵌']);
   await frame.getByRole('region', { name: '协议到期提醒' }).locator('.workspace-smart-card--outlined').waitFor();
   const embedded = frame.getByRole('region', { name: '工作区内嵌' }).locator('.specimen-ai-workspace-card');
@@ -594,7 +602,7 @@ async function checkAi(page) {
 }
 
 async function checkPortal(page) {
-  const frame = frameOf(page);
+  const frame = await frameOf(page);
   await page.getByRole('searchbox', { name: '搜索设计资产' }).fill('不存在的资源');
   await page.getByText('没有匹配的资产').waitFor();
   await switchPackage(page, ...books[2]);
@@ -623,9 +631,7 @@ async function checkPortal(page) {
 }
 
 async function sweepAssets(page) {
-  const iframe = await page.locator('#preview-view-panel .viewport-frame iframe').elementHandle();
-  const renderer = await iframe.contentFrame();
-  assert.ok(renderer, 'isolated asset renderer is mounted');
+  const renderer = await frameOf(page);
   let checked = 0;
   for (const [label, version, id, count] of books) {
     await packageRadio(page, label).click();
