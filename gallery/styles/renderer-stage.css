@@ -105,6 +105,13 @@
   font-size: var(--wb-font-headline-xs-font-size);
   font-weight: var(--wb-font-headline-xs-font-weight);
 }
+.specimen-variant-card > .wb-button {
+  justify-self: start;
+}
+.specimen-variant-card :is(.wb-floating-button, .notification-stack) {
+  position: static;
+  width: fit-content;
+}
 
 /* Phase 2 surfaces and framing. The locked components own their internal styling. */
 .specimen-ai-sidebar {
@@ -147,6 +154,9 @@
   gap: var(--partner-ai-spacing-lg);
   padding: var(--partner-ai-spacing-xl);
   color: var(--partner-ai-text);
+}
+.ui-dialog--region:has(> .specimen-ai-dialog--variant) {
+  overflow: auto;
 }
 .specimen-ai-dialog :is(h2, p) {
   margin: 0;

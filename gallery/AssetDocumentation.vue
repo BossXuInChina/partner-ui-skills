@@ -1,8 +1,6 @@
 <script setup>
 import { computed } from 'vue';
 import { WorkbenchButton } from '@workbench/ui-vue3';
-import PreviewIntro from './PreviewIntro.vue';
-import { assetTitle } from './catalog.js';
 
 const props = defineProps({ asset: Object, view: String, code: String, copyLabel: String });
 defineEmits(['copy']);
@@ -20,8 +18,6 @@ function defaultValue(name) {
 
 <template>
   <article class="consumer-document">
-    <PreviewIntro :title="assetTitle(asset)" :description="asset.summary || ''"
-      :scope-label="asset.publicImport.exportName" :authority-label="'v' + asset.version" authority-tone="approved" />
     <section v-if="view === 'code'" class="consumer-document-section">
       <header class="consumer-code-heading">
         <h2>Vue 3 SFC</h2>

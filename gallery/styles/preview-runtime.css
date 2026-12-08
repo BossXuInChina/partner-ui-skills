@@ -91,11 +91,8 @@
   padding-inline: var(--wb-spacing-component-lg);
 }
 .asset-workspace .canvas {
-  /* The renderer owns the single inset shared by headings and specimens. */
+  flex-direction: column;
   padding-inline: 0;
-}
-.asset-workspace .canvas > .viewport-frame {
-  margin-inline: 0;
 }
 .preview-workspace > .workspace-toolbar,
 .preview-workspace > .statusbar {

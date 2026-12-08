@@ -1,4 +1,4 @@
-import { defineComponent, h, ref, watch } from 'vue';
+import { defineComponent, h, ref, useId, watch } from 'vue';
 import { useBubbleEventFn } from '@opentiny/tiny-robot';
 import * as Workbench from '@workbench/ui-vue3';
 import * as AiUi from 'huawei-partner-ai-ui';
@@ -129,14 +129,18 @@ function projectFields(draft, readonly, update) {
   );
 }
 
-function overlayPage(asset, Component, bound, change, draft, updateDraft, feedback, region) {
-  const open = () => change('modelValue', true);
+function overlayPage(asset, Component, bound, change, draft, updateDraft, feedback, region, compact) {
+  const open = () => {
+    if (compact && bound.scope === 'region') region.value?.scrollIntoView({ block: 'center', inline: 'nearest' });
+    change('modelValue', true);
+  };
   const close = () => change('modelValue', false);
+  const trigger = () => button(triggerLabels[asset.id], open, { appearance: compact ? 'secondary' : 'primary' });
   const aiDialog = asset.id === 'ui-dialog';
   const panel = aiDialog
     ? (bound.modelValue ? h(Component, {
         titleId: bound.titleId, scope: bound.scope, drawer: bound.drawer, theme: bound.theme, onClose: close,
-      }, () => h('div', { class: 'specimen-ai-dialog' }, [
+      }, () => h('div', { class: ['specimen-ai-dialog', { 'specimen-ai-dialog--variant': compact }] }, [
         h('h2', { id: bound.titleId }, bound.title),
         h('p', '这项变更将同步到伙伴协议的续签记录。'),
         projectFields(draft, false, updateDraft),
@@ -155,11 +159,13 @@ function overlayPage(asset, Component, bound, change, draft, updateDraft, feedba
         ],
       } : undefined);
   if (aiDialog) return h(AiUi.BusinessOverlayHost, { region: region.value }, () => [
-    workspacePage(region, {
-      action: () => button(triggerLabels[asset.id], open, { appearance: 'primary' }),
-    }, true),
+    compact && bound.scope !== 'region' ? h('div', [trigger()]) : workspacePage(region, { action: trigger }, !compact),
     panel,
   ]);
+  if (compact) return [
+    h('div', { class: 'specimen-actions' }, [trigger(), h('output', { role: 'status' }, feedback.value)]),
+    panel,
+  ];
   const page = h('div', { class: 'specimen-business-page', ref: region }, [
     h(WorkbenchTopNav, {
       brandTitle: '伙伴工作台', alignment: 'edges', showSiteSwitcher: false,
@@ -167,7 +173,7 @@ function overlayPage(asset, Component, bound, change, draft, updateDraft, feedba
     }),
     h('main', { class: 'specimen-business-body' }, [
       h(WorkbenchContentSection, { title: '协议服务管理' }, {
-        actions: () => button(triggerLabels[asset.id], open, { appearance: 'primary' }),
+        actions: trigger,
         default: () => [
           h('p', { class: 'specimen-form-intro' }, '查看当前协议状态，维护续签提醒与服务联系人。'),
           h(WorkbenchTable, {
@@ -267,10 +273,11 @@ function portalSlots(id, bound) {
 
 export default defineComponent({
   name: 'ConsumerSpecimen',
-  props: { asset: { type: Object, required: true }, values: { type: Object, required: true }, theme: String },
+  props: { asset: { type: Object, required: true }, values: { type: Object, required: true }, theme: String, variantPreview: Boolean },
   emits: ['change'],
   setup(props, { emit }) {
     const feedback = ref('');
+    const instanceId = useId();
     const region = ref(null);
     const anchor = ref(null);
     const historyMounted = ref(false);
@@ -357,7 +364,7 @@ export default defineComponent({
     }
 
     return () => {
-      const { asset, values, theme } = props;
+      const { asset, values, theme, variantPreview } = props;
       const Component = registries[asset.publicImport.moduleName]?.[asset.publicImport.exportName];
       if (!Component) throw new Error('Missing locked export ' + asset.publicImport.exportName);
       const bound = { ...values, ...local.value };
@@ -371,8 +378,9 @@ export default defineComponent({
         componentProps['onUpdate:' + event.slice(7)] = (value) => change(key, value);
       }
       if (overlayIds.has(asset.id)) {
+        if (variantPreview && asset.id === 'ui-dialog') componentProps.titleId = instanceId;
         return overlayPage(asset, Component, componentProps, change, draft.value,
-          (key, value) => { draft.value[key] = value; }, feedback, region);
+          (key, value) => { draft.value[key] = value; }, feedback, region, variantPreview);
       }
 
       if (asset.source === 'huawei-partner-portal-ui') {
@@ -523,9 +531,14 @@ export default defineComponent({
         case 'wb-scrollbar':
           componentProps.class = 'specimen-scrollbar';
           break;
+        case 'wb-radio':
+          if (variantPreview) componentProps.name = `${bound.name}-${instanceId}`;
+          break;
         case 'wb-management-form-modal':
           return h('div', [button('编辑伙伴资料', () => change('modelValue', true)), h(Component, componentProps)]);
         case 'wb-nested-confirmation':
+          componentProps.onRequestCloseParent = () => change('parentOpen', false);
+          componentProps.onRequestCloseChild = () => change('childOpen', false);
           return h('div', [button('编辑续签申请', () => change('parentOpen', true)), h(Component, componentProps)]);
         case 'wb-message':
           return h('div', [button('显示全局提示', () => change('modelValue', true)), h(Component, componentProps)]);

@@ -29,7 +29,7 @@ const foundationSearch = ref('');
 const revision = ref(0);
 const asset = computed(() => assetById(selected.value.id));
 const pkg = computed(() => packageOf(asset.value));
-const overlayAsset = computed(() => overlayIds.has(asset.value.id));
+const overlayPreview = computed(() => selected.value.view === 'preview' && overlayIds.has(asset.value.id));
 const renderView = computed(() => ['preview', 'variants'].includes(selected.value.view));
 const frameConfig = computed(() => ({ ...selected.value, revision: revision.value }));
 
@@ -347,8 +347,13 @@ onBeforeUnmount(() => {
               :class="{ active: entry.id === asset.id }" :aria-current="entry.id === asset.id ? 'page' : undefined"
               :title="`${assetTitle(entry)} · ${entry.publicImport.exportName}`" @click="setAsset(entry)">
               <span class="asset-thumbnail" aria-hidden="true"><span></span><span></span><span></span></span>
-              <span class="asset-copy"><strong>{{ assetTitle(entry) }}</strong><small>{{ entry.publicImport.exportName }}</small></span>
-              <span class="asset-state-tag is-released" :data-published-version="entry.version">v{{ entry.version }}</span>
+              <span class="asset-copy">
+                <span class="asset-title-line">
+                  <strong>{{ assetTitle(entry) }}</strong>
+                  <span class="asset-state-tag is-released" :data-published-version="entry.version">v{{ entry.version }}</span>
+                </span>
+                <small>{{ entry.publicImport.exportName }}</small>
+              </span>
             </button>
           </div>
         </section>
@@ -382,17 +387,13 @@ onBeforeUnmount(() => {
       </div>
 
       <section id="preview-view-panel" role="tabpanel" :aria-labelledby="'preview-tab-' + selected.view"
-        class="canvas" :class="['theme-' + selected.theme, {
-          'consumer-document-canvas': !renderView,
-          'page-preview-canvas': overlayAsset && selected.view === 'preview',
-        }]" aria-label="设计资产预览画布">
-        <div v-show="renderView" class="consumer-canvas-stage">
-          <PreviewIntro v-if="overlayAsset && selected.view === 'preview'" class="page-preview-intro"
-            :title="assetTitle(asset)" :description="asset.summary || ''"
-            :scope-label="asset.publicImport.exportName" :authority-label="'v' + asset.version" authority-tone="approved" />
+        class="canvas" :class="'theme-' + selected.theme" aria-label="设计资产预览画布">
+        <PreviewIntro :title="assetTitle(asset)" :description="asset.summary || ''"
+          :scope-label="asset.publicImport.exportName" :authority-label="'v' + asset.version" authority-tone="approved" />
+        <div v-show="renderView" class="consumer-canvas-stage" :class="{ 'page-preview-stage': overlayPreview }">
           <div v-if="selected.width" class="canvas-meta"><span>目标画布 {{ selected.width }}px</span></div>
           <div class="consumer-viewport-scroll">
-            <div class="viewport-frame" :class="{ 'has-frame-width': selected.width, 'page-preview-frame': overlayAsset && selected.view === 'preview' }"
+            <div class="viewport-frame" :class="{ 'has-frame-width': selected.width, 'page-preview-frame': overlayPreview }"
               :style="selected.width ? { '--consumer-frame-width': selected.width + 'px' } : null">
               <PreviewFrame :title="`${assetTitle(asset)} Vue 3 预览`" :config="frameConfig"
                 @updated="rendererProp" @status="rendererStatus" />

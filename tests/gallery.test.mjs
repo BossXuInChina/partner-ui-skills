@@ -21,6 +21,8 @@ const control = (page, name) => page.locator('#asset-inspector #control-' + name
 const packageRadio = (page, name) => page.getByRole('radiogroup', { name: '切换消费包' })
   .getByRole('radio', { name, exact: true });
 const workspaces = (page) => page.getByRole('navigation', { name: '设计工作区' });
+const previewHeading = (page) => page.locator('#preview-view-panel > [data-preview-intro] h1');
+const variantCards = (page) => frameOf(page).locator('.specimen-variant-card[data-variant-state]');
 const foundationCategory = (page, name) => page.getByRole('navigation', { name: '基础规范分类' })
   .getByRole('button', { name });
 const foundationEntry = (page, key) => page.locator(`.foundation-canvas [data-foundation-entry="${key}"]`);
@@ -72,6 +74,65 @@ function captureErrors(context) {
     });
   });
   return { errors, external, http };
+}
+
+function headingPosition(heading) {
+  return heading.evaluate((element) => {
+    const { x, y } = element.getBoundingClientRect();
+    return { x, y };
+  });
+}
+
+async function checkPreviewHeading(page, assetId) {
+  await page.evaluate(() => document.fonts.ready.then(() => null));
+  const heading = previewHeading(page);
+  const original = await heading.elementHandle();
+  const position = await headingPosition(heading);
+  try {
+    for (const view of ['variants', 'api', 'code', 'preview']) {
+      await page.locator('#preview-tab-' + view).click();
+      if (view === 'preview' || view === 'variants') {
+        const frame = frameOf(page);
+        await frame.locator(`[data-rendered-asset="${assetId}"][data-renderer-view="${view}"]`).waitFor();
+        assert.equal(await frame.locator('[data-preview-intro]').count(), 0);
+      } else {
+        const documentBody = page.locator('#preview-view-panel .consumer-document');
+        await documentBody.waitFor();
+        if (assetId === 'wb-drawer' && view === 'api') {
+          assert.ok(await documentBody.evaluate((element) => {
+            element.scrollTop = element.scrollHeight;
+            return element.scrollTop > 0;
+          }), 'API content scrolls below the heading');
+        }
+      }
+      assert.equal(await page.locator('#preview-view-panel [data-preview-intro]').count(), 1);
+      assert.ok(await heading.evaluate((element, initial) => element === initial, original), assetId + ' heading remounted');
+      assert.deepEqual(await headingPosition(heading), position, assetId + ' heading shifted in ' + view);
+    }
+  } finally {
+    await original.dispose();
+  }
+}
+
+async function checkLibraryLabels(page, count) {
+  await page.evaluate(() => document.fonts.ready.then(() => null));
+  const library = page.locator('#asset-library');
+  const rows = library.locator('.asset-row');
+  assert.equal(await rows.count(), count);
+  const mismatched = await rows.evaluateAll((elements) => elements.filter((row) => {
+    const title = row.querySelector('strong').textContent;
+    const exportName = row.querySelector('small').textContent;
+    return row.title !== title + ' · ' + exportName;
+  }).map((row) => row.dataset.assetId));
+  assert.deepEqual(mismatched, [], 'asset names match their full catalog labels');
+  const clipped = await library.locator('.asset-row strong, .asset-row small, .category-label')
+    .evaluateAll((elements) => elements.filter((element) =>
+      element.clientWidth === 0 ||
+      element.scrollWidth > element.clientWidth + 1 ||
+      getComputedStyle(element).textOverflow === 'ellipsis' ||
+      (element.matches('.category-label') && element.textContent !== element.closest('button').title))
+      .map((element) => element.textContent));
+  assert.deepEqual(clipped, [], 'asset and category labels fit');
 }
 
 async function checkFoundation(page, address, http) {
@@ -186,7 +247,7 @@ async function checkControls(page) {
   const grid = await page.locator('.studio-shell').evaluate((shell) =>
     getComputedStyle(shell).gridTemplateColumns.split(' '));
   assert.equal(grid[0], '56px');
-  assert.equal(grid[1], '240px');
+  assert.equal(grid[1], '288px');
   assert.equal(grid[3], '296px');
   assert.equal(await page.locator('.workspace-toolbar').evaluate((element) => element.clientHeight), 50);
   await page.getByRole('button', { name: '收起资产库' }).click();
@@ -213,6 +274,7 @@ async function checkControls(page) {
   await group.click();
   assert.equal(await page.locator('[data-asset-id=wb-button]').isVisible(), false);
   await group.click();
+  await checkPreviewHeading(page, 'wb-button');
 
   const button = frame.getByRole('button', { name: '创建申请', exact: true });
   await button.click();
@@ -230,6 +292,14 @@ async function checkControls(page) {
   assert.equal(await variants.getAttribute('aria-selected'), 'true');
   assert.equal(await variants.getAttribute('id'), await page.getByRole('tabpanel').getAttribute('aria-labelledby'));
   await frame.getByRole('region', { name: '正式包便携示例' }).getByRole('button', { name: '创建申请' }).waitFor();
+  const cards = variantCards(page);
+  assert.deepEqual(await cards.locator(':scope > h2').allTextContents(), ['主要按钮', '次要按钮', '文字按钮', '禁用']);
+  assert.equal(await frame.locator('#variant-states').count(), 0);
+  const secondary = frame.getByRole('region', { name: '次要按钮' });
+  await secondary.getByRole('button', { name: '创建申请' }).click();
+  await secondary.getByRole('status').filter({ hasText: '申请已创建' }).waitFor();
+  assert.equal(await frame.getByRole('region', { name: '主要按钮' }).getByRole('status').count(), 0);
+  assert.ok(await frame.getByRole('region', { name: '禁用' }).getByRole('button').isDisabled());
   await variants.press('ArrowRight');
   await page.getByRole('table', { name: '组件公开属性' }).waitFor();
   await page.getByRole('tab', { name: '使用规范与 API' }).press('ArrowRight');
@@ -247,10 +317,17 @@ async function checkControls(page) {
 
 async function checkDrawer(page) {
   const frame = frameOf(page);
+  const heading = previewHeading(page);
+  const original = await heading.elementHandle();
+  const position = await headingPosition(heading);
   await selectAsset(page, 'wb-drawer');
   const viewport = page.locator('.viewport-frame.page-preview-frame');
   await viewport.waitFor();
-  assert.equal(await page.locator('.page-preview-intro h1').textContent(), '抽屉');
+  assert.equal(await heading.textContent(), '抽屉');
+  assert.ok(await heading.evaluate((element, initial) => element === initial, original));
+  assert.deepEqual(await headingPosition(heading), position);
+  await original.dispose();
+  await checkPreviewHeading(page, 'wb-drawer');
   const dialog = frame.getByRole('dialog');
   await dialog.waitFor();
   assert.ok(await dialog.getByRole('heading', { name: '编辑服务通知', exact: true }).evaluate((heading) => {
@@ -287,13 +364,33 @@ async function checkDrawer(page) {
   await frame.locator('.wb-modal--s').waitFor();
 }
 
+async function checkOverlayCards(page, id, examples) {
+  await selectAsset(page, id);
+  await page.locator('#preview-tab-variants').click();
+  const frame = frameOf(page);
+  await frame.locator('[data-renderer-view="variants"]').waitFor();
+  const cards = variantCards(page);
+  const expected = await page.locator('#preview-states button').evaluateAll((buttons) => buttons.map((button) => button.value));
+  assert.deepEqual(await cards.evaluateAll((cards) => cards.map((card) => card.dataset.variantState)), expected);
+
+  const dialog = frame.getByRole('dialog');
+  await dialog.waitFor({ state: 'hidden' });
+  for (const [state, trigger, marker, close] of examples) {
+    await frame.locator(`[data-variant-state="${state}"]`).getByRole('button', { name: trigger, exact: true }).click();
+    await frame.locator(marker).waitFor();
+    assert.equal(await dialog.count(), 1, id + ' opened multiple overlays');
+    await dialog.getByRole('button', { name: close, exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+  }
+}
+
 async function checkIsolation(page) {
   const frame = frameOf(page);
   const host = page.locator('html');
   const selectors = [
     'body', '.studio-shell', '.workspace-switcher button', '.rail-tools button', '#asset-library h1',
     '#asset-library .asset-navigation', '#asset-library .category-row', '#asset-library .asset-row', '.workspace-toolbar',
-    '.preview-view-tabs button', '.statusbar', '#asset-inspector h2',
+    '.preview-view-tabs button', '#preview-view-panel h1', '.statusbar', '#asset-inspector h2',
     '#asset-inspector .studio-panel-footer button',
   ];
   const measurements = () => page.evaluate((selectors) => selectors.map((selector) => {
@@ -365,6 +462,19 @@ async function checkAi(page) {
   await page.getByRole('button', { name: '激励申报摘要' }).click();
   await frame.locator('.ai-summary-card').getByText(/华东区有 12 笔渠道激励/).waitFor();
   await selectAsset(page, 'workspace-smart-card');
+  await checkPreviewHeading(page, 'workspace-smart-card');
+  await page.locator('#preview-tab-variants').click();
+  await frame.locator('[data-renderer-view="variants"]').waitFor();
+  assert.deepEqual(await variantCards(page).locator(':scope > h2').allTextContents(),
+    ['协议到期提醒', '工作区内嵌']);
+  await frame.getByRole('region', { name: '协议到期提醒' }).locator('.workspace-smart-card--outlined').waitFor();
+  const embedded = frame.getByRole('region', { name: '工作区内嵌' }).locator('.specimen-ai-workspace-card');
+  await embedded.locator('.workspace-smart-card--embedded').waitFor();
+  assert.equal(await embedded.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
+  assert.equal(await frame.locator('.renderer-stage--ai').evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(255, 255, 255)');
+  await page.locator('#preview-tab-preview').click();
+  await frame.locator('[data-renderer-view="preview"]').waitFor();
   const smartCard = frame.locator('.workspace-smart-card');
   await smartCard.locator('.workspace-smart-tag').getByText('待核对', { exact: true }).waitFor();
   assert.match(await control(page, 'tag').inputValue(), /2份协议/);
@@ -477,6 +587,10 @@ async function checkAi(page) {
   await page.locator('#control-modelValue:checked').waitFor();
   await control(page, 'modelValue').uncheck();
   await frame.getByRole('dialog').waitFor({ state: 'hidden' });
+  await checkOverlayCards(page, 'ui-dialog', [
+    ['drawer', '更新续签负责人', '.ui-dialog--drawer[open]', '取消'],
+    ['region', '更新续签负责人', '.ui-dialog--region[open]', '取消'],
+  ]);
 }
 
 async function checkPortal(page) {
@@ -489,6 +603,7 @@ async function checkPortal(page) {
   assert.match(await control(page, 'subtitle').inputValue(), /按角色探索成长路径/);
   await control(page, 'viewport-width').selectOption('390');
   await page.getByText('目标画布 390px').waitFor();
+  await checkPreviewHeading(page, 'portal-hero');
   assert.equal(await frame.locator('html').getAttribute('data-wb-profile'), 'portal');
   assert.equal(await frame.locator('html').evaluate((el) => el.ownerDocument.defaultView.innerWidth), 390);
   const grid = await hero.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' '));
@@ -516,6 +631,7 @@ async function sweepAssets(page) {
     await packageRadio(page, label).click();
     const ids = await page.locator('.asset-row').evaluateAll((rows) => rows.map((row) => row.dataset.assetId));
     assert.equal(ids.length, count);
+    await checkLibraryLabels(page, count);
     for (const assetId of ids) {
       await page.locator(`.asset-row[data-asset-id="${assetId}"]`).evaluate((row) => row.click());
       // Wait in the renderer document so the opaque file iframe needs just one
@@ -527,7 +643,7 @@ async function sweepAssets(page) {
           observer.disconnect();
           clearTimeout(timeout);
           resolve({
-            hasContent: [...stage.children].some((element) => !element.classList.contains('preview-intro')),
+            hasContent: stage.children.length > 0,
             localImages: [...document.images].every((img) => {
               const src = img.getAttribute('src');
               return src && !/^(https?:)?\/\//.test(src);
@@ -595,6 +711,16 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
         await checkIsolation(page);
         await checkControls(page);
         await checkDrawer(page);
+        await checkOverlayCards(page, 'wb-drawer', [
+          ['placement-bottom', '编辑服务通知', '.wb-drawer--bottom', '关闭抽屉'],
+          ['placement-right', '编辑服务通知', '.wb-drawer--right', '关闭抽屉'],
+        ]);
+        await checkOverlayCards(page, 'wb-modal', [
+          ['size-s', '编辑联系人', '.wb-modal--s', '关闭对话框'],
+        ]);
+        await checkOverlayCards(page, 'wb-feedback-dialog', [
+          ['demoState-warning', '查看导入结果', '[data-feedback-type="warning"]', '关闭'],
+        ]);
         await checkAi(page);
         await checkPortal(page);
         if (mode === 'HTTP') {
@@ -637,6 +763,10 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
           await page.setViewportSize({ width: 540, height: 820 });
           await page.getByRole('button', { name: '展开资产库' }).click();
           await page.locator('.studio-drawer-backdrop').waitFor();
+          for (const [packageLabel, , , count] of books) {
+            await packageRadio(page, packageLabel).evaluate((radio) => radio.click());
+            await checkLibraryLabels(page, count);
+          }
           await page.keyboard.press('Escape');
           await page.getByRole('button', { name: '展开检查器' }).click();
           await page.locator('.studio-drawer-backdrop').waitFor();

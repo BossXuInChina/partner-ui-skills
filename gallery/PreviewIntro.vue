@@ -30,15 +30,14 @@ defineProps({
         >
       </span>
     </div>
-    <p>{{ description }}</p>
+    <p v-if="description">{{ description }}</p>
   </header>
 </template>
 <style scoped>
 .preview-intro {
   display: grid;
-  gap: var(--wb-spacing-component-sm);
-  padding-bottom: var(--wb-spacing-layout-container-block);
-  margin-bottom: var(--wb-spacing-layout-section-gap);
+  gap: var(--wb-spacing-component-xs);
+  padding-block-end: var(--wb-spacing-component-sm);
   border-bottom: 1px solid var(--wb-color-border-separator);
 }
 .intro-heading,

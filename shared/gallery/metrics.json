@@ -17,10 +17,10 @@
       "icons": 4
     }
   },
-  "standaloneBytes": 28361462,
-  "initialBytes": 27465599,
-  "dynamicBytes": 32899296,
-  "totalBytes": 60364895,
+  "standaloneBytes": 28151718,
+  "initialBytes": 27461610,
+  "dynamicBytes": 32689552,
+  "totalBytes": 60151162,
   "runtime": {
     "version": "3.5.42",
     "vueCopies": 1,
