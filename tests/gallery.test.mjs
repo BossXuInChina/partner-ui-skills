@@ -354,6 +354,8 @@ async function checkIsolation(page) {
 async function checkAi(page) {
   const frame = frameOf(page);
   await switchPackage(page, ...books[1]);
+  assert.equal(await frame.locator('.renderer-stage--ai').evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(255, 255, 255)');
   assert.match(await control(page, 'text').inputValue(), /先核对协议材料与负责人/);
   const reply = frame.locator('.specimen-ai-reply.partner-ai-card-theme');
   assert.equal(Math.round((await reply.boundingBox()).width), 420);

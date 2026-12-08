@@ -35,7 +35,7 @@
   margin: var(--wb-spacing-screen-edge-expanded);
 }
 .renderer-stage--ai {
-  background: var(--partner-ai-page-bg);
+  background: var(--wb-color-surface-container);
 }
 .specimen-business-page {
   isolation: isolate;
@@ -153,10 +153,11 @@
 }
 .specimen-ai-workspace {
   min-width: 0;
-  background: var(--partner-ai-page-bg);
+  background: transparent;
 }
 .specimen-ai-host {
   height: min(78dvh, 760px);
+  background: var(--partner-ai-page-bg);
   --partner-host-flow-window-height: min(68dvh, 680px);
 }
 .specimen-ai-host,
@@ -183,6 +184,7 @@
   padding: var(--partner-ai-spacing-xl) var(--partner-ai-spacing-lg);
 }
 .specimen-ai-workspace-card {
+  border: 1px solid var(--wb-color-border-separator-subtle);
   border-radius: var(--wb-radius-lg);
 }
 .specimen-ai-workspace-card > h2 {
