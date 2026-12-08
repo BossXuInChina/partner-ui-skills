@@ -1,38 +1,4 @@
 /* Host controls keep native input semantics and the existing renderer contract. */
-.preview-controls .state-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--wb-spacing-component-xs);
-  padding: var(--wb-spacing-component-xs);
-  background: var(--wb-color-fill-default);
-  border-radius: var(--wb-radius-md);
-}
-.preview-controls .state-grid.has-single-state {
-  grid-template-columns: minmax(0, 1fr);
-}
-.preview-controls .state-grid button {
-  min-width: 0;
-  min-height: var(--wb-spacing-component-xl);
-  padding: var(--wb-spacing-component-sm);
-  border: 0;
-  border-radius: var(--wb-radius-sm);
-  overflow-wrap: anywhere;
-}
-.preview-controls .state-grid button:hover {
-  background: var(--wb-color-fill-hover);
-}
-.preview-controls .state-grid button.active {
-  background: var(--wb-color-surface-card-default);
-  box-shadow: var(--wb-shadow-sm);
-}
-.preview-state-check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 var(--wb-icon-size-16);
-  width: var(--wb-icon-size-16);
-  height: var(--wb-icon-size-16);
-  color: var(--wb-color-text-primary);
-}
 .preview-control {
   display: grid;
   min-width: 0;

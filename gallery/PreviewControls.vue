@@ -12,7 +12,7 @@ const props = defineProps({
   width: Number,
 });
 const emit = defineEmits(['update:state', 'update:values', 'update:width']);
-const widths = [1280, 1024, 768, 390, 320];
+const widths = [1280, 1024, 768, 480, 390, 320];
 const widthOptions = computed(() =>
   props.width !== null && !widths.includes(props.width) ? [...widths, props.width] : widths,
 );

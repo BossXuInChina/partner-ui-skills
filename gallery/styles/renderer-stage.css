@@ -1,0 +1,221 @@
+.consumer-renderer {
+  height: 100%;
+  color-scheme: light;
+  font-family: var(--wb-font-family-sans-zh), var(--wb-font-family-sans-en);
+  color: var(--wb-color-text-primary);
+}
+.consumer-renderer[data-wb-theme='dark'] {
+  color-scheme: dark;
+}
+.consumer-renderer body {
+  height: 100%;
+  margin: 0;
+  font-size: var(--wb-font-body-m-font-size);
+  line-height: var(--wb-font-body-m-line-height);
+}
+.consumer-renderer #app {
+  height: 100%;
+}
+.renderer-stage {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  height: 100%;
+  overflow: auto;
+  overflow-anchor: none;
+  padding: var(--wb-spacing-component-lg);
+  background: var(--wb-color-surface-container);
+}
+.renderer-stage--page-preview,
+.renderer-stage--standalone:not(.renderer-stage--ai) {
+  padding: 0;
+}
+.renderer-stage--standalone > .specimen-instance {
+  margin: var(--wb-spacing-screen-edge-expanded);
+}
+.renderer-stage--ai {
+  background: var(--partner-ai-page-bg);
+}
+.specimen-business-page {
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--wb-color-surface-page);
+}
+.specimen-business-body {
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: var(--wb-spacing-layout-container-block) var(--wb-spacing-layout-container-inline);
+}
+.specimen-form-intro {
+  margin-block: 0 var(--wb-spacing-component-lg);
+  color: var(--wb-color-text-secondary);
+}
+.specimen-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wb-spacing-component-sm);
+}
+.specimen-instance {
+  min-width: 0;
+}
+.specimen-instance:has(output),
+.specimen-variants {
+  display: grid;
+  justify-items: start;
+  gap: var(--wb-spacing-component-md);
+}
+.specimen-instance--float {
+  display: grid;
+  justify-items: center;
+  padding: var(--wb-spacing-layout-section-gap);
+}
+.specimen-artwork {
+  max-width: 100%;
+  height: auto;
+}
+.specimen-slide,
+.specimen-floor-content {
+  padding: var(--wb-spacing-layout-container-inline);
+}
+.specimen-scrollbar {
+  height: 240px;
+}
+.specimen-scroll-list {
+  margin: 0;
+  padding-inline: var(--wb-spacing-component-lg);
+}
+.specimen-scroll-list li {
+  padding-block: var(--wb-spacing-component-sm);
+}
+.specimen-variant-card {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--wb-spacing-component-md);
+  width: 100%;
+  min-width: 0;
+  padding: var(--wb-spacing-component-lg);
+  border: 1px solid var(--wb-color-border-separator);
+  border-radius: var(--wb-radius-lg);
+}
+.specimen-variant-card > h2 {
+  margin: 0;
+  font-size: var(--wb-font-headline-xs-font-size);
+  font-weight: var(--wb-font-headline-xs-font-weight);
+}
+
+/* Phase 2 surfaces and framing. The locked components own their internal styling. */
+.specimen-ai-sidebar {
+  position: relative;
+  box-sizing: border-box;
+  width: 420px;
+  max-width: 100%;
+  height: min(72dvh, 720px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: var(--partner-ai-border-width) solid var(--partner-ai-divider);
+  box-shadow: var(--partner-ai-overlay-shadow);
+}
+.specimen-ai-sidebar > [data-assistant-window-content],
+.specimen-ai-sidebar > [data-assistant-window-content] > .agreement-assistant-panel {
+  height: 100%;
+}
+.specimen-ai-reply,
+.specimen-ai-workspace-card {
+  box-sizing: border-box;
+  display: grid;
+  min-width: 0;
+  gap: var(--partner-ai-spacing-lg);
+  padding: var(--partner-ai-spacing-xl);
+  background: var(--partner-ai-panel-bg);
+}
+.specimen-ai-reply {
+  width: min(100%, 420px);
+  height: auto;
+  justify-self: center;
+  margin-inline: auto;
+  padding: var(--partner-ai-message-scroll-padding-block) var(--partner-ai-layout-safe-inset);
+  background: var(--partner-ai-agent-bubble-bg);
+}
+.specimen-ai-reply-action {
+  justify-self: start;
+}
+.specimen-ai-dialog {
+  display: grid;
+  gap: var(--partner-ai-spacing-lg);
+  padding: var(--partner-ai-spacing-xl);
+  color: var(--partner-ai-text);
+}
+.specimen-ai-dialog :is(h2, p) {
+  margin: 0;
+}
+.specimen-ai-workspace {
+  min-width: 0;
+  background: var(--partner-ai-page-bg);
+}
+.specimen-ai-host {
+  height: min(78dvh, 760px);
+  --partner-host-flow-window-height: min(68dvh, 680px);
+}
+.specimen-ai-host,
+.specimen-ai-overlay {
+  box-sizing: border-box;
+  border: var(--partner-ai-border-width) solid var(--partner-ai-divider);
+}
+.specimen-ai-overlay {
+  display: flex;
+  flex-direction: column;
+  min-height: 55dvh;
+}
+.specimen-ai-overlay.specimen-business-page {
+  min-height: 100dvh;
+}
+.specimen-ai-region {
+  flex: 1;
+  min-width: 0;
+}
+.specimen-ai-workspace-body {
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: var(--partner-ai-spacing-xl) var(--partner-ai-spacing-lg);
+}
+.specimen-ai-workspace-card {
+  border-radius: var(--wb-radius-lg);
+}
+.specimen-ai-workspace-card > h2 {
+  margin: 0;
+  font-size: var(--wb-font-headline-s-font-size);
+  font-weight: var(--wb-font-headline-s-font-weight);
+  line-height: var(--wb-font-headline-s-line-height);
+}
+.specimen-ai-tabs {
+  gap: var(--wb-spacing-component-lg);
+  padding: var(--wb-spacing-component-xl);
+}
+.specimen-ai-tab-panel {
+  min-width: 0;
+  padding-top: var(--wb-spacing-component-lg);
+}
+.specimen-ai-agreement-table {
+  width: 100%;
+  max-width: 960px;
+  min-width: 0;
+}
+.specimen-ai-inline {
+  justify-self: start;
+}
+.specimen-ai-sample-action,
+.specimen-ai-feedback {
+  margin-top: var(--partner-ai-spacing-sm);
+}
+.specimen-ai-feedback {
+  display: block;
+  color: var(--partner-ai-muted);
+}
+.specimen-ai-sidebar-sample {
+  width: min(100%, 420px);
+  margin-inline: auto;
+}

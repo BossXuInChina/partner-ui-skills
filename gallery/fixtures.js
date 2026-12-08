@@ -33,21 +33,62 @@ const options = [
   { value: 'service', label: '服务支持' },
   { value: 'other', label: '其他', disabled: true },
 ];
-const summaryText = '未来 30 天内有 3 份伙伴协议待续签，其中 1 份金额超过 100 万元。建议先核对华东智联科技的续签材料。';
-const intelligenceItems = [
+// Phase 2 overview fixtures and the renewal-guide scene use fictional data.
+const summaryText = '先核对协议材料与负责人，再按办理指引准备评审。';
+const smartTag = {
+  fragments: [{ text: '2份协议', emphasis: 'data' }, { text: '待核对' }],
+};
+const smartItems = [
   {
-    id: 'due',
-    fragments: [
-      { text: '3 份核心协议', emphasis: 'data' },
-      { text: '将在 30 天内到期，建议提前核对材料' },
-    ],
-    action: { label: '查看续签清单', navigation: { target: 'agreement-renewals' } },
+    id: 'one',
+    fragments: [{ text: '2份协议', emphasis: 'data' }, { text: '需核对材料' }],
+    action: {
+      label: '查看协议',
+      navigation: { target: 'agreement-renewals', params: { status: '待续签' } },
+    },
   },
-  { id: 'audit', fragments: [{ text: '华南区返利申报进入复核，请确认负责人。' }] },
+  {
+    id: 'two',
+    fragments: [{ text: '负责人', emphasis: 'bold' }, { text: '需确认当前业务责任人' }],
+    action: { label: '核对负责人', navigation: { target: 'agreement-renewals', params: { query: '林悦' } } },
+  },
+  {
+    id: 'three',
+    fragments: [{ text: '45天内', emphasis: 'data' }, { text: '存在即将到期的协议，请按实际业务记录核对' }],
+    action: { label: '查看待续签协议', navigation: { target: 'agreement-renewals', params: { status: '待续签' } } },
+  },
+  {
+    id: 'four',
+    fragments: [{ text: '3项', emphasis: 'data' }, { text: '交接信息待完善' }],
+    action: { label: '核对交接信息', navigation: { target: 'agreement-renewals', params: { query: '北辰' } } },
+  },
 ];
 const intentOptions = [
-  { id: 'due', label: '查看未来 30 天待续签的伙伴协议', query: '列出未来 30 天待续签的伙伴协议' },
-  { id: 'audit', label: '核对华东区渠道激励申报进度', query: '查看华东区渠道激励申报进度' },
+  { id: 'materials', label: '核对续签材料', query: '需要准备什么材料？' },
+  { id: 'owner', label: '查看负责人协议', query: '筛选林悦负责的协议' },
+];
+const navigationCard = {
+  title: '伙伴协议续签作业区',
+  description: '查看待续签协议，核对伙伴与负责人。',
+  target: { target: 'agreement-renewals', params: { status: '待续签' } },
+};
+const informationSources = [
+  'https://example.test/partner/renewal-guide',
+  'https://example.test/partner/agreement-review',
+];
+export const phase2Agreements = [
+  {
+    id: 'AGR-2024-0816', name: '云资源服务框架协议', partner: '北辰数字科技有限公司',
+    owner: '林悦', endDate: '2026-11-18', amount: '¥ 1,280,000', status: '待续签',
+  },
+  {
+    id: 'AGR-2024-0742', name: '企业协同平台订阅协议', partner: '远山信息技术有限公司',
+    owner: '陈宁', endDate: '2026-11-26', amount: '¥ 860,000', status: '待续签',
+  },
+  {
+    id: 'AGR-2023-1198', name: '数据分析服务协议', partner: '澄海软件（北京）有限公司',
+    owner: '周岚', endDate: '2026-12-03', amount: '¥ 540,000', status: '待续签',
+  },
 ];
 export const agreements = [
   {
@@ -59,10 +100,49 @@ export const agreements = [
     owner: '陈宁', endDate: '2027-01-12', amount: '¥ 860,000', status: '审批中',
   },
 ];
-const chatMessages = [
-  { id: 'user-1', role: 'user', content: '本月有哪些重点协议需要跟进？' },
-  { id: 'assistant-1', role: 'assistant', content: summaryText, state: { completion: 'completed' } },
+const composerFixtures = {
+  modeOptions: [
+    { value: 'general', label: '通用模式' },
+    { value: 'agreement', label: '协议模式' },
+    { value: 'disabled', label: '暂未开放', disabled: true },
+  ],
+  welcomeEntries: [
+    { id: 'overview-guide', title: '办理指引', description: '了解材料准备与办理步骤', query: '请用分级文本说明伙伴协议续签流程' },
+    { id: 'overview-table', title: '查看协议', description: '核对近期到期协议', query: '查询待续签协议' },
+    { id: 'overview-disabled', title: '暂未开放', description: '等待开放新的业务入口', disabled: true },
+  ],
+  suggestionPills: [
+    { id: 'materials', label: '材料准备', query: '需要准备什么材料？' },
+    { id: 'agreements', label: '查看待续签协议', query: '查询待续签协议' },
+    { id: 'review', label: '了解审核流程', query: '如何核对办理进度？' },
+  ],
+};
+export const chatReplyParts = [
+  { type: 'text', text: '### 伙伴协议续签指引\n\n建议先确认**续签范围**与双方负责人，再准备评审材料。' },
+  { type: 'ai-summary', text: summaryText },
+  { type: 'business-navigation', ...navigationCard },
+  { type: 'intent-clarification', options: intentOptions },
+  { type: 'information-sources', links: informationSources },
 ];
+const chatQuery = '请用分级文本说明伙伴协议续签流程';
+export function chatState(state = 'completed', query = chatQuery, sequence = 0) {
+  const processing = state === 'streaming';
+  const aborted = state === 'aborted';
+  return {
+    processing, aborted, error: '',
+    messages: state === 'welcome' ? [] : [
+      { id: 'studio-user-' + sequence, role: 'user', content: query, state: { completion: 'completed' } },
+      {
+        id: 'studio-answer-' + sequence, role: 'assistant',
+        content: state === 'error' ? '' : state === 'completed' ? chatReplyParts : chatReplyParts.slice(0, 2),
+        loading: processing,
+        replyError: state === 'error' ? '续签资料暂时无法读取，请重试。' : undefined,
+        state: { completion: processing ? undefined : state },
+      },
+    ],
+  };
+}
+const chatMessages = chatState().messages;
 const conversationView = { draft: '', aiEnabled: false, mode: '', scrollTop: 0, followBottom: true };
 const conversationRequest = { aiEnabled: false, mode: '' };
 const quickLinks = [
@@ -202,19 +282,18 @@ export const fixtureProps = {
   'wb-tree': { title: '组织架构', modelValue: 'design', expandedKeys: ['company'], items: [{ key: 'company', label: '公司', children: [{ key: 'design', label: '设计部' }, { key: 'product', label: '产品部' }] }] },
 
   'ai-summary-card': { text: summaryText },
-  'workspace-smart-tag': { fragments: intelligenceItems[0].fragments },
-  'workspace-smart-card': { title: '工作区智慧提醒', items: intelligenceItems, variant: 'outlined' },
-  'workspace-smart-tabs': { items: [{ value: 'overview', label: '智慧概览', smart: true }, tabs[1]], modelValue: 'overview' },
-  'business-navigation-card': {
-    title: '前往续签协议工作台',
-    description: '查看待续签的核心伙伴协议并发起复核。',
-    target: { target: 'agreement-renewals' },
+  'workspace-smart-tag': { fragments: smartTag.fragments, autoFollowHighlight: true },
+  'workspace-smart-card': { title: '智慧跟进建议', items: smartItems, tag: smartTag, variant: 'outlined' },
+  'workspace-smart-tabs': {
+    items: [{ value: 'overview', label: '续签概览', smart: true }, { value: 'records', label: '协议数据' }],
+    modelValue: 'overview', ariaLabel: '协议续签工作区',
   },
+  'business-navigation-card': navigationCard,
   'intent-clarification': { options: intentOptions, disabled: false },
-  'agreement-table': { agreements },
+  'agreement-table': { agreements: phase2Agreements },
   'business-table': {
-    columns: columns.map(({ key, title }) => ({ key, title })),
-    rows: partners, label: '伙伴协议概览', rowKey: 'id',
+    columns: [{ key: 'name', title: '协议名称' }, { key: 'amount', title: '协议金额' }, { key: 'status', title: '状态' }],
+    rows: phase2Agreements, label: '伙伴协议续签预算', rowKey: 'id', fit: true, ellipsis: true,
   },
   'conversation-history-panel': {
     open: false, busy: false, error: '', readFailed: false, blocked: false, selected: 'c1',
@@ -224,20 +303,24 @@ export const fixtureProps = {
         messages: chatMessages, view: conversationView, lastQuery: chatMessages[0].content, error: '', requestContext: conversationRequest,
       },
       {
-        id: 'c2', title: '华东区渠道激励申报进度', updatedAt: Date.UTC(2026, 11, 5), pinned: false,
-        messages: [], view: { ...conversationView, draft: '查询华东区渠道激励申报进度' },
+        id: 'c2', title: '核对北辰伙伴续签材料', updatedAt: Date.UTC(2026, 11, 5), pinned: false,
+        messages: [], view: { ...conversationView, draft: '核对北辰伙伴续签材料' },
         lastQuery: '', error: '', requestContext: conversationRequest,
       },
     ],
   },
-  'chat-panel': { messages: chatMessages, processing: false, error: '', aborted: false, closable: true },
+  'chat-panel': {
+    ...chatState(), ...composerFixtures, windowMode: 'sidebar', closable: true,
+    conversationId: 'studio-renewals',
+    conversationView: { ...conversationView, followBottom: false },
+  },
   'message-action-button': { label: '查看续签材料' },
-  'information-sources': { links: ['https://example.test/partner-policy', 'https://example.test/agreement-audit'] },
-  'ai-notice': { type: 'info', message: '已切换到伙伴协议助手', description: '可查询协议进度并查看待续签清单。' },
+  'information-sources': { links: informationSources },
+  'ai-notice': { type: 'neutral', message: '已切换到伙伴协议助手', description: '可查询协议进度并查看待续签清单。' },
   'ai-toast': { modelValue: true, type: 'success', message: '已复制协议摘要', duration: 3000 },
-  'ai-alert': { type: 'warning', message: '部分协议尚未确认负责人', description: '请先补全负责人信息，再发起续签。' },
-  'agreement-assistant-panel': { autoStart: false },
-  'assistant-host-layout': { open: true, windowMode: 'sidebar', flow: true },
+  'ai-alert': { type: 'error', message: '续签资料读取失败', description: '请检查资料或稍后重试。' },
+  'agreement-assistant-panel': { ...composerFixtures, autoStart: false, windowMode: 'sidebar' },
+  'assistant-host-layout': { open: true, windowMode: 'sidebar', sidebarBehavior: 'push', flow: false },
   'business-overlay-host': { layer: 1000 },
   'ui-dialog': { modelValue: false, title: '确认更新续签负责人', titleId: 'studio-dialog-title', scope: 'global', theme: 'workbench', drawer: false },
   'ai-icon': { name: 'smart.mark' },
@@ -305,7 +388,7 @@ export const curatedStates = {
   ],
   'workspace-smart-card': [
     choice('default', '协议到期提醒', {}),
-    choice('embedded', '工作区内嵌', { variant: 'embedded', title: '本周业务观察' }),
+    choice('embedded', '工作区内嵌', { variant: 'embedded' }),
   ],
   'intent-clarification': [
     choice('default', '协议续签方向', {}),
@@ -320,6 +403,23 @@ export const curatedStates = {
     choice('default', '协议经营数据', {}),
     choice('narrow', '窄屏内容截断', { minWidth: 560, ellipsis: true, fit: false }),
     choice('empty', '暂无协议数据', { rows: [] }),
+  ],
+  'chat-panel': [
+    choice('default', '对话回复', {}),
+    choice('welcome', '欢迎页', chatState('welcome')),
+    choice('streaming', '生成中', chatState('streaming')),
+    choice('aborted', '已中断', chatState('aborted')),
+    choice('error', '异常重试', chatState('error')),
+  ],
+  'agreement-assistant-panel': [
+    choice('default', '欢迎页', {}),
+    choice('conversation', '对话回复', { autoStart: true }),
+  ],
+  'assistant-host-layout': [
+    choice('default', '侧栏推挤', {}),
+    choice('overlay', '侧栏覆盖', { sidebarBehavior: 'overlay' }),
+    choice('floating', '悬浮窗', { windowMode: 'floating' }),
+    choice('closed', '收起助手', { open: false }),
   ],
   'portal-hero': [
     choice('default', '能力发展首页', {}),

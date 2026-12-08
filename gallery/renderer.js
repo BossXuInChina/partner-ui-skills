@@ -1,7 +1,14 @@
-import { computed, defineAsyncComponent, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import '@workbench/ui-vue3/styles.css';
+import '@workbench/ui-vue3/profiles/portal.css';
+import '@opentiny/tiny-robot/dist/style.css';
+import 'huawei-partner-ai-ui/styles.css';
+import 'huawei-partner-portal-ui/styles.css';
+import './styles/renderer-stage.css';
+
+import { computed, createApp, defineAsyncComponent, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import examples from 'gallery:examples';
 import { assetById, assetTitle } from './catalog.js';
-import { applyEnvironment, configuredProps, overlayIds, propSpecs, readConfig, statesFor, validProp } from './configuration.js';
+import { configuredProps, overlayIds, propSpecs, readConfig, statesFor, validProp } from './configuration.js';
 import { readFrameMessage, sendFrameMessage } from './frame-protocol.js';
 import PreviewIntro from './PreviewIntro.vue';
 import PreviewStatePicker from './PreviewStatePicker.vue';
@@ -10,7 +17,14 @@ import Specimen from './specimens.js';
 const officialExamples = Object.fromEntries(Object.entries(examples).map(([id, loader]) =>
   [id, defineAsyncComponent(() => loader().then((example) => example.default))]));
 
-export default defineComponent({
+function applyEnvironment({ theme, valueProfile }) {
+  const { dataset } = document.documentElement;
+  dataset.theme = theme;
+  dataset.wbTheme = theme;
+  dataset.wbProfile = valueProfile;
+}
+
+const Renderer = defineComponent({
   name: 'ConsumerStudioRenderer',
   setup() {
     const embedded = window.parent !== window;
@@ -82,9 +96,10 @@ export default defineComponent({
       const showcase = settings.view === 'variants';
       const showIntro = !settings.fullscreen && (!overlay.value || showcase);
       const Official = officialExamples[entry.id];
+      const ai = entry.source === 'huawei-partner-ai-ui';
       return h('div', {
         class: [
-          'renderer-stage', 'renderer-stage--asset',
+          'renderer-stage', 'renderer-stage--asset', ai && 'renderer-stage--ai partner-ai-card-theme',
           {
             'renderer-stage--page-preview': overlay.value && !showcase,
             'renderer-stage--standalone': settings.fullscreen,
@@ -92,6 +107,7 @@ export default defineComponent({
         ],
         'data-rendered-asset': entry.id, 'data-rendered-state': settings.state,
         'data-renderer-view': settings.view,
+        'data-wb-theme': ai ? settings.theme : undefined,
       }, [
         showIntro ? intro(entry) : null,
         showcase ? h('div', { class: 'specimen-variants', key: entry.id }, [
@@ -103,7 +119,7 @@ export default defineComponent({
           h('section', { class: 'specimen-variant-card', 'aria-label': '当前变体' }, [
             h(Specimen, {
               key: variant.value, asset: entry,
-              values: variantValues.value,
+              values: variantValues.value, theme: settings.theme,
               onChange: (name, value) => { variantValues.value = { ...variantValues.value, [name]: value }; },
             }),
           ]),
@@ -112,9 +128,11 @@ export default defineComponent({
             h(Official),
           ]) : null,
         ]) : h(Specimen, {
-          key: entry.id + ':' + settings.revision, asset: entry, values: settings.props, onChange: change,
+          key: entry.id + ':' + settings.revision, asset: entry, values: settings.props, theme: settings.theme, onChange: change,
         }),
       ]);
     };
   },
 });
+
+createApp(Renderer).mount('#app');

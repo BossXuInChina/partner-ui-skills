@@ -228,8 +228,7 @@ select:focus-visible {
 
 .quiet-button:hover,
 .icon-button:hover,
-.category-row:hover,
-.state-grid button:hover {
+.category-row:hover {
   color: var(--wb-color-text-primary);
   background: var(--wb-color-fill-hover);
 }
@@ -828,34 +827,6 @@ select:focus-visible {
   font-weight: var(--wb-font-headline-xs-font-weight);
   line-height: var(--wb-font-headline-xs-line-height);
   letter-spacing: var(--wb-font-headline-xs-letter-spacing);
-}
-
-.state-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--wb-spacing-component-sm);
-}
-
-.state-grid button {
-  display: flex;
-  align-items: center;
-  gap: var(--wb-spacing-component-sm);
-  padding: var(--wb-spacing-component-sm);
-  color: var(--wb-color-text-secondary);
-  background: transparent;
-  border: 1px solid var(--wb-color-border-separator);
-  border-radius: var(--wb-radius-md);
-  font-size: var(--wb-font-caption-m-font-size);
-  font-weight: var(--wb-font-caption-m-font-weight);
-  line-height: var(--wb-font-caption-m-line-height);
-  letter-spacing: var(--wb-font-caption-m-letter-spacing);
-  text-align: left;
-}
-
-.state-grid button.active {
-  color: var(--wb-color-text-primary);
-  background: var(--wb-color-surface-card-default);
-  box-shadow: var(--wb-shadow-sm);
 }
 
 .state-swatch {

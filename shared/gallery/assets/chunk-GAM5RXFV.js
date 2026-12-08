@@ -1,1 +1,0 @@
-import{x as a,y as n}from"./chunk-KPK64RV5.js";import{ba as e,ca as r,da as t,q as o}from"./chunk-3RH4GERY.js";import"./chunk-WOT6VMZA.js";var c=!0,u={__name:"wb-skeleton",setup(l){return(k,s)=>(e(),r("section",{"aria-busy":c},[c?(e(),t(o(n),{key:0,variant:"media-text",lines:3,label:"正在加载项目详情"})):(e(),t(o(a),{key:1,radius:"lg",label:"媒体占位"}))]))}};export{u as default};

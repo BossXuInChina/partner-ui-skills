@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { resolve, relative, dirname } from 'node:path';
+import { resolve, relative, dirname, basename } from 'node:path';
 import { build } from 'esbuild';
 import postcss from 'postcss';
 import { compileScript, compileStyle, parse } from 'vue/compiler-sfc';
@@ -392,7 +392,11 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
     root: dirname(require.resolve('@opentiny/tiny-robot/package.json')),
     entry: require.resolve('@opentiny/tiny-robot'),
   };
-  const entry = resolve(root, 'gallery/app.js');
+  const entryPoints = {
+    host: resolve(root, 'gallery/app.js'),
+    renderer: resolve(root, 'gallery/renderer.js'),
+    fonts: resolve(root, 'gallery/styles/fonts.css'),
+  };
 
   const createVirtualPlugin = (eager) => ({
     name: 'gallery-data',
@@ -438,92 +442,80 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
     },
   });
 
-  // 1. Multi-file split ESM build (for local server `serve_studio.mjs`)
-  const result = await build({
+  const studioOptions = (fontLoader, eager) => ({
     absWorkingDir: root,
-    entryPoints: [entry],
-    outdir: resolve(outDir, 'assets'),
+    entryPoints,
     bundle: true,
-    splitting: true,
-    format: 'esm',
     platform: 'browser',
     charset: 'utf8',
     minify: true,
-    metafile: true,
     define: {
       'process.env.NODE_ENV': '"production"',
       __VUE_OPTIONS_API__: 'true',
       __VUE_PROD_DEVTOOLS__: 'false',
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
     },
-    plugins: [studioSources(root, 'file'), createVirtualPlugin(false), singleTinyRobot(robot), installedAssets(root, aiRoot)],
-    assetNames: '[name]-[hash]',
-    entryNames: '[name]-[hash]',
-    chunkNames: 'chunk-[hash]',
+    plugins: [studioSources(root, fontLoader), createVirtualPlugin(eager), singleTinyRobot(robot), installedAssets(root, aiRoot)],
     loader: {
       '.png': 'dataurl',
-      '.ttf': 'file',
+      '.ttf': fontLoader,
       '.webp': 'dataurl',
-      '.woff2': 'file',
-      '.woff': 'file',
+      '.woff2': fontLoader,
+      '.woff': fontLoader,
       '.svg': 'dataurl',
     },
   });
 
+  // The HTTP documents share fonts and runtime chunks but have separate CSS entries.
+  const result = await build({
+    ...studioOptions('file', false),
+    outdir: resolve(outDir, 'assets'),
+    splitting: true,
+    format: 'esm',
+    metafile: true,
+    assetNames: '[name]-[hash]',
+    entryNames: '[name]-[hash]',
+    chunkNames: 'chunk-[hash]',
+  });
+
   const outputs = Object.entries(result.metafile.outputs);
-  const main = outputs.find(
-    ([, v]) =>
-      v.entryPoint === relative(root, entry) ||
-      v.entryPoint === relative(process.cwd(), entry) ||
-      resolve(root, v.entryPoint ?? '') === entry,
-  );
-  if (!main) throw Error('GALLERY_ENTRY_MISSING');
-  const mainPath = 'assets/' + main[0].split('/').at(-1);
-  const css = main[1].cssBundle ? 'assets/' + main[1].cssBundle.split('/').at(-1) : null;
+  const entryOutput = (name) => {
+    const result = outputs.find(([, value]) => resolve(root, value.entryPoint ?? '') === entryPoints[name]);
+    if (!result) throw Error('GALLERY_ENTRY_MISSING: ' + name);
+    return result;
+  };
+  const fonts = entryOutput('fonts')[0];
+  const assetPath = (file) => 'assets/' + basename(file);
+  const hostAttributes = 'class="consumer-host" data-wb-profile="workbench"';
+  const rendererAttributes = 'class="consumer-renderer"';
   for (const [file, mode, title] of [
     ['index.html', 'host', 'Partner UI Consumer Studio'],
     ['renderer.html', 'renderer', 'Partner UI · 整页预览'],
   ]) {
+    const [js, { cssBundle }] = entryOutput(mode);
+    if (!cssBundle) throw Error('GALLERY_CSS_MISSING: ' + mode);
+    const styles = [cssBundle, fonts].map((css) => `<link rel="stylesheet" href="./${assetPath(css)}">`).join('');
+    const attributes = mode === 'host' ? hostAttributes : rendererAttributes;
     writeFileSync(
       resolve(outDir, file),
-      `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>${title}</title>${css ? `<link rel="stylesheet" href="./${css}">` : ''}</head><body><div id="app"></div><script>window.__PUI_STUDIO_MODE__ = '${mode}';</script><script type="module" src="./${mainPath}"></script></body></html>\n`,
+      `<!doctype html><html lang="zh-CN" ${attributes}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>${title}</title>${styles}</head><body><div id="app"></div><script type="module" src="./${assetPath(js)}"></script></body></html>\n`,
     );
   }
 
-  // 2. Self-contained single-HTML build (for OctoAgent sidebar & offline file://)
+  // The offline host and its srcdoc also use independent bundles. Store fonts once.
   const singleResult = await build({
-    absWorkingDir: root,
-    entryPoints: [entry],
-    bundle: true,
-    splitting: false,
+    ...studioOptions('dataurl', true),
     format: 'iife',
-    platform: 'browser',
-    charset: 'utf8',
-    minify: true,
     write: false,
-    outfile: 'studio-standalone.js',
-    define: {
-      'process.env.NODE_ENV': '"production"',
-      __VUE_OPTIONS_API__: 'true',
-      __VUE_PROD_DEVTOOLS__: 'false',
-      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
-    },
-    plugins: [studioSources(root, 'dataurl'), createVirtualPlugin(true), singleTinyRobot(robot), installedAssets(root, aiRoot)],
-    loader: {
-      '.png': 'dataurl',
-      '.ttf': 'dataurl',
-      '.webp': 'dataurl',
-      '.svg': 'dataurl',
-      '.woff2': 'dataurl',
-      '.woff': 'dataurl',
-    },
+    outdir: resolve(outDir, 'offline'),
   });
 
-  const singleJs = singleResult.outputFiles.find((f) => f.path.endsWith('.js'))?.text ?? '';
-  const singleCss = singleResult.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';
-  if (!singleJs || !singleCss) throw Error('GALLERY_STANDALONE_PAYLOAD_MISSING');
   const encodedPayloads = JSON.stringify(
-    [singleCss, singleJs].map((value) => gzipSync(value, { level: 9 }).toString('base64')),
+    ['host.css', 'host.js', 'renderer.css', 'renderer.js', 'fonts.css'].map((name) => {
+      const file = singleResult.outputFiles.find((file) => basename(file.path) === name);
+      if (!file?.contents.length) throw Error('GALLERY_STANDALONE_PAYLOAD_MISSING: ' + name);
+      return gzipSync(file.contents, { level: 9 }).toString('base64');
+    }),
   );
   const fontLicense = readFileSync(resolve(root, 'gallery/fonts/LICENSE.txt'));
   writeFileSync(resolve(outDir, 'FONT-LICENSE.txt'), fontLicense);
@@ -533,26 +525,25 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
     .split(/\r?\n/).map((line) => line.trimEnd()).join('\n').trim();
   writeFileSync(
     resolve(outDir, 'studio-standalone.html'),
-    `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Partner UI Consumer Studio（离线单文件版）</title><!-- ${fontNotice} --></head><body><div id="app"></div><script>
+    `<!doctype html><html lang="zh-CN" ${hostAttributes}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Partner UI Consumer Studio（离线单文件版）</title><!-- ${fontNotice} --></head><body><div id="app"></div><script>
 (async () => {
-  const [css, js] = await Promise.all(${encodedPayloads}.map(async value => {
+  const [hostCss, hostJs, rendererCss, rendererJs, fonts] = await Promise.all(${encodedPayloads}.map(async value => {
     const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(value) : Uint8Array.from(atob(value), c => c.charCodeAt(0));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).text();
   }));
   const styleEnd = '<' + '/style>';
   const scriptEnd = '<' + '/script>';
-  window.__PUI_STUDIO_MODE__ = 'host';
   let frameDocument;
-  window.__PUI_STUDIO_FRAME__ = () => frameDocument ??= '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
-    css.replaceAll(/<[/]style/gi, '<\\/style') + styleEnd +
-    '</head><body><div id="app"></div><script>window.__PUI_STUDIO_MODE__ = "renderer";' +
-    js.replaceAll(/<[/]script/gi, '<\\/script') + scriptEnd + '</body></html>';
+  window.__PUI_STUDIO_FRAME__ = () => frameDocument ??= '<!doctype html><html lang="zh-CN" ${rendererAttributes}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
+    (rendererCss + '\\n' + fonts).replaceAll(/<[/]style/gi, '<\\\\/style') + styleEnd +
+    '</head><body><div id="app"></div><script>' +
+    rendererJs.replaceAll(/<[/]script/gi, '<\\\\/script') + scriptEnd + '</body></html>';
   const style = document.createElement('style');
-  style.textContent = css;
+  style.textContent = hostCss + '\\n' + fonts;
   document.head.append(style);
   const script = document.createElement('script');
-  script.textContent = js;
+  script.textContent = hostJs;
   document.body.append(script);
 })();
 </script></body></html>\n`,
@@ -560,25 +551,19 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
 
   const files = filesIn(outDir).sort();
   const totalBytes = files.reduce((n, f) => n + statSync(f).size, 0);
-  const initialSet = new Set([
-    resolve(outDir, 'index.html'),
-    resolve(outDir, mainPath),
-    ...(css ? [resolve(outDir, css)] : []),
-  ]);
+  const initialSet = new Set();
   const visit = (key) => {
+    const path = resolve(root, key);
+    if (initialSet.has(path)) return;
+    initialSet.add(path);
     const meta = result.metafile.outputs[key];
     if (!meta) return;
+    if (meta.cssBundle) visit(meta.cssBundle);
     for (const imp of meta.imports ?? [])
-      if (imp.kind !== 'dynamic-import' && !imp.external) {
-        const path = resolve(root, imp.path);
-        if (!initialSet.has(path)) {
-          initialSet.add(path);
-          visit(imp.path);
-        }
-      }
+      if (imp.kind !== 'dynamic-import' && !imp.external) visit(imp.path);
   };
-  visit(main[0]);
-  if (main[1].cssBundle) visit(main[1].cssBundle);
+  [resolve(outDir, 'index.html'), resolve(outDir, 'renderer.html'),
+    entryOutput('host')[0], entryOutput('renderer')[0], fonts].forEach(visit);
   const initialBytes = [...initialSet].reduce(
     (n, f) => n + (files.includes(f) ? statSync(f).size : 0),
     0,

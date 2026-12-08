@@ -1,10 +1,11 @@
-import { defineComponent, h, ref } from 'vue';
+import { defineComponent, h, ref, watch } from 'vue';
+import { useBubbleEventFn } from '@opentiny/tiny-robot';
 import * as Workbench from '@workbench/ui-vue3';
 import * as AiUi from 'huawei-partner-ai-ui';
 import * as Portal from 'huawei-partner-portal-ui';
 import { assetTitle } from './catalog.js';
 import { overlayIds, propSpecs, validProp } from './configuration.js';
-import { agreements } from './fixtures.js';
+import { agreements, chatReplyParts, chatState, fixtureProps, phase2Agreements } from './fixtures.js';
 import portalBanner from './media/portal-banner.webp';
 
 const registries = {
@@ -13,7 +14,7 @@ const registries = {
   'huawei-partner-portal-ui': Portal,
 };
 const {
-  WorkbenchButton, WorkbenchCard, WorkbenchCollapseItem, WorkbenchContentSection, WorkbenchForm,
+  WorkbenchButton, WorkbenchCollapseItem, WorkbenchContentSection, WorkbenchForm,
   WorkbenchFormItem, WorkbenchIcon, WorkbenchInput, WorkbenchTable, WorkbenchTopNav,
 } = Workbench;
 
@@ -24,25 +25,90 @@ const triggerLabels = {
   'ui-dialog': '更新续签负责人',
 };
 
-export function demoAdapter() {
+function demoAdapter() {
   return {
-    async *stream() {
-      yield {
-        kind: 'part',
-        part: { type: 'ai-summary', text: '未来 30 天内有 3 份协议待续签，建议优先核对华东区伙伴。' },
-      };
+    async *stream(query, signal) {
+      const parts = query === '查询待续签协议'
+        ? [...chatReplyParts.slice(0, 2), { type: 'agreement-table', agreements: phase2Agreements, total: phase2Agreements.length }]
+        : chatReplyParts;
+      for (const part of parts) {
+        signal.throwIfAborted();
+        yield part.type === 'text' ? { kind: 'text', text: part.text } : { kind: 'part', part };
+      }
     },
     async updateAgreement(id, patch) {
-      return { ...agreements.find((item) => item.id === id), ...patch };
+      return { ...phase2Agreements.find((item) => item.id === id), ...patch };
     },
     async renewAgreement(id) {
-      return { ...agreements.find((item) => item.id === id), status: '已续签' };
+      return { ...phase2Agreements.find((item) => item.id === id), status: '已续签' };
     },
   };
 }
 
 function button(text, onClick, attrs = {}) {
   return h(WorkbenchButton, { appearance: 'secondary', onClick, ...attrs }, () => text);
+}
+
+// ChatPanel presents these two public business components through the Robot renderer API.
+// Intent clarification and sources are already handled by the package.
+const ChatBusinessPart = defineComponent({
+  props: { message: Object, contentIndex: Number },
+  setup(props) {
+    const emit = useBubbleEventFn();
+    return () => {
+      const part = AiUi.resolveChatContent(props.message)[props.contentIndex];
+      if (part?.type === 'ai-summary') return h(AiUi.AiSummaryCard, { text: part.text });
+      if (part?.type === 'business-navigation') return h(AiUi.BusinessNavigationCard, {
+        title: part.title, description: part.description, target: part.target,
+        onNavigate: (target) => emit({ name: 'workspace:navigate', payload: target }),
+      });
+    };
+  },
+});
+const chatRenderers = [{
+  find: (message, part) => message.role === 'assistant' && ['ai-summary', 'business-navigation'].includes(part.type),
+  renderer: ChatBusinessPart,
+  priority: 20,
+}];
+
+function sidebarFrame(theme, { windowMode = 'sidebar', fullscreen } = {}, children, frameRef) {
+  return h('div', {
+    class: 'partner-ai specimen-ai-sidebar',
+    'data-assistant-window': windowMode,
+    'data-window-mode': windowMode,
+    'data-fullscreen': fullscreen,
+    'data-wb-theme': theme,
+    ref: frameRef,
+  }, h('div', { 'data-assistant-window-content': '' }, children));
+}
+
+function workspaceNav() {
+  return h(WorkbenchTopNav, {
+    brandTitle: '伙伴工作台', alignment: 'edges', showSiteSwitcher: false, activeTab: 'agreements',
+    tabs: [{ value: 'home', label: '首页' }, { value: 'agreements', label: '伙伴协议' }],
+  });
+}
+
+function workspaceContent({ action, onOpen, feedback } = {}) {
+  return h('main', { class: 'specimen-ai-workspace-body' }, h(WorkbenchContentSection, {
+    title: '伙伴协议续签作业区',
+  }, {
+    actions: action,
+    default: () => [
+      h('p', { class: 'specimen-form-intro' }, '查看待续签协议，核对伙伴、负责人和到期时间。'),
+      h(AiUi.AgreementTable, { agreements: phase2Agreements, onOpen }),
+      feedback ? h('output', { class: 'specimen-ai-feedback', role: 'status' }, feedback) : null,
+    ],
+  }));
+}
+
+function workspacePage(region, content, page = false) {
+  return h('div', {
+    class: ['specimen-ai-workspace', 'specimen-ai-overlay', { 'specimen-business-page': page }],
+  }, [
+    workspaceNav(),
+    h('div', { ref: region, class: 'specimen-ai-region' }, workspaceContent(content)),
+  ]);
 }
 
 function projectFields(draft, readonly, update) {
@@ -66,7 +132,8 @@ function projectFields(draft, readonly, update) {
 function overlayPage(asset, Component, bound, change, draft, updateDraft, feedback, region) {
   const open = () => change('modelValue', true);
   const close = () => change('modelValue', false);
-  const panel = asset.id === 'ui-dialog'
+  const aiDialog = asset.id === 'ui-dialog';
+  const panel = aiDialog
     ? (bound.modelValue ? h(Component, {
         titleId: bound.titleId, scope: bound.scope, drawer: bound.drawer, theme: bound.theme, onClose: close,
       }, () => h('div', { class: 'specimen-ai-dialog' }, [
@@ -87,6 +154,12 @@ function overlayPage(asset, Component, bound, change, draft, updateDraft, feedba
           projectFields(draft, bound.readonly, updateDraft),
         ],
       } : undefined);
+  if (aiDialog) return h(AiUi.BusinessOverlayHost, { region: region.value }, () => [
+    workspacePage(region, {
+      action: () => button(triggerLabels[asset.id], open, { appearance: 'primary' }),
+    }, true),
+    panel,
+  ]);
   const page = h('div', { class: 'specimen-business-page', ref: region }, [
     h(WorkbenchTopNav, {
       brandTitle: '伙伴工作台', alignment: 'edges', showSiteSwitcher: false,
@@ -111,9 +184,7 @@ function overlayPage(asset, Component, bound, change, draft, updateDraft, feedba
       }),
     ]),
   ]);
-  return asset.id === 'ui-dialog'
-    ? h(AiUi.BusinessOverlayHost, { region: region.value }, () => [page, panel])
-    : [page, panel];
+  return [page, panel];
 }
 
 function workbenchSlots(id, bound, change) {
@@ -196,26 +267,97 @@ function portalSlots(id, bound) {
 
 export default defineComponent({
   name: 'ConsumerSpecimen',
-  props: { asset: { type: Object, required: true }, values: { type: Object, required: true } },
+  props: { asset: { type: Object, required: true }, values: { type: Object, required: true }, theme: String },
   emits: ['change'],
   setup(props, { emit }) {
     const feedback = ref('');
     const region = ref(null);
     const anchor = ref(null);
+    const historyMounted = ref(false);
+    const agreementAssistant = ref(null);
     const draft = ref({ name: '林青', department: '渠道合作部', email: 'lin@example.test' });
     const local = ref({});
     const adapter = demoAdapter();
+    const historySnapshots = new Map();
+    const memoryHistory = {
+      read: async (namespace) => JSON.parse(historySnapshots.get(namespace) ?? 'null'),
+      write: async (namespace, snapshot) => { historySnapshots.set(namespace, JSON.stringify(snapshot)); },
+    };
     let nextTask = 1;
+    let nextTurn = 1;
     function change(name, value) {
       if (validProp(propSpecs(props.asset)[name], value)) emit('change', name, value);
       else local.value = { ...local.value, [name]: value };
     }
     function notice(value) {
-      feedback.value = value?.label ?? value?.target ?? '已触发示例操作';
+      feedback.value = value?.label ?? '已触发示例操作';
+    }
+    function navigate(target) {
+      const query = target?.params?.query;
+      notice({ label: query ? '已选择伙伴协议续签作业区 · ' + query : '已选择伙伴协议续签作业区' });
+    }
+    const openAgreement = (agreement) => notice({ label: '已选择协议：' + agreement.name });
+    const status = () => feedback.value
+      ? h('output', { role: 'status', class: 'specimen-ai-feedback' }, feedback.value)
+      : null;
+
+    watch(() => props.values.autoStart, (autoStart) => {
+      if (autoStart) agreementAssistant.value?.start();
+    });
+
+    function chatEvents(bound) {
+      const messages = bound.messages;
+      const update = (state) => {
+        for (const [name, value] of Object.entries(state)) change(name, value);
+      };
+      return {
+        onSend: (query) => {
+          const { messages: turn, ...state } = chatState('completed', query, nextTurn++);
+          update({ ...state, messages: [...messages, ...turn] });
+        },
+        onNewConversation: () => update(chatState('welcome')),
+        onAbort: (snapshot) => {
+          const index = snapshot?.messageIndex ?? messages.length - 1;
+          update({
+            processing: false, aborted: true,
+            messages: messages.map((message, i) => i === index && message.role === 'assistant'
+              ? { ...message, content: snapshot?.parts ?? message.content, loading: false, state: { completion: 'aborted' } }
+              : message),
+          });
+        },
+        onRetry: () => {
+          const { messages: reply, ...state } = chatState('completed');
+          update({ ...state, messages: [...messages.slice(0, -1), { ...reply[1], id: messages.at(-1)?.id }] });
+        },
+        onEvent: (event) => { if (event.name === 'workspace:navigate') navigate(event.payload); },
+      };
+    }
+
+    function historyPanel(bound, update, Component = AiUi.ConversationHistoryPanel) {
+      if (!anchor.value || (!bound.open && !historyMounted.value)) return null;
+      return h(Component, {
+        ...bound, anchor: anchor.value,
+        select: async (id) => { update('selected', id); return true; },
+        remove: async (id) => { update('records', bound.records.filter((item) => item.id !== id)); return true; },
+        clear: async () => { update('records', []); return true; },
+        pin: (id) => update('records', bound.records.map((item) => item.id === id ? { ...item, pinned: !item.pinned } : item)),
+        onClose: () => update('open', false),
+        onClosed: () => { historyMounted.value = false; },
+        onVnodeMounted: () => { historyMounted.value = true; },
+        onReload: () => { update('readFailed', false); update('error', ''); },
+      });
+    }
+
+    function showHistory(element, open, update) {
+      anchor.value = element;
+      update('open', !open);
+    }
+    function registerHistoryAnchor(frame) {
+      anchor.value = frame?.querySelector('.chat-toolbar-action[aria-haspopup="dialog"]') ?? null;
     }
 
     return () => {
-      const { asset, values } = props;
+      const { asset, values, theme } = props;
       const Component = registries[asset.publicImport.moduleName]?.[asset.publicImport.exportName];
       if (!Component) throw new Error('Missing locked export ' + asset.publicImport.exportName);
       const bound = { ...values, ...local.value };
@@ -238,57 +380,139 @@ export default defineComponent({
       }
 
       if (asset.source === 'huawei-partner-ai-ui') {
-        let slots;
-        if (asset.id === 'conversation-history-panel') {
-          if (!anchor.value) componentProps.open = false;
-          Object.assign(componentProps, {
-            anchor: anchor.value,
-            select: async (id) => { change('selected', id); return true; },
-            remove: async (id) => { change('records', bound.records.filter((item) => item.id !== id)); return true; },
-            clear: async () => { change('records', []); return true; },
-            onClose: () => change('open', false),
-          });
-          return h('div', { class: 'partner-ai specimen-ai' }, [
-            h('span', { ref: anchor }, button('打开历史会话', () => change('open', !bound.open))),
-            anchor.value ? h(Component, componentProps) : null,
+        const updateLocal = (name, value) => { local.value = { ...local.value, [name]: value }; };
+        const welcome = { ...fixtureProps['chat-panel'], ...chatState('welcome'), closable: false };
+        const sidebarControls = {
+          onFullscreenChange: (value) => change('fullscreen', value),
+          onWindowModeChange: (mode) => change('windowMode', mode),
+        };
+        if (asset.id === 'chat-panel') {
+          const events = chatEvents(bound);
+          const history = { ...fixtureProps['conversation-history-panel'], ...local.value.history, open: bound.historyOpen };
+          const updateHistory = (name, value) => name === 'open'
+            ? change('historyOpen', value)
+            : updateLocal('history', { ...local.value.history, [name]: value });
+          return h('div', { class: 'specimen-ai-sidebar-sample' }, [
+            sidebarFrame(theme, bound, [
+              local.value.closed ? button('打开企业 AI 助手', () => updateLocal('closed', false))
+                : h(Component, {
+                  ...componentProps, ...events, ...sidebarControls,
+                  renderers: bound.renderers ?? chatRenderers,
+                  onClose: () => {
+                    updateLocal('closed', true);
+                    change('historyOpen', false);
+                    historyMounted.value = false;
+                  },
+                  onHistoryOpen: (element) => showHistory(element, bound.historyOpen, updateHistory),
+                }),
+              historyPanel(history, updateHistory),
+            ], registerHistoryAnchor),
+            // The Phase 2 package hides the native request-retry action.
+            !local.value.closed && bound.messages.at(-1)?.state?.completion === 'error'
+              ? button('重试示例', events.onRetry, { class: 'specimen-ai-sample-action' })
+              : null,
+            status(),
           ]);
         }
+        if (asset.id === 'conversation-history-panel') {
+          return sidebarFrame(theme, {}, [
+            h(AiUi.ChatPanel, {
+              ...welcome, historyAvailable: true, historyOpen: bound.open,
+              onHistoryOpen: (element) => showHistory(element, bound.open, change),
+            }),
+            historyPanel(bound, change, Component),
+          ], registerHistoryAnchor);
+        }
         if (asset.id === 'agreement-assistant-panel') {
-          componentProps.adapter = adapter;
-          componentProps.historyOptions = { namespace: 'studio-preview', storage: { read: async () => null, write: async () => {} } };
+          return sidebarFrame(theme, bound, h(Component, {
+            ...componentProps, ...sidebarControls, adapter,
+            key: bound.historyOptions?.namespace,
+            historyOptions: { namespace: 'studio-preview', ...bound.historyOptions, storage: memoryHistory },
+            ref: agreementAssistant, 'data-wb-theme': theme,
+          }));
         }
         if (asset.id === 'assistant-host-layout') {
-          slots = {
-            default: () => h(WorkbenchCard, {}, () => '当前作业区 · 伙伴协议管理'),
-            assistant: () => h(AiUi.AiSummaryCard, { text: '有 3 份协议需要在本月续签。' }),
-          };
+          const chat = { ...welcome, ...local.value };
+          return h('div', { class: 'specimen-ai-workspace specimen-ai-host' }, h(Component, componentProps, {
+            navigation: workspaceNav,
+            default: () => workspaceContent({
+              action: () => button(bound.open ? '收起助手' : '打开助手', () => change('open', !bound.open)),
+              onOpen: openAgreement,
+              feedback: feedback.value,
+            }),
+            assistant: (host) => h('div', { class: 'partner-ai', 'data-wb-theme': theme }, h(AiUi.ChatPanel, {
+              ...chat, ...chatEvents(chat), renderers: chatRenderers,
+              closable: true, onClose: () => change('open', false),
+              windowMode: host.windowMode, fullscreen: host.fullscreen, sidebarBehavior: host.sidebarBehavior,
+              onFullscreenChange: host.toggleFullscreen, onWindowModeChange: host.switchMode,
+              onWindowDragStart: host.dragStart, onWindowDragKeydown: host.dragKeydown,
+            })),
+          }));
         }
         if (asset.id === 'business-overlay-host') {
           componentProps.region = region.value;
-          slots = { default: () => h('div', { ref: region, class: 'specimen-overlay-host' }, [
-            button('打开作业区浮层', () => change('open', true)),
+          return h(Component, componentProps, () => [
+            workspacePage(region, {
+              action: () => button('打开作业区浮层', () => updateLocal('open', true)),
+              onOpen: openAgreement,
+              feedback: feedback.value,
+            }),
             local.value.open ? h(AiUi.UiDialog, {
-              scope: 'region', titleId: 'host-dialog-title', onClose: () => change('open', false),
+              scope: 'region', drawer: true, titleId: 'host-dialog-title', onClose: () => updateLocal('open', false),
             }, () => h('section', { class: 'specimen-ai-dialog' }, [
-              h('h2', { id: 'host-dialog-title' }, '作业区浮层'),
-              button('关闭', () => change('open', false)),
+              h('h2', { id: 'host-dialog-title' }, '续签材料核对'),
+              h('p', '请在提交评审前核对续签范围、原协议和双方负责人。'),
+              button('关闭', () => updateLocal('open', false), { 'data-initial-focus': '' }),
             ])) : null,
-          ]) };
+          ]);
         }
-        if (asset.id === 'ai-icon-provider') slots = { default: () => h(AiUi.AiIcon, { name: 'smart.mark' }) };
+
+        if (asset.id === 'workspace-smart-tabs') {
+          const { tag, items } = fixtureProps['workspace-smart-card'];
+          return h('section', { class: 'specimen-ai-workspace-card specimen-ai-tabs' }, [
+            h('h2', '伙伴协议续签'),
+            h(Component, componentProps, {
+              panel: ({ item }) => h('div', { class: 'specimen-ai-tab-panel' },
+                item.value === 'overview'
+                  ? h(AiUi.WorkspaceSmartCard, { title: '智慧续签概览', tag, items, onNavigate: navigate })
+                  : h(AiUi.AgreementTable, { agreements: phase2Agreements, onOpen: openAgreement })),
+            }),
+            status(),
+          ]);
+        }
+        if (asset.id === 'workspace-smart-card') {
+          return h('div', { class: bound.variant === 'embedded' ? 'specimen-ai-workspace-card' : 'specimen-ai-workspace' }, [
+            h(Component, {
+              ...componentProps, onNavigate: navigate, onActivate: () => notice({ label: '已选择续签跟进建议' }),
+            }),
+            status(),
+          ]);
+        }
+        if (asset.id === 'agreement-table') {
+          return h('div', { class: 'specimen-ai-agreement-table' }, [
+            h(Component, { ...componentProps, onOpen: openAgreement }), status(),
+          ]);
+        }
+        if (['workspace-smart-tag', 'workspace-smart-icon', 'ai-icon', 'ai-icon-provider'].includes(asset.id)) {
+          const slots = asset.id === 'ai-icon-provider' ? { default: () => h(AiUi.AiIcon, { name: 'smart.mark' }) } : undefined;
+          if (asset.id === 'workspace-smart-tag') componentProps.onActivate = notice;
+          return h('div', { class: 'specimen-ai-inline' }, [h(Component, componentProps, slots), status()]);
+        }
+
         if (asset.id === 'intent-clarification') componentProps.onSelect = notice;
-        if (asset.id === 'workspace-smart-card' || asset.id === 'business-navigation-card') {
-          componentProps.onNavigate = notice;
-          componentProps.onEvent = (event) => notice(event?.payload);
-        }
-        if (asset.id === 'message-action-button') componentProps.onAction = notice;
+        if (asset.id === 'business-navigation-card') componentProps.onNavigate = navigate;
+        if (asset.id === 'message-action-button') componentProps.onActivate = () => notice({ label: bound.label });
         return h('div', {
-          class: ['partner-ai', 'partner-ai-card-theme', 'specimen-ai',
-            { 'specimen-ai--shell': ['chat-panel', 'agreement-assistant-panel', 'assistant-host-layout'].includes(asset.id) }],
+          class: 'partner-ai partner-ai-card-theme specimen-ai-reply',
+          'data-wb-theme': theme,
         }, [
-          asset.id === 'ai-toast' ? button('显示提示', () => change('modelValue', true)) : null,
-          h(Component, componentProps, slots),
-          feedback.value ? h('output', { role: 'status' }, feedback.value) : null,
+          asset.id === 'ai-toast'
+            ? h('div', { class: 'specimen-ai-reply-action' }, button('显示提示', () => change('modelValue', true)))
+            : null,
+          asset.id === 'message-action-button'
+            ? h('div', { class: 'specimen-ai-reply-action' }, h(Component, componentProps))
+            : h(Component, componentProps),
+          status(),
         ]);
       }
 

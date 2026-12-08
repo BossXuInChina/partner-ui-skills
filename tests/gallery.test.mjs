@@ -172,6 +172,7 @@ async function checkFoundation(page, address, http) {
   }
   await page.goto(link.href);
   await inspector.getByRole('heading', { name: '--portal-max-width', exact: true }).waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-wb-profile'), 'workbench');
   assert.deepEqual(await inspector.locator('.runtime-value dd').allTextContents(), ['1600px', '1600px']);
   await workspaces(page).getByRole('button', { name: '资产' }).click();
   await waitForAsset(page, 'portal-hero');
@@ -202,7 +203,7 @@ async function checkControls(page) {
   assert.doesNotMatch(await controls.innerText(), /预览主题|取值方案|画布与环境/);
   assert.equal(await controls.getByRole('slider').count(), 0);
   assert.deepEqual(await control(page, 'viewport-width').locator('option').allTextContents(),
-    ['自适应', '1280px', '1024px', '768px', '390px', '320px']);
+    ['自适应', '1280px', '1024px', '768px', '480px', '390px', '320px']);
   assert.equal(await page.locator('.rail-tools [data-value-profile-toggle]').count(), 1);
   const category = page.locator('#asset-library .category-row').filter({ hasText: '区块' });
   await category.click();
@@ -286,17 +287,169 @@ async function checkDrawer(page) {
   await frame.locator('.wb-modal--s').waitFor();
 }
 
+async function checkIsolation(page) {
+  const frame = frameOf(page);
+  const host = page.locator('html');
+  const selectors = [
+    'body', '.studio-shell', '.workspace-switcher button', '.rail-tools button', '#asset-library h1',
+    '#asset-library .asset-navigation', '#asset-library .category-row', '#asset-library .asset-row', '.workspace-toolbar',
+    '.preview-view-tabs button', '.statusbar', '#asset-inspector h2',
+    '#asset-inspector .studio-panel-footer button',
+  ];
+  const measurements = () => page.evaluate((selectors) => selectors.map((selector) => {
+    const element = document.querySelector(selector);
+    const { fontSize, fontFamily, padding, gap, gridTemplateColumns } = getComputedStyle(element);
+    const panelTracks = element.matches('.studio-shell, .workspace-toolbar, .asset-navigation') ? gridTemplateColumns : null;
+    return [fontSize, fontFamily, padding, gap, panelTracks,
+      element.matches('button') ? element.getBoundingClientRect().height : null];
+  }), selectors);
+  const styleOwnership = (root) => root.evaluate((html) => {
+    const rules = [...html.ownerDocument.styleSheets].flatMap((sheet) => [...sheet.cssRules]);
+    return ['.studio-shell', '.pt-hero', '.ai-summary-card', '.tr-layout'].map((selector) =>
+      rules.some((rule) => rule.selectorText?.includes(selector)));
+  });
+  assert.equal(await host.getAttribute('data-wb-profile'), 'workbench');
+  await page.evaluate(() => {
+    window.profileMutations = 0;
+    const observer = new MutationObserver((changes) => { window.profileMutations += changes.length; });
+    observer.observe(document.documentElement, { attributeFilter: ['data-wb-profile'] });
+  });
+  const baseline = await measurements();
+  const hostFontSize = await host.evaluate(() => getComputedStyle(document.body).fontSize);
+  for (const book of books.slice(1)) {
+    const expected = book[0] === '官网' ? 'portal' : 'workbench';
+    await switchPackage(page, ...book);
+    await frame.locator('html[data-wb-profile="' + expected + '"]').waitFor();
+    assert.equal(await host.getAttribute('data-wb-profile'), 'workbench');
+    assert.deepEqual(await measurements(), baseline, book[0] + ' changed Studio chrome');
+  }
+  const portal = frame.locator('html[data-wb-profile="portal"]');
+  assert.equal(await portal.evaluate(() => getComputedStyle(document.body).fontSize), '16px');
+  assert.notEqual(hostFontSize, '16px');
+  assert.deepEqual(await styleOwnership(host), [true, false, false, false]);
+  assert.deepEqual(await styleOwnership(portal), [false, true, true, true]);
+  assert.ok(await portal.evaluate((html) => {
+    const plain = html.ownerDocument.createElement('span');
+    const bold = html.ownerDocument.createElement('strong');
+    plain.textContent = 'Regular';
+    bold.textContent = 'Bold';
+    plain.append(bold);
+    html.ownerDocument.body.append(plain);
+    const normalWeight = Number(getComputedStyle(plain).fontWeight);
+    const boldWeight = Number(getComputedStyle(bold).fontWeight);
+    plain.remove();
+    return boldWeight >= 600 && boldWeight > normalWeight;
+  }), 'renderer applies native strong weight outside library components');
+  const toggle = page.locator('[data-value-profile-toggle]');
+  await toggle.click();
+  await frame.locator('html[data-wb-profile="workbench"]').waitFor();
+  assert.deepEqual(await measurements(), baseline);
+  await toggle.click();
+  await portal.waitFor();
+  assert.deepEqual(await measurements(), baseline);
+  assert.equal(await page.evaluate(() => window.profileMutations), 0);
+  await switchPackage(page, ...books[0]);
+}
+
 async function checkAi(page) {
   const frame = frameOf(page);
   await switchPackage(page, ...books[1]);
-  assert.match(await control(page, 'text').inputValue(), /未来 30 天内有 3 份伙伴协议待续签/);
+  assert.match(await control(page, 'text').inputValue(), /先核对协议材料与负责人/);
+  const reply = frame.locator('.specimen-ai-reply.partner-ai-card-theme');
+  assert.equal(Math.round((await reply.boundingBox()).width), 420);
+  assert.equal(await reply.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
   await control(page, 'text').fill('当前有 5 份核心协议等待续签。');
   await frame.locator('.ai-summary-card').getByText('当前有 5 份核心协议等待续签。').waitFor();
   await page.getByRole('button', { name: '激励申报摘要' }).click();
   await frame.locator('.ai-summary-card').getByText(/华东区有 12 笔渠道激励/).waitFor();
   await selectAsset(page, 'workspace-smart-card');
+  const smartCard = frame.locator('.workspace-smart-card');
+  await smartCard.locator('.workspace-smart-tag').getByText('待核对', { exact: true }).waitFor();
+  assert.match(await control(page, 'tag').inputValue(), /2份协议/);
   await control(page, 'title').fill('本周伙伴重点关注');
-  await frame.locator('.workspace-smart-card').getByText('本周伙伴重点关注').waitFor();
+  await smartCard.getByText('本周伙伴重点关注').waitFor();
+  await page.getByRole('button', { name: '工作区内嵌' }).click();
+  await frame.locator('.specimen-ai-workspace-card > .workspace-smart-card--embedded').waitFor();
+  assert.equal(await frame.locator('.specimen-ai-workspace-card').evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(255, 255, 255)');
+  await selectAsset(page, 'workspace-smart-tabs');
+  await frame.getByRole('tab', { name: '协议数据' }).click();
+  await frame.getByRole('tabpanel').getByText('云资源服务框架协议').waitFor();
+  await selectAsset(page, 'agreement-table');
+  const agreementTable = frame.locator('.agreement-table');
+  assert.equal(await agreementTable.evaluate((el) => getComputedStyle(el).borderRadius), '0px');
+  await agreementTable.getByText('北辰数字科技有限公司').waitFor();
+
+  const sidebar = frame.locator('[data-assistant-window="sidebar"][data-window-mode="sidebar"]');
+  await selectAsset(page, 'chat-panel');
+  for (const width of ['768', '480']) {
+    await control(page, 'viewport-width').selectOption(width);
+    await page.getByText('目标画布 ' + width + 'px').waitFor();
+    const actual = await sidebar.evaluate((el) => ({
+      viewport: innerWidth, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height,
+      expectedHeight: Math.min(innerHeight * 0.72, 720),
+    }));
+    assert.equal(actual.viewport, Number(width));
+    assert.equal(actual.width, 420);
+    assert.ok(Math.abs(actual.height - actual.expectedHeight) <= 1);
+  }
+  const chat = sidebar.locator('.chat-panel');
+  await chat.locator('.ai-summary-card').waitFor();
+  await chat.locator('.business-navigation-card').waitFor();
+  await chat.locator('.intent-clarification').waitFor();
+  await chat.locator('.information-sources').waitFor();
+  await page.getByRole('button', { name: '欢迎页' }).click();
+  await chat.getByText('办理指引', { exact: true }).waitFor();
+  await page.getByRole('button', { name: '异常重试' }).click();
+  await chat.getByText('续签资料暂时无法读取，请重试。').waitFor();
+  await frame.getByRole('button', { name: '重试示例', exact: true }).click();
+  await chat.locator('.ai-summary-card').waitFor();
+  await control(page, 'viewport-width').selectOption('390');
+  assert.ok((await sidebar.boundingBox()).width < 390);
+
+  await selectAsset(page, 'agreement-assistant-panel');
+  await sidebar.getByText('办理指引', { exact: true }).waitFor();
+  await sidebar.getByText('查看协议', { exact: true }).click();
+  await sidebar.locator('.agreement-table').waitFor();
+
+  await control(page, 'viewport-width').selectOption('480');
+  await selectAsset(page, 'conversation-history-panel');
+  const history = frame.locator('.conversation-history-panel:popover-open');
+  const historyButton = sidebar.getByRole('button', { name: '历史记录' });
+  await control(page, 'open').check();
+  await history.getByText('本月待续签的伙伴协议').waitFor();
+  const popup = await history.boundingBox();
+  const panel = await sidebar.boundingBox();
+  assert.ok(popup.x >= panel.x && popup.x + popup.width <= panel.x + panel.width);
+  assert.ok(popup.y >= panel.y && popup.y + popup.height <= panel.y + panel.height);
+  assert.equal(await historyButton.getAttribute('aria-expanded'), 'true');
+  await control(page, 'open').uncheck();
+  await history.waitFor({ state: 'hidden' });
+  await historyButton.click();
+  await history.waitFor();
+
+  await control(page, 'viewport-width').selectOption('768');
+  await selectAsset(page, 'assistant-host-layout');
+  const host = frame.locator('.partner-assistant-host');
+  await host.getByRole('banner', { name: '伙伴工作台顶部导航' }).waitFor();
+  await host.locator('.partner-assistant-business .agreement-table').waitFor();
+  await host.locator('[data-assistant-window][data-window-mode="sidebar"] .chat-panel').waitFor();
+  const businessWidth = () => host.locator('.partner-assistant-workspace').evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished.catch(() => {})));
+    return Math.round(el.querySelector('.partner-assistant-business').getBoundingClientRect().width);
+  });
+  const pushed = await businessWidth();
+  await control(page, 'sidebarBehavior').selectOption({ label: '覆盖' });
+  await host.and(frame.locator('[data-sidebar-behavior="overlay"]')).waitFor();
+  assert.ok(await businessWidth() > pushed + 400);
+  await control(page, 'windowMode').selectOption({ label: '悬浮' });
+  await host.locator('[data-assistant-window][data-window-mode="floating"] .chat-panel').waitFor();
+  await control(page, 'open').uncheck();
+  await host.locator('[data-assistant-window][aria-hidden="true"]').waitFor({ state: 'attached' });
+  await host.getByRole('button', { name: '打开助手' }).click();
+  await host.and(frame.locator('.is-open')).waitFor();
+  await control(page, 'viewport-width').selectOption('');
+
   await selectAsset(page, 'intent-clarification');
   await frame.locator('.intent-clarification').getByRole('button').first().waitFor();
   await control(page, 'options').fill(JSON.stringify([{ id: 'new', label: '查看二期协议' }]));
@@ -306,7 +459,16 @@ async function checkAi(page) {
   await frame.locator('.intent-clarification [aria-disabled=true][tabindex="-1"]').waitFor();
   assert.equal(await intent.isDisabled(), true);
   await selectAsset(page, 'business-table');
-  await frame.locator('.business-table').getByText('华东智联科技').waitFor();
+  await frame.locator('.business-table').getByText('云资源服务框架协议').waitFor();
+  await selectAsset(page, 'business-overlay-host');
+  await frame.getByRole('button', { name: '打开作业区浮层' }).click();
+  const regional = frame.getByRole('dialog', { name: '续签材料核对' });
+  await regional.waitFor();
+  assert.equal(await regional.getAttribute('aria-modal'), 'false');
+  await frame.locator('.specimen-ai-region[inert]').waitFor({ state: 'attached' });
+  assert.equal(await frame.getByRole('banner', { name: '伙伴工作台顶部导航' }).isVisible(), true);
+  await regional.getByRole('button', { name: '关闭' }).click();
+  await regional.waitFor({ state: 'hidden' });
   await selectAsset(page, 'ui-dialog');
   await frame.getByRole('button', { name: '更新续签负责人' }).click();
   await frame.getByRole('dialog').waitFor();
@@ -344,18 +506,42 @@ async function checkPortal(page) {
 }
 
 async function sweepAssets(page) {
-  const frame = frameOf(page);
+  const iframe = await page.locator('#preview-view-panel .viewport-frame iframe').elementHandle();
+  const renderer = await iframe.contentFrame();
+  assert.ok(renderer, 'isolated asset renderer is mounted');
   let checked = 0;
   for (const [label, version, id, count] of books) {
     await packageRadio(page, label).click();
     const ids = await page.locator('.asset-row').evaluateAll((rows) => rows.map((row) => row.dataset.assetId));
     assert.equal(ids.length, count);
     for (const assetId of ids) {
-      const stage = await selectAsset(page, assetId);
-      assert.ok(await stage.locator(':scope > :not(.preview-intro)').count(), `empty ${assetId}`);
-      await stage.locator('[data-icon-loading=true]').first().waitFor({ state: 'hidden' });
-      const images = await frame.locator('img').evaluateAll((elements) => elements.map((img) => img.getAttribute('src')));
-      assert.ok(images.every((src) => src && !/^(https?:)?\/\//.test(src)), `network image in ${assetId}`);
+      await page.locator(`.asset-row[data-asset-id="${assetId}"]`).evaluate((row) => row.click());
+      // Wait in the renderer document so the opaque file iframe needs just one
+      // round trip per asset. The click still uses the catalog's real handler.
+      const mounted = await renderer.evaluate((assetId) => new Promise((resolve, reject) => {
+        const inspect = () => {
+          const stage = document.querySelector('.renderer-stage');
+          if (stage?.dataset.renderedAsset !== assetId || stage.querySelector('[data-icon-loading=true]')) return;
+          observer.disconnect();
+          clearTimeout(timeout);
+          resolve({
+            hasContent: [...stage.children].some((element) => !element.classList.contains('preview-intro')),
+            localImages: [...document.images].every((img) => {
+              const src = img.getAttribute('src');
+              return src && !/^(https?:)?\/\//.test(src);
+            }),
+          });
+        };
+        const observer = new MutationObserver(inspect);
+        const timeout = setTimeout(() => {
+          observer.disconnect();
+          reject(new Error(`Renderer did not settle for ${assetId}`));
+        }, 8000);
+        observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+        inspect();
+      }), assetId);
+      assert.ok(mounted.hasContent, `empty ${assetId}`);
+      assert.ok(mounted.localImages, `network image in ${assetId}`);
       checked += 1;
     }
     assert.deepEqual(await page.locator('.asset-state-tag').first().getAttribute('data-published-version'), version);
@@ -379,7 +565,7 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
   assert.deepEqual(foundation['huawei-partner-portal-ui'], { tokens: 101, icons: 4 });
   const file = resolve(outDir, 'studio-standalone.html');
   const standalone = readFileSync(file, 'utf8');
-  assert.equal([...standalone.matchAll(/"H4sI[A-Za-z0-9+/=]+"/g)].length, 2);
+  assert.equal([...standalone.matchAll(/"H4sI[A-Za-z0-9+/=]+"/g)].length, 5);
   const server = await startGalleryServer({ root: outDir, port: 0 });
   t.after(() => new Promise((done) => server.close(done)));
   const baseURL = `http://127.0.0.1:${server.address().port}/`;
@@ -404,6 +590,7 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
         assert.equal(await workspaces(page).getByRole('button', { name: '资产' }).getAttribute('aria-current'), 'page');
         await checkFoundation(page, address, mode === 'HTTP');
         await switchPackage(page, ...books[0]);
+        await checkIsolation(page);
         await checkControls(page);
         await checkDrawer(page);
         await checkAi(page);
@@ -426,6 +613,8 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
           assert.equal(params.get('valueProfile'), 'portal');
           assert.equal(params.get('width'), '390');
           assert.equal(await popup.locator('html').getAttribute('data-wb-theme'), 'dark');
+          assert.equal(await popup.locator('html').getAttribute('data-wb-profile'), 'portal');
+          assert.equal(await page.locator('html').getAttribute('data-wb-profile'), 'workbench');
           await popup.close();
           await control(page, 'viewport-width').selectOption('');
           await sweepAssets(page);
@@ -441,6 +630,8 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
           await page.getByText('目标画布 390px').waitFor();
           await page.getByRole('button', { name: '整页预览' }).click();
           await page.getByRole('button', { name: '返回工作台' }).click();
+          await control(page, 'viewport-width').selectOption('');
+          await sweepAssets(page);
           await page.setViewportSize({ width: 540, height: 820 });
           await page.getByRole('button', { name: '展开资产库' }).click();
           await page.locator('.studio-drawer-backdrop').waitFor();

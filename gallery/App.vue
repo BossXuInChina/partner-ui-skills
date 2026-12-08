@@ -9,7 +9,7 @@ import StudioPanel from './StudioPanel.vue';
 import StudioPanelToggle from './StudioPanelToggle.vue';
 import { assetById, assetCategory, assetGroups, assetTitle, matchesAsset, packageOf, packages, views } from './catalog.js';
 import {
-  applyEnvironment, configuredProps, inspectorScenario,
+  configuredProps, inspectorScenario,
   overlayIds, propSpecs, readConfig, statesFor, validProp, writeConfig,
 } from './configuration.js';
 import { portableCode } from './portable-code.js';
@@ -236,7 +236,11 @@ function onKeydown(event) {
   }
 }
 
-watch(selected, applyEnvironment, { immediate: true });
+watch(() => selected.value.theme, (theme) => {
+  const { dataset } = document.documentElement;
+  dataset.theme = theme;
+  dataset.wbTheme = theme;
+}, { immediate: true });
 watch([selected, mode, foundationSection, foundationKey], () => {
   // Share the current configuration while keeping packaged/file hosts usable when
   // their embedding context disallows replacing browser history.
@@ -324,8 +328,8 @@ onBeforeUnmount(() => {
         </label>
         <nav class="asset-navigation" aria-label="资产分类">
           <button v-for="item in pkg.categories" :key="item.id" class="category-row" type="button"
-            :class="{ active: item.id === category }" :aria-pressed="item.id === category" @click="category = item.id">
-            <WorkbenchIcon :name="item.icon" /><span>{{ item.label }}</span>
+            :title="item.label" :class="{ active: item.id === category }" :aria-pressed="item.id === category" @click="category = item.id">
+            <WorkbenchIcon :name="item.icon" /><span class="category-label">{{ item.label }}</span>
             <span class="category-count">{{ categoryCount(item.id) }}</span>
           </button>
         </nav>

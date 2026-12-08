@@ -19,10 +19,14 @@ const propLabel = {
   closeOnMask: '点击遮罩关闭', readonly: '只读', showGrid: '显示栅格', actionLabel: '行动按钮',
   actionHref: '行动链接', ariaLabel: '无障碍名称', items: '条目', options: '选项', rows: '数据行',
   label: '标签', expanded: '展开首个面板', content: '内容', open: '打开', drawer: '抽屉样式', slotText: '文案',
+  windowMode: '窗口模式', sidebarBehavior: '侧栏布局', fullscreen: '全屏', flow: '随业务页滚动',
+  messages: '对话消息', welcomeEntries: '欢迎入口', modeOptions: '助手模式', suggestionPills: '建议问题',
+  processing: '生成中', aborted: '已中断', autoStart: '自动开始对话', tag: '智慧标签',
 };
 const enumLabels = {
   primary: '主要', secondary: '次要', text: '文字', icon: '图标', right: '右侧', bottom: '底部',
   default: '默认',
+  sidebar: '侧栏', floating: '悬浮', push: '推挤', overlay: '覆盖', outlined: '带描边', embedded: '内嵌',
 };
 const option = (value) => ({ value, label: enumLabels[value] ?? String(value) });
 const scalar = (value) => ['string', 'boolean', 'number'].includes(typeof value);
@@ -125,9 +129,14 @@ export function configuredProps(asset, state) {
 export function inspectorScenario(asset, state) {
   const initial = configuredProps(asset, state);
   const specs = propSpecs(asset);
+  const assistantPriority = {
+    'assistant-host-layout': ['open', 'windowMode', 'sidebarBehavior', 'fullscreen', 'flow'],
+    'chat-panel': ['messages', 'welcomeEntries', 'modeOptions', 'processing', 'aborted', 'error'],
+    'agreement-assistant-panel': ['autoStart', 'welcomeEntries', 'modeOptions', 'windowMode', 'sidebarBehavior'],
+  };
   const priority = overlayIds.has(asset.id)
     ? ['modelValue', 'placement', 'size', 'panelSize', 'title', 'drawer', 'modal', 'scope']
-    : ['appearance', 'disabled', 'title', 'subtitle', 'text', 'variant', 'modelValue', 'options'];
+    : (assistantPriority[asset.id] ?? ['appearance', 'disabled', 'title', 'subtitle', 'text', 'variant', 'modelValue', 'options']);
   const rank = (name) => priority.includes(name) ? priority.indexOf(name) : priority.length;
   const entries = Object.entries(specs).sort(([left], [right]) => rank(left) - rank(right));
   const controls = entries.flatMap(([name, spec]) => {
@@ -197,11 +206,4 @@ export function writeConfig(url, config) {
   }
   next.hash = '';
   return next;
-}
-
-export function applyEnvironment({ theme, valueProfile }) {
-  const { dataset } = document.documentElement;
-  dataset.theme = theme;
-  dataset.wbTheme = theme;
-  dataset.wbProfile = valueProfile;
 }
