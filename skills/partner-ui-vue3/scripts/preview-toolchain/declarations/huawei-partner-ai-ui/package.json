@@ -1,0 +1,1 @@
+{"name":"huawei-partner-ai-ui","types":"./dist-lib/index.d.ts","exports":{".":{"types":"./dist-lib/index.d.ts"},"./parts":{"types":"./dist-lib/parts.d.ts"},"./genui":{"types":"./dist-lib/genui/index.d.ts"}}}

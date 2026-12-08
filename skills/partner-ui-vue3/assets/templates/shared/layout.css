@@ -1,17 +1,14 @@
 /* Feature-owned layout. Host applications supply approved fonts; no fonts ship here. */
 .feature-page {
-  --partner-ai-font-family: var(--partner-ui-host-font-family, system-ui);
   margin: 0;
-  min-height: 100vh;
-  font-family: var(--partner-ui-host-font-family, system-ui);
+  min-height: var(--partner-host-content-height, 100dvh);
+  font-family: inherit;
   font-size: var(--wb-font-body-m-font-size);
   line-height: var(--wb-font-body-m-line-height);
   color: var(--wb-color-text-primary);
   background: var(--wb-color-surface-page);
 }
-.feature-page *,
-.feature-page *::before,
-.feature-page *::after {
+:where(.feature-page) :where(*, *::before, *::after) {
   box-sizing: border-box;
 }
 .feature-container {

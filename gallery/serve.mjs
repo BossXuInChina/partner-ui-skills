@@ -13,6 +13,10 @@ const mime = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".txt": "text/plain; charset=utf-8",
   ".jpg": "image/jpeg",
 };
 export async function startGalleryServer({ root, port = 4190 } = {}) {
@@ -69,10 +73,13 @@ if (
         "Usage: node scripts/serve_gallery.mjs [--root <gallery-directory>] [--port <port>]\nServes generated static files on 127.0.0.1 only. Requires Node; no installation or compilation.",
       );
     else {
-      const packaged = resolve(dirname(own), "../assets/gallery");
-      let root = existsSync(packaged)
-        ? packaged
-        : resolve(dirname(own), "../shared/gallery");
+      const packagedStudio = resolve(dirname(own), "../assets/studio");
+      const packagedGallery = resolve(dirname(own), "../assets/gallery");
+      let root = existsSync(packagedStudio)
+        ? packagedStudio
+        : existsSync(packagedGallery)
+          ? packagedGallery
+          : resolve(dirname(own), "../shared/gallery");
       let port = 4190;
       for (let i = 0; i < args.length; i++) {
         if (args[i] === "--root" && args[i + 1]) root = args[++i];

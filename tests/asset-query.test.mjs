@@ -131,8 +131,15 @@ test('search ranking and package tie-breaks are independent of index order', () 
 });
 
 test('show returns complete quick/full documents and requires disambiguation', () => {
-  const { root } = fixture([entry('a'), entry('a', { package: '@other/ui' })]);
+  const { root } = fixture([
+    entry('wb-table', { name: 'WorkbenchTable', searchAliases: ['数据表格'] }),
+    entry('a'),
+    entry('a', { package: '@other/ui' }),
+    entry('dup-alias', { name: 'DupOne', searchAliases: ['重复别名'] }),
+    entry('dup-alias-2', { name: 'DupTwo', searchAliases: ['重复别名'] }),
+  ]);
   assert.throws(() => queryAssets(root, ['show', '--id', 'a']), /ambiguous/);
+  assert.throws(() => queryAssets(root, ['show', '--id', '重复别名']), /ambiguous/);
   assert.equal(
     queryAssets(root, ['show', '--id', 'a', '--package', '@example/ui']),
     '# quick API\n',
@@ -141,6 +148,9 @@ test('show returns complete quick/full documents and requires disambiguation', (
     queryAssets(root, ['show', '--id', 'a', '--package', '@example/ui', '--view', 'full']),
     '# full API\n',
   );
+  for (const aliasId of ['wb-table', 'WB-TABLE', 'WorkbenchTable', 'workbench-table', '数据表格']) {
+    assert.equal(queryAssets(root, ['show', '--id', aliasId]), '# quick API\n');
+  }
   assert.throws(() => queryAssets(root, ['show', '--id', 'missing']), /not found/);
 });
 
@@ -556,4 +566,33 @@ test('standalone template discovery routes natural list prompts to the generator
   const invalid = run('--query', '--help');
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /expected --query/);
+});
+
+test('all three Skills ship the same compact signature derived from the locked public declarations', () => {
+  const reference = readFileSync(new URL('../shared/references/component-contracts.json', import.meta.url), 'utf8');
+  const contracts = JSON.parse(reference);
+  assert.equal(contracts.schemaVersion, 1);
+  assert.deepEqual(contracts.components.WorkbenchButton.props.appearance.literals, ['primary', 'secondary', 'text', 'icon']);
+  assert.deepEqual(contracts.components.WorkbenchTable.dynamicSlots, ['cell-*', 'header-*']);
+  for (const c of Object.values(contracts.components)) {
+    assert.ok(Object.keys(c.props).every(name => !/^(key|class|style|ref|ref_for|ref_key|on[A-Z].*)$/.test(name)));
+  }
+  const signatures = [];
+  for (const name of ['partner-ui-pages', 'partner-ui-vue3', 'partner-ui-review']) {
+    const skill = new URL('../skills/' + name + '/', import.meta.url);
+    assert.equal(readFileSync(new URL('references/component-contracts.json', skill), 'utf8'), reference);
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL('scripts/assets.mjs', skill)),
+      'show', '--id', 'WorkbenchTabs', '--view', 'sig'], { cwd: tmpdir(), encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    signatures.push(run.stdout);
+    assert.equal(run.stdout.trimEnd().split('\n').length, 3);
+    assert.ok(Buffer.byteLength(run.stdout) < 380);
+    assert.match(run.stdout, /items\* \(array\)/);
+    assert.match(run.stdout, /size \("small" \| "large"\)/);
+    assert.match(run.stdout, /Emits: .*update:modelValue \| Slots: panel, tab/);
+  }
+  assert.equal(new Set(signatures).size, 1);
+  const { root } = fixture([entry('no-contract')]);
+  assert.throws(() => queryAssets(root, ['show', '--id', 'no-contract', '--view', 'sig']),
+    /no sig view for this asset; use --view quick/);
 });

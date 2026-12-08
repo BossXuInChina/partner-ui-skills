@@ -712,6 +712,16 @@ function applySearchAliases(quickEntries, searchAliases) {
   }
 }
 
+function responsiveShellReference(id, markdown) {
+  if (id !== "wb-top-nav" && id !== "wb-footer") return markdown;
+  const alignment = '`alignment="centered"` 使用 1856px 最大内容宽度，`alignment="edges"` 将内容对齐左右安全边距。工作台左右各 32px，低于 768px 各 16px。';
+  const details = id === "wb-top-nav"
+    ? ['工作台自动模式在 ≤1024px 收进汉堡，导航高 56px、Logo 高 24px。桌面按可用宽度显示「更多」，最窄时允许零个平铺项。右侧控件间距 8px。', 'Portal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 <1024px 切换，紧凑 Logo 设为 22.5px。']
+    : ['用户中心使用默认的 `centered` 简版页脚，与导航和正文同宽。'];
+  const section = ["## 响应式布局", "适用于 Workbench 0.5.1-dev.20261126.2 及后续版本。", alignment, ...details].join("\n\n");
+  return markdown.replace(/(\n# [^\n]+\n)/, `$1\n${section}\n`);
+}
+
 export function generateReferences({ packages, studioBaseURLs = {}, searchAliases } = {}) {
   if (!Array.isArray(packages) || !packages.length)
     throw new Error("REFERENCE_PACKAGES_REQUIRED");
@@ -729,16 +739,16 @@ export function generateReferences({ packages, studioBaseURLs = {}, searchAliase
       throw new Error("REFERENCE_ASSET_ID_INVALID");
     output.set(
       `workbench/${id}.md`,
-      assetPage(
+      responsiveShellReference(id, assetPage(
         wb,
         id,
         contract,
         wb.metadata.usage?.assets?.[id],
         studioBaseURLs,
-      ),
+      )),
     );
     const usage = wb.metadata.usage?.assets?.[id];
-    output.set(`quick/workbench/${id}.md`, quickPage(wb, id, contract, usage, "workbench"));
+    output.set(`quick/workbench/${id}.md`, responsiveShellReference(id, quickPage(wb, id, contract, usage, "workbench")));
     quickEntries.push(quickEntry(wb, id, contract, usage, "workbench"));
   }
   output.set("tokens.md", tokensPage(ordered));

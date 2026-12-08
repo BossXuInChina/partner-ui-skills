@@ -16,13 +16,14 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { transformSync } from 'esbuild';
+import { build, transformSync } from 'esbuild';
 import {
   createFeature,
   FEATURE_TEMPLATES,
   readFeaturePackageIdentity,
   renderFeatureDelivery,
 } from '../skills/partner-ui-vue3/scripts/new_feature.mjs';
+import { queryTemplates } from '../skills/partner-ui-vue3/scripts/templates.mjs';
 import { findIcons, loadIconRegistry } from '../skills/partner-ui-vue3/scripts/find_icon.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,6 +66,7 @@ test('all source templates produce closed feature starts and truthful unverified
   const originalLock = readFileSync(resolve(root, 'source.lock.json'), 'utf8');
   const originalManifest = readFileSync(resolve(root, 'package.json'), 'utf8');
   try {
+    assert.equal(Object.keys(FEATURE_TEMPLATES).length, 9);
     for (const template of Object.keys(FEATURE_TEMPLATES)) {
       const name = 'feature-' + template;
       const result = createFeature({
@@ -97,6 +99,23 @@ test('all source templates produce closed feature starts and truthful unverified
       const manifest = JSON.parse(readFileSync(resolve(result.directory, 'delivery.json'), 'utf8'));
       assert.equal(manifest.skillVersion, skillVersion);
       assert.ok(manifest.knownLimits.every((limit) => !limit.includes('skillVersion is null')));
+      assert.equal(manifest.vue.requested, '3.5.13');
+      assert.equal(manifest.vue.toolchainVerified, '3.5.42');
+      assert.equal(manifest.previewEntry, 'preview-entry/dev-entry.ts');
+      const entry = readFileSync(resolve(result.directory, manifest.previewEntry), 'utf8');
+      assert.match(entry, /createWebHashHistory\(\)/);
+      assert.match(entry, /createFeatureRoutes.+from ['"]\.\.\/index['"]/);
+      assert.match(entry, new RegExp(FEATURE_TEMPLATES[template].mock[1]));
+      assert.match(entry, /mount\('#app'\)/);
+      assert.deepEqual(manifest.skeleton, {
+        required: FEATURE_TEMPLATES[template].skeletonRequired,
+        waived: [],
+      });
+      assert.ok(
+        manifest.skeleton.required.every((component) =>
+          manifest.pages[0].components.includes(component),
+        ),
+      );
       assert.equal(manifest.vue.resolved, null);
       assert.equal(manifest.vue.singleInstance, null);
       assert.ok(
@@ -219,6 +238,147 @@ test('generated list routes retain their default API prop and opt into the host 
     rmSync(parent, { recursive: true, force: true });
   }
 });
+test('both AI workspace routes default to standalone and accept a host shell', async () => {
+  const parent = temporary();
+  try {
+    for (const template of ['ai-assistant-workspace', 'ai-workspace-chat']) {
+      const { directory, files } = createFeature({
+        name: template,
+        template,
+        directory: resolve(parent, template),
+      });
+      const { code } = transformSync(readFileSync(resolve(directory, 'routes.ts'), 'utf8'), {
+        loader: 'ts',
+        format: 'esm',
+      });
+      const { createFeatureRoutes } = await import(
+        'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
+      );
+      const api = {};
+      assert.deepEqual(createFeatureRoutes(api)[0].props(), {
+        api,
+        historyNamespace: 'partner-feature-' + template,
+        persistHistory: false,
+      });
+      assert.deepEqual(
+        createFeatureRoutes(api, { shell: 'host', persistHistory: true })[0].props(),
+        {
+          api,
+          historyNamespace: 'partner-feature-' + template,
+          persistHistory: true,
+          shell: 'host',
+        },
+      );
+      assert.ok(files.includes('scaffold/host/WorkbenchHostShell.vue'));
+      assert.ok(files.includes(`pages/${template}/README.md`));
+    }
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test('template query ranks business intent and supplies generator and asset hints for all seven templates', () => {
+  const queries = {
+    空白工作台: 'blank',
+    协议列表: 'workbench-list',
+    协议详情页与附件: 'workbench-detail',
+    经营看板: 'workbench-dashboard',
+    智能问数: 'ai-chat',
+    '协议续签 AI 助手工作台': 'ai-assistant-workspace',
+    '非协议 AI 工作台与经营看板': 'ai-workspace-chat',
+    经营助手: 'ai-workspace-chat',
+  };
+  for (const [query, id] of Object.entries(queries)) {
+    assert.equal(queryTemplates(query).items[0]?.id, id);
+  }
+  for (const id of Object.keys(FEATURE_TEMPLATES)) {
+    const {
+      items: [item],
+      total,
+    } = queryTemplates(id);
+    assert.equal(total, 1);
+    assert.equal(item.id, id);
+    assert.deepEqual(item.requiredSkeleton, FEATURE_TEMPLATES[id].skeletonRequired);
+    assert.ok(item.editableFiles.includes(`pages/${id}/Page.vue`));
+    assert.ok(item.assetSigs.some((command) => command.includes('assets.mjs show --id')));
+  }
+  assert.equal(queryTemplates('交易报备表单').total, 0);
+  assert.equal(queryTemplates('指标卡').total, 0);
+});
+
+test('chat session keeps a private snapshot, separate from bubbles and stable across retry', async () => {
+  const { outputFiles } = await build({
+    entryPoints: [resolve(skill, 'assets/scaffold/chat/useChatSession.ts')],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'browser',
+    define: { 'process.env.NODE_ENV': '"production"' },
+  });
+  const { useChatSession } = await import(
+    'data:text/javascript;base64,' + Buffer.from(outputFiles[0].text).toString('base64')
+  );
+  const requests = [];
+  let releaseFirst;
+  const firstBlocked = new Promise((resolve) => {
+    releaseFirst = resolve;
+  });
+  const session = useChatSession({
+    async *stream(request) {
+      requests.push(structuredClone(request));
+      if (requests.length === 1) {
+        request.businessSnapshot.records[0].name = 'transport changed it';
+        await firstBlocked;
+        throw new Error('offline');
+      }
+      yield { kind: 'text', text: 'reply' };
+    },
+  });
+  const snapshot = { records: [{ name: 'original' }] };
+  const context = { aiEnabled: true, mode: 'analysis' };
+  const first = session.send('  原始问题  ', context, { businessSnapshot: snapshot });
+  snapshot.records[0].name = 'caller changed it';
+  context.mode = 'changed';
+  releaseFirst();
+  await first;
+  await session.retry();
+  assert.deepEqual(requests[0].businessSnapshot, { records: [{ name: 'original' }] });
+  assert.deepEqual(requests[1].businessSnapshot, requests[0].businessSnapshot);
+  assert.equal(requests[1].idempotencyKey, requests[0].idempotencyKey);
+  assert.notEqual(requests[1].requestId, requests[0].requestId);
+  for (const request of requests) {
+    assert.equal(request.query, '原始问题');
+    assert.deepEqual(request.context, { aiEnabled: true, mode: 'analysis' });
+    assert.equal(request.messages[0].content, '原始问题');
+    assert.deepEqual(request.messages[0].requestContext, request.context);
+    assert.equal(Object.hasOwn(request.messages[0], 'businessSnapshot'), false);
+  }
+  assert.equal(session.messages.value.filter(({ role }) => role === 'user').length, 1);
+  await session.send('旧调用', { aiEnabled: true, mode: '' });
+  assert.equal(Object.hasOwn(requests[2], 'businessSnapshot'), false);
+});
+
+test('harness and offline preview consume the same generated host baseline', () => {
+  const source = readFileSync(resolve(root, 'shared/host/host-baseline.css'), 'utf8');
+  for (const file of ['assets/harness/src/styles.css', 'scripts/preview/host-baseline.css']) {
+    const generated = readFileSync(resolve(skill, file), 'utf8');
+    assert.match(
+      generated,
+      /^\/\* Generated from shared\/host\/host-baseline.css\. DO NOT EDIT\. \*\//,
+    );
+    assert.equal(generated.slice(generated.indexOf('\n') + 1), source);
+  }
+});
+
+test('new Workbench shell and AI workspace pass the Vue consumer guard', () => {
+  const guard = resolve(skill, 'scripts/check_vue.mjs');
+  for (const directory of ['assets/scaffold/host', 'assets/templates/ai-workspace-chat']) {
+    const result = runScript(guard, [resolve(skill, directory)]);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /0 error\(s\), 0 warning\(s\)/);
+  }
+});
+
 test('a missing Skill declaration preserves null without borrowing package or runtime versions', () => {
   const parent = temporary();
   try {

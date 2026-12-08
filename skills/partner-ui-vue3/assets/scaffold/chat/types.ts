@@ -20,6 +20,8 @@ export interface ChatRequest<Extension extends ChatPart = never> {
   idempotencyKey: string;
   query: string;
   context: ComposerRequestContext;
+  /** JSON-compatible business input kept outside messages and history. */
+  businessSnapshot?: Readonly<Record<string, unknown>>;
   messages: ChatMessage<Extension>[];
 }
 

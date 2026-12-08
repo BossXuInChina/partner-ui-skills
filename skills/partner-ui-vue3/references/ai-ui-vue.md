@@ -1,11 +1,12 @@
 # Vue 业务模块中的 AI
 
-本页只说明公开类型与现有 scaffold 已验证的组合方式，不补写组件 API 手册。AI 包的 `components.json` 已由实际声明生成；16 个公开组件及非组件辅助导出见 [AI 索引](ai-ui/index.md) 与 [包参考](ai-ui.md)。新增 props、事件或 slots 先核对锁定包的公开 TypeScript 入口，不能从名称推测，也不能导入包内部实现。
+本页只说明公开类型与现有 scaffold 已验证的组合方式，不补写组件 API 手册。AI 包的 `components.json` 已由实际声明生成；公开组件及辅助导出见 [AI 索引](ai-ui/index.md) 与 [包参考](ai-ui.md)。查 props、事件及 slots 优先运行 `node scripts/assets.mjs show --id <导出名> --view sig`，不能从名称推测，也不能导入包内部实现。
 
 ## 选择会话入口
 
 - 通用问答、智能问数：公开 `ChatPanel` 配 [`useChatSession`](../assets/scaffold/chat/useChatSession.ts)、注入的 `ChatTransport` 和业务 SFC renderers。Page 负责绑定 `messages/processing/error/aborted` 及 `send/abort/retry/newConversation`；状态与请求放 composable。实例见 [ai-chat](../assets/templates/ai-chat/Page.vue)。
 - 协议业务：使用公开 `AgreementAssistantPanel` 与真实 `AgreementAssistantAdapter`。[`createAgreementAdapter`](../assets/scaffold/ai/agreementAdapter.ts) 只转发宿主 API、signal、上下文与幂等键，不补造业务响应；只有 API 真正支持时才提供 `continueStream`。不要为了复用面板，把其他领域数据塞进 `Agreement`。
+- **非协议分栏 AI 工作台**优先选 [ai-workspace-chat](../assets/templates/ai-workspace-chat/Page.vue)。保留 `AssistantHostLayout` 的导航、左侧业务组件及 `#assistant` 内懒载的 `ChatPanel`，沿用面板窗口事件和关闭按钮。智能卡用 `:items` 承载列表。通过 `session.send(query, context, { businessSnapshot })` 静默透传业务快照，用户气泡仅显示原始提问。
 - 助手用 `defineAsyncComponent` 懒载，业务 renderers 也在 AI 入口动态 import；静态 import renderer 会连带加载 AI/TinyRobot。没有通用 `GeneralAssistant` wrapper。初始就打开助手的路由会立即加载它，不能据此声称“未点击便零加载”。
 
 ## 消息与业务卡片

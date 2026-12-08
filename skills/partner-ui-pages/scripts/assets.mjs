@@ -7,7 +7,7 @@ const fail = (message) => { throw new Error('ASSET_QUERY: ' + message); };
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const kinds = ['component', 'block', 'pattern'];
 const help = `node scripts/assets.mjs search --query <text> [--kind component|block|pattern] [--package <name>] [--limit 5] [--offset 0] [--paths]
-node scripts/assets.mjs show --id <id> [--package <name>] [--view quick|full|task]
+node scripts/assets.mjs show --id <id> [--package <name>] [--view quick|full|task|sig]
 Space-separated terms must all match. A zero or partial result does not prove an asset is missing.
 --paths adds reference paths (relative to this Skill's references directory). Querying does NOT validate the runtime or project lock.
 The optional task view is available in Vue3 for wb-table and wb-draft-list-filter (agreement list).
@@ -46,8 +46,27 @@ function parse(argv) {
   if (command === 'search' && !options['--query']) fail('--query required (no implicit full catalog dump)');
   if (command === 'show' && !options['--id']) fail('--id required');
   if (options['--kind'] && !kinds.includes(options['--kind'])) fail('invalid kind');
-  if (options['--view'] && !['quick', 'full', 'task'].includes(options['--view'])) fail('invalid view');
+  if (options['--view'] && !['quick', 'full', 'task', 'sig'].includes(options['--view'])) fail('invalid view');
   return options;
+}
+function signature(root, entry, id, packageName) {
+  const hint = 'no sig view for this asset; use --view quick';
+  if (!existsSync(resolve(root, 'component-contracts.json'))) fail(hint);
+  const { components } = JSON.parse(readInside(root, 'component-contracts.json'));
+  const key = id.toLowerCase();
+  const contract = Object.values(components).find(c => entry
+    ? c.package === entry.package && (c.id === entry.id || c.exportName === entry.name)
+    : (!packageName || c.package === packageName) && c.exportName.toLowerCase() === key);
+  if (!contract) fail(hint);
+  const props = Object.entries(contract.props).map(([name, p]) => {
+    const kind = p.literals?.map(value => JSON.stringify(value)).join(' | ') ?? p.kind;
+    return name + (p.required ? '*' : '') + ' (' + kind + ')';
+  });
+  return [
+    contract.exportName + ' (' + contract.package + ' · id: ' + contract.id + ')',
+    'Props: ' + (props.join(', ') || '—'),
+    'Emits: ' + (contract.emits.join(', ') || '—') + ' | Slots: ' + ([...contract.slots, ...contract.dynamicSlots].join(', ') || '—'),
+  ].join('\n') + '\n';
 }
 export function queryAssets(skillRoot, argv) {
   const options = parse(argv);
@@ -72,7 +91,22 @@ export function queryAssets(skillRoot, argv) {
   }
   let entries = index.entries.filter(e => !options['--package'] || e.package === options['--package']);
   if (options.command === 'show') {
-    entries = entries.filter(e => e.id === options['--id']);
+    let matched = entries.filter(e => e.id === options['--id']);
+    if (!matched.length) {
+      const query = options['--id'].trim().toLowerCase();
+      const toKebab = value => value
+        .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+        .replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
+        .toLowerCase();
+      matched = entries.filter(e =>
+        e.id.toLowerCase() === query ||
+        (typeof e.name === 'string' && (e.name.toLowerCase() === query || toKebab(e.name) === query)) ||
+        (e.searchAliases ?? []).some(alias => alias.toLowerCase() === query)
+      );
+    }
+    entries = matched;
+    if (options['--view'] === 'sig' && entries.length <= 1)
+      return signature(root, entries[0], options['--id'], options['--package']);
     if (!entries.length) fail('asset not found');
     if (entries.length !== 1) fail('ambiguous id; specify --package');
     const [entry] = entries;

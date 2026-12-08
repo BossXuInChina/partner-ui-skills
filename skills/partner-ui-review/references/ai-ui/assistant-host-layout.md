@@ -1,8 +1,8 @@
-<!-- Generated from huawei-partner-ai-ui@0.3.1-dev.20261121.1 (9e1e87e9e8e8230e7330f1edaf29b3e74081cba7) — do not edit. -->
+<!-- Generated from huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit. -->
 
 # 面板 · 侧栏、悬浮与全屏 — `AssistantHostLayout`
 
-包：`huawei-partner-ai-ui@0.3.1-dev.20261121.1` · commit：`9e1e87e9e8e8230e7330f1edaf29b3e74081cba7` · dirty：false
+包：`huawei-partner-ai-ui@0.4.0` · commit：`0d072531307fbc82c9b37efc847d88ad752e722a` · dirty：false
 
 资格（包内声明）：channel=unknown；stableEligible=unknown；targetProductionEligible=unknown。元数据和示例不授予发布或生产批准。
 
@@ -32,8 +32,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   }
 }
 ```
@@ -205,6 +205,7 @@
       "typeStatus": "not-derived",
       "bindings": {
         "window-mode": "mode",
+        "sidebar-behavior": "sidebarBehavior",
         "fullscreen": "fullscreen",
         "toggle-fullscreen": "expansion.toggle",
         "switch-mode": "switchMode",

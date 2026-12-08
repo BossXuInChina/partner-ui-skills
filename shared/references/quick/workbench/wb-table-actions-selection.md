@@ -1,10 +1,10 @@
-<!-- Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
 
 # 表格操作与跨页选择 Block — `WorkbenchTableActionsSelection`
 
-包：`@workbench/ui-vue3@0.5.1-dev.20261121.1` · commit：`651d5bb52c6f91471c6e2269977f854ea3ef706f` · dirty：false
+包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
 
-资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 完整资料：[`wb-table-actions-selection`](<../../workbench/wb-table-actions-selection.md>)。本页省略 Studio controls/cases，不省略已声明的公开 API；预览配置不是 props。
 

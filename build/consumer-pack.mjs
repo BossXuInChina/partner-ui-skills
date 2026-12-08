@@ -9,21 +9,31 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPinnedPackages, packRoot, json } from './verify-lock.mjs';
 import { checkGenerated, writeGenerated } from './generated.mjs';
 import { generateAgreementListReferences, generateReferences } from '../shared/format/index.mjs';
-import { buildPrototypeRuntime } from '../shared/runtime/build-prototype.mjs';
 import { buildGallery } from './build-gallery.mjs';
-import { projectAssets } from './project-assets.mjs';
-import { componentAssets } from './components/assets.mjs';
+import { buildComponentContracts } from './component-contracts.mjs';
 import { installGuide } from './install-guide.mjs';
 import { generatePortalReferences } from './portal-references.mjs';
+import { vue3PreviewAssets } from './vue3-preview-assets.mjs';
 
-const skills = ['partner-ui-pages', 'partner-ui-vue3', 'partner-ui-review'];
+const skills = ['partner-ui-vue3', 'partner-ui-review'];
+export const vue3Profiles = [
+  { name: 'partner-ui-vue3', profile: 'standard', skillDoc: 'SKILL.md' },
+  { name: 'partner-ui-vue3-octoagent', profile: 'octoagent', skillDoc: 'SKILL.octoagent.md' },
+];
 // Self-contained skills that do not consume the locked packages: copied and zipped as-is.
 export const standaloneSkills = ['design-requirement-canvas'];
+export const distributedSkills = [
+  ...vue3Profiles.map((p) => p.name),
+  'partner-ui-review',
+  ...standaloneSkills,
+];
+
 const packageExcludes = [
   'node_modules',
   'dist',
@@ -35,32 +45,46 @@ const packageExcludes = [
   '__pycache__',
   '.DS_Store',
   'vendor',
+  'SKILL.octoagent.md',
 ];
+
 export async function candidateFiles(root, lock, packages) {
   const files = new Map();
   const portalPackage = packages.find((pkg) => pkg.name === 'huawei-partner-portal-ui');
   const runtimePackages = packages.filter((pkg) => pkg !== portalPackage);
-  const runtimeLock = {
-    ...lock,
-    packages: lock.packages.filter((pin) => pin.name !== portalPackage.name),
-  };
-  for (const [name, content] of await componentAssets(root)) files.set(name, content);
-  for (const [name, content] of await projectAssets(root, runtimeLock, runtimePackages)) files.set(name, content);
+  const hostBaseline =
+    '/* Generated from shared/host/host-baseline.css. DO NOT EDIT. */\n' +
+    readFileSync(resolve(root, 'shared/host/host-baseline.css'), 'utf8');
+  for (const path of ['assets/harness/src/styles.css', 'scripts/preview/host-baseline.css'])
+    files.set('skills/partner-ui-vue3/' + path, hostBaseline);
+
   const portalRules = readFileSync(resolve(root, 'shared/portal.md'));
   files.set('shared/references/portal.md', portalRules);
-  for (const skill of ['partner-ui-vue3', 'partner-ui-review']) {
+
+  const componentContracts = buildComponentContracts(root, packages);
+  const contracts = JSON.stringify(componentContracts, null, 2) + '\n';
+  files.set('shared/references/component-contracts.json', contracts);
+
+  const require = createRequire(resolve(root, 'package.json'));
+  const genuiCatalogPath = require.resolve('huawei-partner-ai-ui/genui-catalog.json');
+  const genuiCatalog = readFileSync(genuiCatalogPath);
+  files.set('shared/references/genui-catalog.json', genuiCatalog);
+
+  for (const skill of skills) {
     for (const name of ['check_vue.mjs', 'tooling.mjs'])
       files.set(
         `skills/${skill}/scripts/${name}`,
         readFileSync(resolve(root, 'shared/static', name)),
       );
-    files.set(`skills/${skill}/references/portal.md`, portalRules);
-  }
-  for (const skill of skills)
     files.set(
       `skills/${skill}/scripts/assets.mjs`,
       readFileSync(resolve(root, 'shared/catalog/assets.mjs')),
     );
+    files.set(`skills/${skill}/references/portal.md`, portalRules);
+    files.set(`skills/${skill}/references/component-contracts.json`, contracts);
+    files.set(`skills/${skill}/references/genui-catalog.json`, genuiCatalog);
+  }
+
   const refs = generateReferences({
     packages: runtimePackages,
     studioBaseURLs: lock.studioBaseURLs,
@@ -72,37 +96,34 @@ export async function candidateFiles(root, lock, packages) {
     files.set('shared/references/' + name, content);
     for (const skill of skills) files.set(`skills/${skill}/references/${name}`, content);
   }
+
   const portal = generatePortalReferences(
     portalPackage,
     packages.find((pkg) => pkg.name === '@workbench/ui-vue3'),
   );
   for (const [name, content] of portal.files) files.set('shared/references/' + name, content);
-  for (const skill of ['partner-ui-vue3', 'partner-ui-review']) {
-    for (const [name, content] of portal.files) files.set(`skills/${skill}/references/${name}`, content);
+  for (const skill of skills) {
+    for (const [name, content] of portal.files)
+      files.set(`skills/${skill}/references/${name}`, content);
     const index = JSON.parse(refs.get('quick/index.json'));
     index.entries.push(...portal.entries);
     files.set(`skills/${skill}/references/quick/index.json`, JSON.stringify(index, null, 2) + '\n');
   }
+
   for (const [name, content] of generateAgreementListReferences(packages))
     files.set(`skills/partner-ui-vue3/references/${name}`, content);
+
+  for (const [name, content] of await vue3PreviewAssets(root, lock))
+    files.set(`skills/partner-ui-vue3/${name}`, content);
+
   mkdirSync(resolve(root, '.cache'), { recursive: true });
-  const outDir = mkdtempSync(resolve(root, '.cache/runtime-'));
-  try {
-    const built = await buildPrototypeRuntime({ root, lock, outDir });
-    for (const file of built.files) {
-      const name = relative(outDir, file).split('\\').join('/');
-      if (!name || name.startsWith('../')) throw new Error('RUNTIME_OUTPUT_ESCAPES');
-      files.set('skills/partner-ui-pages/assets/runtime/' + name, readFileSync(file));
-    }
-  } finally {
-    rmSync(outDir, { recursive: true, force: true });
-  }
   const galleryDir = mkdtempSync(resolve(root, '.cache/gallery-'));
   try {
     const gallery = await buildGallery({
       root,
       lock,
       packages,
+      componentContracts,
       outDir: galleryDir,
     });
     for (const file of gallery.files) {
@@ -117,8 +138,8 @@ export async function candidateFiles(root, lock, packages) {
           _generated: 'Generated from source.lock.json and published metadata — do not edit.',
           ...gallery.metrics,
           scope:
-            'Uncompressed emitted HTML/CSS/JS/assets before this metrics file; dynamic bytes are separate from the application static closure.',
-          sources: runtimePackages.map((pkg) => ({
+            'Uncompressed emitted HTML/CSS/JS/assets for three-library Consumer Studio (split server + standalone single-HTML).',
+          sources: packages.map((pkg) => ({
             name: pkg.name,
             version: pkg.version,
             sourceCommit: pkg.sourceCommit,
@@ -134,6 +155,7 @@ export async function candidateFiles(root, lock, packages) {
   }
   return files;
 }
+
 function sortedFiles(root, prefix = '') {
   return readdirSync(resolve(root, prefix), { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -143,6 +165,7 @@ function sortedFiles(root, prefix = '') {
       return entry.isDirectory() ? sortedFiles(root, name) : [name];
     });
 }
+
 function maintenanceManifest(root, name) {
   const original = json(resolve(root, 'package.json'));
   return {
@@ -152,55 +175,86 @@ function maintenanceManifest(root, name) {
     type: 'module',
     packageManager: original.packageManager,
     engines: original.engines,
-    scripts: name === skills[0] ? { 'build:runtime': 'node maintainer/build.mjs' } : {},
+    scripts: {},
     dependencies: original.dependencies,
     devDependencies: original.devDependencies,
   };
 }
-export function packageSkills(root, lock) {
-  const dist = resolve(root, 'dist');
-  mkdirSync(dist, { recursive: true });
-  for (const skill of skills) {
-    const target = resolve(dist, skill);
-    rmSync(target, { recursive: true, force: true });
-    cpSync(resolve(root, 'skills', skill), target, {
-      recursive: true,
-      filter: (source) => !packageExcludes.includes(source.split(/[\\/]/).at(-1)),
-    });
-    cpSync(resolve(root, 'vendor'), resolve(target, 'vendor'), {
-      recursive: true,
-    });
-    cpSync(resolve(root, 'shared/gallery'), resolve(target, 'assets/gallery'), {
-      recursive: true,
-    });
-    mkdirSync(resolve(target, 'scripts'), { recursive: true });
-    cpSync(resolve(root, 'gallery/serve.mjs'), resolve(target, 'scripts/serve_gallery.mjs'));
-    for (const file of ['source.lock.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml'])
-      cpSync(resolve(root, file), resolve(target, file));
-    writeFileSync(
-      resolve(target, 'package.json'),
-      JSON.stringify(maintenanceManifest(root, skill), null, 2) + '\n',
-    );
-    if (skill === skills[0])
-      cpSync(resolve(root, 'shared/runtime'), resolve(target, 'maintainer/runtime-build'), {
-        recursive: true,
-      });
-    if (skill === skills[1] && existsSync(resolve(target, 'assets/scaffold')))
+
+function populateLockedSkillDir(root, sourceSkill, targetName, target, lock, profileConfig = null) {
+  rmSync(target, { recursive: true, force: true });
+  const sourceRoot = resolve(root, 'skills', sourceSkill);
+  const declarationsRoot = resolve(sourceRoot, 'scripts/preview-toolchain/declarations');
+  cpSync(sourceRoot, target, {
+    recursive: true,
+    filter: (source) => {
+      const base = source.split(/[\\/]/).at(-1);
+      if (base === 'dist' && source.startsWith(declarationsRoot)) return true;
+      return !packageExcludes.includes(base);
+    },
+  });
+  // Only copy the locked 3 consumer tarballs (exclude legacy partner-ui-pages offline-* archives).
+  mkdirSync(resolve(target, 'vendor'), { recursive: true });
+  for (const pin of lock.packages) {
+    cpSync(resolve(root, pin.tarball), resolve(target, pin.tarball));
+  }
+  cpSync(resolve(root, 'shared/gallery'), resolve(target, 'assets/studio'), {
+    recursive: true,
+  });
+  mkdirSync(resolve(target, 'scripts'), { recursive: true });
+  cpSync(resolve(root, 'gallery/serve.mjs'), resolve(target, 'scripts/serve_studio.mjs'));
+  cpSync(resolve(root, 'gallery/serve.mjs'), resolve(target, 'scripts/serve_gallery.mjs'));
+  for (const file of ['source.lock.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml'])
+    cpSync(resolve(root, file), resolve(target, file));
+  writeFileSync(
+    resolve(target, 'package.json'),
+    JSON.stringify(maintenanceManifest(root, targetName), null, 2) + '\n',
+  );
+  if (sourceSkill === 'partner-ui-vue3') {
+    if (existsSync(resolve(target, 'assets/scaffold')))
       cpSync(resolve(target, 'assets/scaffold'), resolve(target, 'assets/harness/src/scaffold'), {
         recursive: true,
       });
     const templates = resolve(target, 'assets/templates');
-    if (skill === skills[1] && existsSync(templates))
+    if (existsSync(templates))
       cpSync(templates, resolve(target, 'assets/harness/src/templates'), {
         recursive: true,
         filter: (source) => source !== resolve(templates, 'portal-role-learning'),
       });
-    writeFileSync(
-      resolve(target, 'INSTALL.md'),
-      installGuide(skill, json(resolve(target, 'skill.json')).version),
-    );
-    zipSkill(dist, skill, target, lock);
   }
+  const baseSkillMeta = json(resolve(root, 'skills', sourceSkill, 'skill.json'));
+  const skillMeta = profileConfig
+    ? { name: profileConfig.name, version: baseSkillMeta.version, profile: profileConfig.profile }
+    : baseSkillMeta;
+  writeFileSync(resolve(target, 'skill.json'), JSON.stringify(skillMeta, null, 2) + '\n');
+  if (profileConfig && profileConfig.skillDoc !== 'SKILL.md') {
+    cpSync(
+      resolve(root, 'skills', sourceSkill, profileConfig.skillDoc),
+      resolve(target, 'SKILL.md'),
+    );
+  }
+  writeFileSync(resolve(target, 'INSTALL.md'), installGuide(targetName, skillMeta.version));
+}
+
+export function packageSkills(root, lock) {
+  const dist = resolve(root, 'dist');
+  mkdirSync(dist, { recursive: true });
+
+  // Dual-profile packaging for partner-ui-vue3 (standard + octoagent)
+  for (const profileConfig of vue3Profiles) {
+    const target = resolve(dist, profileConfig.name);
+    populateLockedSkillDir(root, 'partner-ui-vue3', profileConfig.name, target, lock, profileConfig);
+    zipSkill(dist, profileConfig.name, target, lock);
+  }
+
+  // Review skill
+  {
+    const target = resolve(dist, 'partner-ui-review');
+    populateLockedSkillDir(root, 'partner-ui-review', 'partner-ui-review', target, lock);
+    zipSkill(dist, 'partner-ui-review', target, lock);
+  }
+
+  // Standalone skills (design-requirement-canvas)
   for (const skill of standaloneSkills) {
     const target = resolve(dist, skill);
     rmSync(target, { recursive: true, force: true });
@@ -217,10 +271,10 @@ export function packageSkills(root, lock) {
     zipSkill(dist, skill, target, lock);
   }
 }
+
 function zipSkill(dist, skill, target, lock) {
   const files = sortedFiles(target);
   const archive = resolve(dist, skill + '.zip');
-  // Python's standard library makes archive bytes reproducible without a zip dependency.
   execFileSync(
     process.env.SKILLS_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
     [
@@ -234,6 +288,7 @@ function zipSkill(dist, skill, target, lock) {
     { stdio: 'pipe' },
   );
 }
+
 export async function buildConsumerPack({
   root = packRoot,
   write = false,
@@ -248,10 +303,11 @@ export async function buildConsumerPack({
     status: 'PASS',
     validationScope: 'locked consumer pack',
     generatedFiles: files.size,
-    skills: [...skills, ...standaloneSkills],
+    skills: distributedSkills,
     packaged: !checkOnly,
   };
 }
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.some((arg) => !['--write', '--check'].includes(arg)))

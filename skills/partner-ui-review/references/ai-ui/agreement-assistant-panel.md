@@ -1,8 +1,8 @@
-<!-- Generated from huawei-partner-ai-ui@0.3.1-dev.20261121.1 (9e1e87e9e8e8230e7330f1edaf29b3e74081cba7) — do not edit. -->
+<!-- Generated from huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit. -->
 
 # AgreementAssistantPanel — `AgreementAssistantPanel`
 
-包：`huawei-partner-ai-ui@0.3.1-dev.20261121.1` · commit：`9e1e87e9e8e8230e7330f1edaf29b3e74081cba7` · dirty：false
+包：`huawei-partner-ai-ui@0.4.0` · commit：`0d072531307fbc82c9b37efc847d88ad752e722a` · dirty：false
 
 资格（包内声明）：channel=unknown；stableEligible=unknown；targetProductionEligible=unknown。元数据和示例不授予发布或生产批准。
 
@@ -32,8 +32,8 @@
   },
   "source": {
     "package": "huawei-partner-ai-ui",
-    "version": "0.3.1-dev.20261121.1",
-    "commit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7"
+    "version": "0.4.0",
+    "commit": "0d072531307fbc82c9b37efc847d88ad752e722a"
   },
   "unsupported": [
     {
@@ -126,6 +126,14 @@
       },
       "resolvedType": "'sidebar' | 'floating'"
     },
+    "sidebarBehavior": {
+      "type": "ChatSidebarBehavior",
+      "required": false,
+      "default": {
+        "kind": "undefined"
+      },
+      "resolvedType": "'push' | 'overlay'"
+    },
     "fullscreen": {
       "type": "boolean",
       "required": false,
@@ -164,6 +172,13 @@
         "source": "assistantAvatar"
       }
     },
+    "announcement": {
+      "type": "AiNoticeProps",
+      "required": false,
+      "default": {
+        "kind": "undefined"
+      }
+    },
     "toolbarActions": {
       "type": "ChatToolbarAction[]",
       "required": false,
@@ -174,6 +189,14 @@
     },
     "modeOptions": {
       "type": "ComposerModeOption[]",
+      "required": false,
+      "default": {
+        "kind": "factory",
+        "source": "() => []"
+      }
+    },
+    "skillOptions": {
+      "type": "ComposerSkillOption[]",
       "required": false,
       "default": {
         "kind": "factory",
@@ -230,7 +253,8 @@
     "status",
     "toolbarAction",
     "composerChange",
-    "welcomeAction"
+    "welcomeAction",
+    "event"
   ],
   "eventDetails": {
     "businessAction": {
@@ -338,6 +362,17 @@
         {
           "name": "entry",
           "type": "WelcomeBusinessEntry",
+          "optional": false,
+          "rest": false
+        }
+      ]
+    },
+    "event": {
+      "signature": "(event: BubbleEvent) => void",
+      "parameters": [
+        {
+          "name": "event",
+          "type": "BubbleEvent",
           "optional": false,
           "rest": false
         }

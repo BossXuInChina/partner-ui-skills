@@ -1,6 +1,12 @@
 # Partner UI Skills
 
-独立的伙伴工作台消费与复查仓库：`partner-ui-pages` 用多 JS 项目制作离线原型（保留单 HTML 导出），`partner-ui-vue3` 面向 Vue 3 业务模块，`partner-ui-review` 复查消费页面，`design-requirement-canvas` 将设计大图、截图或原型整理为需求画布与页面生成交接（2026-11-08 由独立仓库并入，保留提交历史）。组件 API 来自 `source.lock.json` 锁定的 Workbench、Portal 和 AI UI。组件按需运行时另使用显式锁定的源码补充输入。Vue3 Skill 提供七份 Vue SFC 模板、产品模块 scaffold 和验证工程。历史交付试验对应各自的版本，当前 Skill 版本见各自的 `skill.json`。
+独立的伙伴工作台正式消费与复查仓库（基于 `@workbench/ui-vue3@0.6.0`、`huawei-partner-ai-ui@0.4.0` 二期 GenUI 适配版与 `huawei-partner-portal-ui@0.3.0` 正式消费包）：
+
+- **`partner-ui-vue3`（标准版 · 默认本地服务器）**：面向本地 IDE / CLI Agent 与产品工程仓库，唯一页面生产入口，提供 9 套 Vue 3 + TypeScript SFC 模板（含 `workbench-multipage` 多页联动模板、`portal-role-learning` 与 `ai-workspace-chat`）、零安装本地热刷新服务 `serve_sfc.mjs` 与消费级三库 Studio `serve_studio.mjs`。
+- **`partner-ui-vue3-octoagent`（OctoAgent 侧边栏专版）**：与标准版同仓单源维护，免触发词默认调用 `preview_sfc.mjs --single --check --types --verify` 产出带 `data-vue-source` 源码锚点的离线单 HTML，并输出 `<artifact type="text/link">` 在 OctoAgent 侧边栏直开；支持点选回改 `.vue` 源码、一键 `export_project.mjs` 导出完整 Vite 工程，并随附单文件 Studio（`assets/studio/studio-standalone.html`）。
+- **`partner-ui-review`**：静态契约与浏览器视觉/交互复查。
+- **`design-requirement-canvas`**：需求大图拆解与 `generation-brief.json` 交接，下游统一直连 `partner-ui-vue3`。
+- *已冻结归档*：旧 JS 原型版 `partner-ui-pages` 已移出正式消费发版清单（历史归档保留在 `delivery/`）。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -9,7 +15,7 @@ pnpm build
 pnpm test:canvas   # design-requirement-canvas：Python 单测 + DOM + 浏览器回归
 ```
 
-`build` 重新计算生成结果，发现手工修改、缺失文件或额外组件页就失败，不会悄悄覆盖。输出为 `dist/partner-ui-pages.zip`、`dist/partner-ui-vue3.zip`、`dist/partner-ui-review.zip` 和 `dist/design-requirement-canvas.zip`；canvas 不消费锁定包，按原样打包，不附 tarball 与图库；解压后的每个文件夹可独立安装，随附锁定 tarball 和共享参考。原型 Skill 自带离线运行时；维护者可在其文件夹安装依赖后运行 `pnpm build:runtime`。
+`build` 重新计算生成结果，发现手工修改、缺失文件或额外组件页就失败，不会悄悄覆盖。输出为 `dist/partner-ui-vue3.zip`、`dist/partner-ui-vue3-octoagent.zip`、`dist/partner-ui-review.zip` 和 `dist/design-requirement-canvas.zip`；`design-requirement-canvas` 不消费锁定包，按原样打包；其余三包解压后均可独立安装，随附锁定 tarball、完整契约、整页配方与三库消费级 Studio。
 
 ## 获取独立安装包
 
@@ -71,6 +77,8 @@ node scripts/emit_project.mjs ./my-demo --single
 
 维护者运行 `pnpm test:projects` 可复查模块合同、独立消费和两种 file:// 交付的完整示例旅程。模块化为有限上下文提供按需读取边界，128k Agent 多轮任务成功率尚无基准结论。
 
+使用 `@workbench/ui-vue3` 0.5.1-dev.20261126.6 及包含该改动的版本时，加载主样式后，页面根节点与普通滚动容器的原生滚动条默认继承 `WorkbenchScrollbar` 的视觉皮肤。Firefox 原生滚动条使用 `thin` 与同源颜色。
+
 ## 组件按需导出预览 · 2026-11-07
 
 在新生成的项目上启用 `--components`，消费端只需要 Node，不需要 npm install 或网络：
@@ -89,7 +97,15 @@ node scripts/emit_project.mjs ./my-demo --components --page partners
 
 ## 从包生成的 Partner UI 图库
 
-`pnpm generate` 刷新锁包参考、原型 runtime 与图库；`pnpm build` 验证漂移并打包。`pnpm gallery:serve` 在本地 HTTP 服务浏览生成的 `shared/gallery`，静态产物也随三个 Skill 放入 `assets/gallery`。图库代码只维护通用浏览器，不维护组件清单；76 个当前条目及 API 均由锁包生成。案例 controls 与公开 props 分别保存，不对未推导项编造默认预览。
+`pnpm generate` 刷新锁包参考、原型运行时和消费 Studio。`pnpm gallery:serve` 启动 HTTP Studio，安装包内可运行 `node scripts/serve_studio.mjs`。离线入口位于 `assets/studio/studio-standalone.html`，可用 Chromium 双击打开。
+
+Studio 沿用 Workbench Preview Studio `4dbf0b7d` 的四栏布局。最左栏上方切换工作台、AI、官网，再进入「基础」或「资产」。首次打开显示资产，也可用 `?mode=foundation` 直达基础规范。主题和取值方案位于最左栏底部。
+
+基础规范从锁定发布包读取。Workbench 使用 `tokens.json` 和 `icons.json`，AI UI 使用样式变量和 40 个独立 SVG，Portal 使用官网样式、Portal Profile 与实际引用的 Workbench Token 和图标。选择条目后可在检查器查看来源、复制变量名或图标名称，并核对浅色和深色取值。
+
+资产库包含 77 个 Workbench 资产、22 个 AI UI 二期与 GenUI 资产、15 个 Portal 楼层。右栏先显示预设和组件属性，画布宽度通过属性下方的下拉选择。浮层挂载在画布 iframe 内，整页预览继承编辑值、主题、取值方案和预设。离线文件复用同一份样式与脚本负载，在页内展开整页舞台。
+
+HarmonyOS Sans 使用 Workbench Studio 随附的原始字体。授权文本随 `assets/studio/FONT-LICENSE.txt` 和离线 HTML 一并分发。
 
 两包的 `components.schema.json` 原始字节由 source.lock.componentsSchemaSha256 校验。维护仓仍是组件规范源头，消费参考和图库只使用 vendor 的发布产物；源码补充仅用于可复现的组件资源编译，不扩展公开 API 或晋升资格。
 

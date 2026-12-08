@@ -1,31 +1,51 @@
 {
   "_generated": "Generated from source.lock.json and published metadata — do not edit.",
-  "entries": 95,
-  "previews": 52,
-  "initialBytes": 1418137,
-  "dynamicBytes": 5131615,
-  "totalBytes": 6549752,
-  "fileCount": 1195,
+  "entries": 114,
+  "previews": 114,
+  "compiledExamples": 52,
+  "foundation": {
+    "@workbench/ui-vue3": {
+      "tokens": 169,
+      "icons": 1205
+    },
+    "huawei-partner-ai-ui": {
+      "tokens": 434,
+      "icons": 40
+    },
+    "huawei-partner-portal-ui": {
+      "tokens": 101,
+      "icons": 4
+    }
+  },
+  "standaloneBytes": 28151718,
+  "initialBytes": 27461610,
+  "dynamicBytes": 32689552,
+  "totalBytes": 60151162,
   "runtime": {
     "version": "3.5.42",
     "vueCopies": 1,
     "coreCopies": 1,
     "domCopies": 1
   },
-  "initialScope": "Application static closure only; the default official preview auto-loads a dynamic chunk. Cold-load network bytes are measured separately.",
-  "scope": "Uncompressed emitted HTML/CSS/JS/assets before this metrics file; dynamic bytes are separate from the application static closure.",
+  "scope": "Uncompressed emitted HTML/CSS/JS/assets for three-library Consumer Studio (split server + standalone single-HTML).",
   "sources": [
     {
       "name": "@workbench/ui-vue3",
-      "version": "0.5.1-dev.20261121.1",
-      "sourceCommit": "651d5bb52c6f91471c6e2269977f854ea3ef706f",
-      "sha256": "df538467a1ebb9310196a544fdb50fd801dcce36e17cd0ebc0755479e917ed98"
+      "version": "0.6.0",
+      "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e",
+      "sha256": "65374899c2aa0b8d0036847dc983a2cf6cd072fcab2381033c477120c9613a99"
     },
     {
       "name": "huawei-partner-ai-ui",
-      "version": "0.3.1-dev.20261121.1",
-      "sourceCommit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7",
-      "sha256": "e9060f1af12a0f953f00b7b12b91ac1c0ece2c635cf0ba48ebee435be716dfd1"
+      "version": "0.4.0",
+      "sourceCommit": "0d072531307fbc82c9b37efc847d88ad752e722a",
+      "sha256": "127ed344ff18ee1274d83c8dbdf00804b0d27479797545c186660dd0b5b6a7c2"
+    },
+    {
+      "name": "huawei-partner-portal-ui",
+      "version": "0.3.0",
+      "sourceCommit": "abb1f8c3b4173f3a05f9a80065a550c146e595cc",
+      "sha256": "591935aa705415b98d9fb0603e46cccd8af4d46ede57bdb15c86d202f7061a74"
     }
   ]
 }

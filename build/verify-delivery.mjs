@@ -1,14 +1,17 @@
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const SKILLS = [
-  'partner-ui-pages',
+export const ACTIVE_SKILLS = [
   'partner-ui-vue3',
+  'partner-ui-vue3-octoagent',
   'partner-ui-review',
   'design-requirement-canvas',
 ];
+export const ARCHIVED_SKILLS = ['partner-ui-pages'];
+export const SKILLS = [...ACTIVE_SKILLS, ...ARCHIVED_SKILLS];
+
 export const hashFile = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 export function verifyDelivery(root, candidate) {
   const index = candidate ?? JSON.parse(readFileSync(resolve(root, 'index.json'), 'utf8'));
@@ -48,10 +51,13 @@ export function verifyDelivery(root, candidate) {
         throw new Error(`Invalid provenance: ${entry.file}`);
     }
   }
-  for (const skill of SKILLS)
-    for (const file of readdirSync(resolve(root, skill)))
+  for (const skill of SKILLS) {
+    const dir = resolve(root, skill);
+    if (!existsSync(dir)) continue;
+    for (const file of readdirSync(dir))
       if (file.endsWith('.zip') && !seen.has(skill + '/' + file))
         throw new Error(`Unindexed archive: ${skill}/${file}`);
+  }
   return index;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

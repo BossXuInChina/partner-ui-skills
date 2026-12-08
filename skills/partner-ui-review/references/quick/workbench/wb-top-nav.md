@@ -1,10 +1,20 @@
-<!-- Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
 
 # 顶部导航 Top Navigation — `WorkbenchTopNav`
 
-包：`@workbench/ui-vue3@0.5.1-dev.20261121.1` · commit：`651d5bb52c6f91471c6e2269977f854ea3ef706f` · dirty：false
+## 响应式布局
 
-资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+适用于 Workbench 0.5.1-dev.20261126.2 及后续版本。
+
+`alignment="centered"` 使用 1856px 最大内容宽度，`alignment="edges"` 将内容对齐左右安全边距。工作台左右各 32px，低于 768px 各 16px。
+
+工作台自动模式在 ≤1024px 收进汉堡，导航高 56px、Logo 高 24px。桌面按可用宽度显示「更多」，最窄时允许零个平铺项。右侧控件间距 8px。
+
+Portal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 <1024px 切换，紧凑 Logo 设为 22.5px。
+
+包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
+
+资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 完整资料：[`wb-top-nav`](<../../workbench/wb-top-nav.md>)。本页省略 Studio controls/cases，不省略已声明的公开 API；预览配置不是 props。
 
@@ -43,6 +53,7 @@
     "mode": {"type":"String","default":"workbench","enum":["portal","workbench"]},
     "userState": {"type":"String","default":"authenticated","enum":["guest","authenticated"]},
     "alignment": {"type":"String","default":"centered","enum":["edges","centered"]},
+    "compactMode": {"type":"String","default":"auto","enum":["auto","mobile","desktop"]},
     "brandTitle": {"type":"String","default":"伙伴工作台"},
     "activeTab": {"type":"String","default":"home"},
     "currentSite": {"type":"String","default":"partner"},

@@ -1,6 +1,6 @@
 # 活动周历 · `PortalDateStrip`
 
-来源包 `huawei-partner-portal-ui@0.3.0-dev.20261121.1`，声明文件 `package/dist-lib/portal/PortalDateStrip.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/portal/PortalDateStrip.vue.d.ts`。
 
 `import { PortalDateStrip } from 'huawei-partner-portal-ui'`
 
@@ -11,6 +11,8 @@
 | `days` | `PortalDateStripDay[]` | 是 | 未在公开类型中声明 |
 | `modelValue` | `string` | 否 | string |
 | `unit` | `string` | 否 | string |
+| `previousLabel` | `string` | 否 | string |
+| `nextLabel` | `string` | 否 | string |
 
 ## 事件
 

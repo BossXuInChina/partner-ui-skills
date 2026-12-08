@@ -1,4 +1,10 @@
-# partner-ui-pages
+# partner-ui-pages（已冻结归档 / Deprecated）
+
+> **状态说明（2026-12-07）**：随着 256KB+ 上下文全面普及与 Vue 3 SFC 零安装单 HTML 预览成熟，JS 原型版 `partner-ui-pages` 已冻结归档，不再随 `@workbench/ui-vue3@0.6.0`、`huawei-partner-ai-ui@0.4.0`、`huawei-partner-portal-ui@0.3.0` 发版。
+>
+> 请统一使用 **`partner-ui-vue3`**（标准版：默认本地服务器）或 **`partner-ui-vue3-octoagent`**（OctoAgent 专版：默认侧边栏单 HTML 直开），多屏联动原型请使用其中的 `workbench-multipage` 模板。
+
+---
 
 让 AI 助手（或人工）用伙伴工作台的两套 UI 消费包——`@workbench/ui-vue3` 与 `huawei-partner-ai-ui`——制作**双击即可打开**的 HTML 页面：新页面/演示原型、PRD 需求页，或把已有静态原型换成真实组件样式。
 

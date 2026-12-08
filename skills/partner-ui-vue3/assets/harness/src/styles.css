@@ -1,7 +1,24 @@
+/* Generated from shared/host/host-baseline.css. DO NOT EDIT. */
+/* The host supplies system or approved fonts. This package ships no font files. */
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
 body {
+  --overlay-layer: 30;
   margin: 0;
-  /* Host font mapping also reaches dialogs and popovers teleported outside the page. */
-  font-family: var(--partner-ui-host-font-family, system-ui);
+  font-family: var(
+    --partner-ui-host-font-family,
+    'HarmonyOS Sans',
+    'HarmonyOS Sans SC',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif
+  );
+  font-size: var(--wb-font-body-m-font-size);
+  font-weight: var(--wb-font-body-m-font-weight);
+  line-height: var(--wb-font-body-m-line-height);
+  letter-spacing: var(--wb-font-body-m-letter-spacing);
 }
 
 #app {

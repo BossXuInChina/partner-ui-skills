@@ -1,0 +1,54 @@
+/* Host controls keep native input semantics and the existing renderer contract. */
+.preview-control {
+  display: grid;
+  min-width: 0;
+  gap: var(--wb-spacing-component-sm);
+}
+.preview-controls__parameters {
+  display: grid;
+  gap: var(--wb-spacing-component-md);
+}
+.preview-controls .toggle-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: var(--wb-icon-size-32);
+  gap: var(--wb-spacing-component-md);
+  cursor: pointer;
+}
+.preview-controls .toggle-row input {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--wb-icon-size-32);
+  height: var(--wb-icon-size-20);
+  margin: 0;
+  border: 1px solid var(--wb-color-border);
+  border-radius: var(--wb-radius-full);
+  background: var(--wb-color-fill-default);
+  cursor: pointer;
+}
+.preview-controls .toggle-row input::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: var(--wb-icon-size-16);
+  height: var(--wb-icon-size-16);
+  border-radius: var(--wb-radius-full);
+  background: var(--wb-color-icon-secondary);
+  transform: translateY(-50%);
+}
+.preview-controls .toggle-row input:checked {
+  background: var(--wb-color-brand);
+  border-color: var(--wb-color-brand);
+}
+.preview-controls .toggle-row input:checked::before {
+  background: var(--wb-color-icon-inverse);
+  transform: translate(
+    calc(var(--wb-icon-size-32) - var(--wb-icon-size-16) - var(--wb-spacing-component-xs)),
+    -50%
+  );
+}
+.preview-controls .toggle-row input:hover:enabled {
+  border-color: var(--wb-color-border-hover);
+}

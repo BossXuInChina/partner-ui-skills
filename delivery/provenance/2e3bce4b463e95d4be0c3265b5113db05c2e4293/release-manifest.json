@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0",
+  "releasePolicy": "user-decides",
+  "source": {
+    "commit": "2e3bce4b463e95d4be0c3265b5113db05c2e4293",
+    "dirty": false
+  },
+  "sourceLock": {
+    "buildDate": "2026-12-07",
+    "sha256": "d92b2deda476e1daac5ab4c8353d0df9a30fc2fa2df3e1b2a8dca3d307326bed"
+  },
+  "packages": [
+    {
+      "name": "@workbench/ui-vue3",
+      "version": "0.6.0",
+      "sha256": "65374899c2aa0b8d0036847dc983a2cf6cd072fcab2381033c477120c9613a99",
+      "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e"
+    },
+    {
+      "name": "huawei-partner-ai-ui",
+      "version": "0.4.0",
+      "sha256": "127ed344ff18ee1274d83c8dbdf00804b0d27479797545c186660dd0b5b6a7c2",
+      "sourceCommit": "0d072531307fbc82c9b37efc847d88ad752e722a"
+    },
+    {
+      "name": "huawei-partner-portal-ui",
+      "version": "0.3.0",
+      "sha256": "591935aa705415b98d9fb0603e46cccd8af4d46ede57bdb15c86d202f7061a74",
+      "sourceCommit": "abb1f8c3b4173f3a05f9a80065a550c146e595cc"
+    }
+  ],
+  "skills": [
+    {
+      "name": "partner-ui-vue3",
+      "version": "0.3.0",
+      "file": "partner-ui-vue3-0.3.0.zip",
+      "sha256": "078bad6e496f07c46c8532ca7f9e641240175bf923238a2695fd84063926e9cc",
+      "bytes": 23214304
+    },
+    {
+      "name": "partner-ui-vue3-octoagent",
+      "version": "0.3.0",
+      "file": "partner-ui-vue3-octoagent-0.3.0.zip",
+      "sha256": "8901cc01dce7ac57ca3eea86a75f7b44d4a15a507c10809a20d496b0e049638d",
+      "bytes": 23256174
+    },
+    {
+      "name": "partner-ui-review",
+      "version": "0.2.0",
+      "file": "partner-ui-review-0.2.0.zip",
+      "sha256": "2a9c8ca8d4a2108488ca52aedd2336b1932aaaf4c0eb2c272b2c0ecd72987acd",
+      "bytes": 14835539
+    },
+    {
+      "name": "design-requirement-canvas",
+      "version": "1.1.2",
+      "file": "design-requirement-canvas-1.1.2.zip",
+      "sha256": "0d082bacd304b6c9cb2d45bcb44cd53ae754e4ee02ca1f753a061b84fd5bdb45",
+      "bytes": 111602
+    }
+  ]
+}

@@ -2,6 +2,14 @@
 
 # 页脚 Footer — `WorkbenchFooter`
 
+## 响应式布局
+
+适用于 Workbench 0.5.1-dev.20261126.2 及后续版本。
+
+`alignment="centered"` 使用 1856px 最大内容宽度，`alignment="edges"` 将内容对齐左右安全边距。工作台左右各 32px，低于 768px 各 16px。
+
+用户中心使用默认的 `centered` 简版页脚，与导航和正文同宽。
+
 资产：`wb-footer` · 类型：`component` · 资产合同版本：`1.0.0`
 
 包：`@workbench/ui-vue3@0.5.1-dev.20261121.1` · commit：`651d5bb52c6f91471c6e2269977f854ea3ef706f` · dirty：false

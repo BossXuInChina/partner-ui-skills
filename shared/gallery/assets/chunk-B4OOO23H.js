@@ -1,0 +1,1 @@
+import{$ as r,Vb as o,ba as t,q as e}from"./chunk-CTNHHRJL.js";import"./chunk-WOT6VMZA.js";var _={__name:"wb-metric-card",setup(c){let a=[{id:"partners",label:"新增伙伴（家）",value:128}];return(l,n)=>(r(),t(e(o),{title:"经营数据",layout:"row",items:a}))}};export{_ as default};

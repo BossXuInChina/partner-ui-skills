@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "huawei-partner-portal-ui",
-    "version": "0.3.0-dev.20261121.1",
-    "sourceCommit": "3f4995e3ff39527ab33113e0a12bde1f164e571f",
-    "sha256": "163e8acf0bad935462397faa8c8b1b2ab339f107bbd43393bd8a2f35e4d40cd1"
+    "version": "0.3.0",
+    "sourceCommit": "abb1f8c3b4173f3a05f9a80065a550c146e595cc",
+    "sha256": "591935aa705415b98d9fb0603e46cccd8af4d46ede57bdb15c86d202f7061a74"
   },
   "assets": [
     {
@@ -19,7 +19,7 @@
       "workbenchAsset": "wb-alert",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -133,7 +133,7 @@
       "workbenchAsset": "wb-avatar",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -200,7 +200,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -237,7 +237,7 @@
       "workbenchAsset": "wb-badge",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -289,7 +289,7 @@
       "workbenchAsset": "wb-breadcrumb",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -336,7 +336,7 @@
       "workbenchAsset": "wb-button",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -422,7 +422,7 @@
       "workbenchAsset": "wb-button-radio-group",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -493,7 +493,7 @@
       "workbenchAsset": "wb-card",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -557,7 +557,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -589,7 +589,7 @@
       "workbenchAsset": "wb-carousel",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -684,7 +684,7 @@
       "workbenchAsset": "wb-cascader",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -831,7 +831,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -901,7 +901,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1000,7 +1000,7 @@
       "workbenchAsset": "wb-certification-details",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1032,7 +1032,7 @@
       "workbenchAsset": "wb-chart",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1209,7 +1209,7 @@
       "workbenchAsset": "wb-checkbox",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1290,7 +1290,7 @@
       "workbenchAsset": "wb-collapse",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1316,7 +1316,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1377,7 +1377,7 @@
       "workbenchAsset": "wb-company-profile-shell",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1513,7 +1513,7 @@
       "workbenchAsset": "wb-content-section",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1566,7 +1566,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1750,7 +1750,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -1874,7 +1874,7 @@
       "workbenchAsset": "wb-date-picker",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2065,6 +2065,16 @@
             "type": "string",
             "required": false,
             "declaredDefaultType": "string"
+          },
+          "previousLabel": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
+          "nextLabel": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
           }
         },
         "events": [
@@ -2126,7 +2136,7 @@
       "workbenchAsset": "wb-draft-list-filter",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2191,7 +2201,7 @@
       "workbenchAsset": "wb-drawer",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2295,7 +2305,7 @@
       "workbenchAsset": "wb-dropdown",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2414,7 +2424,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2456,7 +2466,7 @@
       "workbenchAsset": "wb-empty-state",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2578,7 +2588,7 @@
       "workbenchAsset": "wb-event-calendar",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2649,7 +2659,7 @@
       "workbenchAsset": "wb-expand-card",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2704,7 +2714,7 @@
       "workbenchAsset": "wb-feedback-dialog",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2846,7 +2856,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2893,7 +2903,7 @@
       "workbenchAsset": "wb-filter-chips",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -2970,7 +2980,7 @@
       "workbenchAsset": "wb-floating-button",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3158,7 +3168,7 @@
       "workbenchAsset": "wb-followup-rows",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3218,11 +3228,16 @@
       "workbenchAsset": "wb-footer",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
         "props": {
+          "alignment": {
+            "type": "\"edges\" | \"centered\"",
+            "required": false,
+            "declaredDefaultType": null
+          },
           "copyright": {
             "type": "string",
             "required": false,
@@ -3275,7 +3290,7 @@
       "workbenchAsset": "wb-form",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3375,7 +3390,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3412,7 +3427,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3556,7 +3571,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3603,7 +3618,7 @@
       "workbenchAsset": "wb-image-upload",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3804,7 +3819,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3897,7 +3912,7 @@
       "workbenchAsset": "wb-info-list",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -3929,7 +3944,7 @@
       "workbenchAsset": "wb-information-card",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4051,7 +4066,7 @@
       "workbenchAsset": "wb-input",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4238,7 +4253,7 @@
       "workbenchAsset": "wb-link",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4324,7 +4339,7 @@
       "workbenchAsset": "wb-loading",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4366,7 +4381,7 @@
       "workbenchAsset": "wb-management-form-modal",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4435,7 +4450,7 @@
       "workbenchAsset": "wb-media-card",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4607,7 +4622,7 @@
       "workbenchAsset": "wb-message",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4751,7 +4766,7 @@
       "workbenchAsset": "wb-metric-card",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4872,7 +4887,7 @@
       "workbenchAsset": "wb-modal",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -4990,7 +5005,7 @@
       "workbenchAsset": "wb-more-action",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5032,7 +5047,7 @@
       "workbenchAsset": "wb-nested-confirmation",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5130,7 +5145,7 @@
       "workbenchAsset": "wb-notification",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5186,7 +5201,7 @@
       "workbenchAsset": "wb-number-count",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5302,7 +5317,7 @@
       "workbenchAsset": "wb-pagination",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5411,7 +5426,7 @@
       "workbenchAsset": "wb-pedestal-icon",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5448,7 +5463,7 @@
       "workbenchAsset": "wb-policy-links",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5485,7 +5500,7 @@
       "workbenchAsset": "wb-popconfirm",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5619,7 +5634,7 @@
       "workbenchAsset": "wb-popover",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5685,7 +5700,7 @@
       "workbenchAsset": "wb-quick-app-card",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5831,7 +5846,7 @@
       "workbenchAsset": "wb-radio",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -5908,7 +5923,7 @@
       "workbenchAsset": "wb-rating",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6000,7 +6015,7 @@
       "workbenchAsset": "wb-readonly-fields",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6072,7 +6087,7 @@
       "workbenchAsset": "wb-record-card",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6227,7 +6242,7 @@
       "workbenchAsset": "wb-record-workspace",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6301,7 +6316,7 @@
       "workbenchAsset": "wb-scrollbar",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6358,7 +6373,7 @@
       "workbenchAsset": "wb-search",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6650,7 +6665,7 @@
       "workbenchAsset": "wb-sectioned-editor",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6677,7 +6692,7 @@
       "workbenchAsset": "wb-select",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6759,7 +6774,7 @@
       "workbenchAsset": "wb-side-navigation",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -6930,6 +6945,16 @@
             "required": true,
             "declaredDefaultType": null
           },
+          "compactMode": {
+            "type": "\"auto\" | \"mobile\" | \"desktop\"",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
+          "scrollKey": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
           "activeTab": {
             "type": "string",
             "required": false,
@@ -6978,12 +7003,20 @@
         },
         "events": [
           {
+            "name": "search",
+            "signature": "() => any"
+          },
+          {
             "name": "select-user-action",
             "signature": "(value: string) => any"
           },
           {
             "name": "navigate",
             "signature": "(entry: unknown) => any"
+          },
+          {
+            "name": "select-language",
+            "signature": "() => any"
           },
           {
             "name": "login",
@@ -6997,7 +7030,7 @@
         "slots": [
           {
             "name": "default",
-            "signature": "(props: typeof __VLS_11) => any"
+            "signature": "(props: typeof __VLS_21) => any"
           }
         ]
       }
@@ -7014,7 +7047,7 @@
       "workbenchAsset": "wb-skeleton",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7061,7 +7094,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7098,7 +7131,7 @@
       "workbenchAsset": "wb-slider",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7285,7 +7318,7 @@
       "workbenchAsset": "wb-static-fields",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7332,7 +7365,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7369,7 +7402,7 @@
       "workbenchAsset": "wb-steps",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7513,7 +7546,7 @@
       "workbenchAsset": "wb-switch",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7590,7 +7623,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7632,7 +7665,7 @@
       "workbenchAsset": "wb-table",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -7981,7 +8014,7 @@
       "workbenchAsset": "wb-table-actions-selection",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8167,7 +8200,7 @@
       "workbenchAsset": "wb-tabs",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8270,7 +8303,7 @@
       "workbenchAsset": "wb-tabs-header",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8327,7 +8360,7 @@
       "workbenchAsset": "wb-tag",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8442,7 +8475,7 @@
       "workbenchAsset": "wb-time-picker",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8567,7 +8600,7 @@
       "workbenchAsset": "wb-timeline",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8630,7 +8663,7 @@
       "workbenchAsset": "wb-tooltip",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8701,7 +8734,7 @@
       "workbenchAsset": "wb-top-nav",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8718,6 +8751,11 @@
           },
           "alignment": {
             "type": "\"edges\" | \"centered\"",
+            "required": false,
+            "declaredDefaultType": null
+          },
+          "compactMode": {
+            "type": "\"auto\" | \"mobile\" | \"desktop\"",
             "required": false,
             "declaredDefaultType": null
           },
@@ -8893,7 +8931,7 @@
       "workbenchAsset": "wb-transaction-stage-progress",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -8959,7 +8997,7 @@
       "workbenchAsset": "wb-transfer",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -9110,7 +9148,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -9228,7 +9266,7 @@
       "workbenchAsset": "wb-tree",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -9455,7 +9493,7 @@
       "workbenchAsset": "wb-upload",
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -9666,7 +9704,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {
@@ -9768,7 +9806,7 @@
       "workbenchAsset": null,
       "apiSource": {
         "moduleName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
+        "version": "0.6.0",
         "declaration": "package/dist/index.d.ts"
       },
       "api": {

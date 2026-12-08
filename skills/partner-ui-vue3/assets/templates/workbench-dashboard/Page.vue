@@ -52,6 +52,13 @@ const {
   onNavigate,
 } = usePage(props.api);
 const a11y = (label: string): Pick<HTMLAttributes, 'aria-label'> => ({ 'aria-label': label });
+const metricIconMap = Object.freeze({
+  __proto__: null,
+  'pedestal/circle/high/flow/48': 'pedestal/circle/high/flow/48',
+  'pedestal/circle/high/collect-files/48': 'pedestal/circle/high/collect-files/48',
+  'pedestal/circle/high/project/48': 'pedestal/circle/high/project/48',
+  'pedestal/rounded-square/high/completed/48': 'pedestal/rounded-square/high/completed/48',
+}) as Readonly<Record<string, string | null | undefined>>;
 
 import { copy } from './locale/zh-CN';
 </script>
@@ -130,7 +137,8 @@ import { copy } from './locale/zh-CN';
               @action="onCardAction"
             >
               <template #icon="{ item }"
-                ><WorkbenchPedestalIcon :name="metricIcon(item)"
+                ><WorkbenchPedestalIcon
+                  :name="metricIconMap[metricIcon(item)] ?? 'pedestal/circle/high/flow/48'"
               /></template>
             </WorkbenchMetricCard>
 

@@ -24,24 +24,74 @@ const aiPackage = 'huawei-partner-ai-ui';
 const portalPackage = 'huawei-partner-portal-ui';
 const portalTemplate = 'portal-role-learning';
 export const FEATURE_TEMPLATES = Object.freeze({
-  blank: { api: 'BlankApi', operations: ['primary'] },
+  blank: {
+    api: 'BlankApi',
+    operations: ['primary'],
+    mock: ['mocks/api.ts', 'makeBlankMockApi'],
+    skeletonRequired: [
+      'WorkbenchTopNav',
+      'WorkbenchBreadcrumb',
+      'WorkbenchButton',
+      'WorkbenchFooter',
+    ],
+  },
   'workbench-list': {
     api: 'WorkbenchListApi',
     operations: ['load', 'create', 'renew', 'terminate', 'exportRows', 'openDetail'],
+    mock: ['mocks/index.ts', 'createMockListApi'],
+    skeletonRequired: [
+      'WorkbenchTopNav',
+      'WorkbenchDraftListFilter',
+      'WorkbenchTable',
+      'WorkbenchFooter',
+    ],
   },
   'workbench-detail': {
     api: 'WorkbenchDetailApi',
     operations: ['load', 'save', 'renew', 'copy', 'exportPdf'],
+    mock: ['mocks/index.ts', 'createMockDetailApi'],
+    skeletonRequired: [
+      'WorkbenchTopNav',
+      'WorkbenchBreadcrumb',
+      'WorkbenchForm',
+      'WorkbenchTabs',
+      'WorkbenchFooter',
+    ],
   },
   'workbench-dashboard': {
     api: 'WorkbenchDashboardApi',
     operations: ['load', 'perform'],
+    mock: ['mocks/index.ts', 'createMockDashboardApi'],
+    skeletonRequired: [
+      'WorkbenchTopNav',
+      'WorkbenchMetricCard',
+      'WorkspaceSmartCard',
+      'WorkbenchFooter',
+    ],
   },
-  [portalTemplate]: { api: 'PortalRoleLearningApi', operations: ['loadRole'] },
+  [portalTemplate]: {
+    api: 'PortalRoleLearningApi',
+    operations: ['loadRole'],
+    mock: ['mocks/api.ts', 'createPortalRoleLearningMockApi'],
+    skeletonRequired: ['PortalHeader', 'PortalFooter'],
+  },
+  'workbench-multipage': {
+    api: 'MultipageWorkspaceApi',
+    operations: ['listItems', 'getDetail', 'updateStatus', 'loadMetrics', 'stream'],
+    mock: ['mocks/index.ts', 'createMultipageMockApi'],
+    skeletonRequired: [
+      'WorkbenchTopNav',
+      'WorkbenchTable',
+      'WorkbenchDrawer',
+      'WorkbenchFooter',
+    ],
+  },
   'ai-chat': {
     api: 'AiChatApi',
     operations: ['stream', 'navigate'],
     storage: 'ChatHistoryStorage',
+    mock: ['mocks/index.ts', 'makeAiChatMockApi'],
+    skeletonRequired: ['WorkbenchTopNav', 'WorkbenchBreadcrumb', 'ChatPanel'],
   },
   'ai-assistant-workspace': {
     api: 'AssistantWorkspaceApi',
@@ -55,8 +105,44 @@ export const FEATURE_TEMPLATES = Object.freeze({
       'navigate',
     ],
     storage: 'WorkspaceHistoryStorage',
+    hostShell: true,
+    mock: ['mocks/index.ts', 'makeWorkspaceMockApi'],
+    skeletonRequired: [
+      'WorkbenchTopNav',
+      'WorkbenchScrollbar',
+      'WorkbenchFooter',
+      'AssistantHostLayout',
+      'WorkbenchBreadcrumb',
+      'WorkspaceSmartCard',
+      'WorkbenchButtonRadioGroup',
+      'WorkbenchTable',
+      'WorkbenchTag',
+      'WorkbenchButton',
+      'AgreementAssistantPanel',
+    ],
+  },
+  'ai-workspace-chat': {
+    api: 'WorkspaceChatApi',
+    storage: 'WorkspaceChatHistoryStorage',
+    hostShell: true,
+    operations: ['load', 'stream', 'navigate', 'executeAction'],
+    mock: ['mocks/index.ts', 'makeWorkspaceChatMockApi'],
+    skeletonRequired: [
+      'WorkbenchTopNav',
+      'WorkbenchScrollbar',
+      'WorkbenchFooter',
+      'AssistantHostLayout',
+      'WorkbenchBreadcrumb',
+      'WorkspaceSmartCard',
+      'WorkbenchButtonRadioGroup',
+      'WorkbenchTable',
+      'WorkbenchTag',
+      'WorkbenchButton',
+      'ChatPanel',
+    ],
   },
 });
+const featurePreviewEntry = 'preview-entry/dev-entry.ts';
 const normalize = (file) => file.replaceAll('\\', '/');
 const inside = (root, file) => {
   const path = relative(root, file);
@@ -100,8 +186,8 @@ function readFeatureSkillVersion(skillRoot) {
   } catch {
     throw new Error('FEATURE_SKILL_DECLARATION_INVALID: skill.json must contain valid JSON');
   }
-  if (declaration?.name !== 'partner-ui-vue3')
-    throw new Error('FEATURE_SKILL_NAME_INVALID: expected partner-ui-vue3');
+  if (!['partner-ui-vue3', 'partner-ui-vue3-octoagent'].includes(declaration?.name))
+    throw new Error('FEATURE_SKILL_NAME_INVALID: expected partner-ui-vue3 or partner-ui-vue3-octoagent');
   // SemVer 2.0.0: numeric identifiers have no leading zeroes; build metadata may.
   const semver =
     /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
@@ -301,6 +387,8 @@ function draftDelivery(name, template, identity, files, skillVersion, standalone
     skillVersion: skillVersion.version,
     generatedAt: new Date().toISOString(),
     template,
+    previewEntry: featurePreviewEntry,
+    skeleton: { required: [...(FEATURE_TEMPLATES[template].skeletonRequired ?? [])], waived: [] },
     packages: identity.packages.map((entry) => {
       const copy = { ...entry };
       delete copy.peerVue;
@@ -311,6 +399,7 @@ function draftDelivery(name, template, identity, files, skillVersion, standalone
         identity.packages.map((entry) => [entry.name, entry.peerVue]),
       ),
       requested: standalone ? standalone.vue : '3.5.13',
+      toolchainVerified: identity.lock.vue ?? '3.5.42',
       resolved: null,
       singleInstance: null,
     },
@@ -378,10 +467,13 @@ function integrationNotes(name, template, identity, standalone) {
   }
   const ai = !!FEATURE_TEMPLATES[template].storage;
   const list = template === 'workbench-list';
+  const hostShell = FEATURE_TEMPLATES[template].hostShell;
   const listNotes = list
     ? `\n\n协议列表默认渲染自己的导航与页脚。已有工作台宿主用 \`createFeatureRoutes(api, { shell: 'host' })\`；直接组合时传 \`<Page :api="api" shell="host" />\`。由宿主提供内容区、滚动和唯一页脚。协议管理、30 天到期及最终客户字段的接入见 [协议列表说明](pages/workbench-list/README.md)。`
-    : '';
-  return `# ${name} 接入起点\n\n此目录未安装依赖、未改宿主配置，所有检查均未运行。工具脚本可在Node22.12执行；附带pnpm11.22验证工程实际需要Node22.13+，产品遵循自身工具链约定。按宿主已有 router/store/transport/i18n/测试约定接入；API 契约在 pages/${template}/api.ts，当前为 assumed。真实 URL/鉴权/decoder/幂等与权限由宿主实现并注入，不能直接使用 harness 的验证端点。\n\n## 文件与路由\n\n从本模块 index.ts 导入 createFeatureRoutes(api${ai || list ? ', options?' : ''})，把返回记录接入宿主 router；Page 按需加载，路由为 /${name}。Page 可通过 loadFeaturePage() 动态加载后直接组合使用。不要静态导入整个 AI 页面来替代懒路由。${listNotes}\n\n已复制所选模板的源码、单测和 mocks，仅递归复制实际需要的 scaffold。@scaffold 引用已改成模块内相对路径，不要求宿主增加或覆盖同名全局 alias。feature-dom.d.ts 仅声明标准 data-* DOM 属性；确保宿主 tsconfig 包含本目录。生产入口不导入 mocks 或测试；测试数据必须明确启用，产品构建需保留等价 mock guard。\n\nindex.ts 引入 styles/layout.css。应用入口各导入一次 ${ai || template === 'workbench-dashboard' ? 'Workbench CSS、TinyRobot 公开样式、AI UI CSS，保持此顺序' : 'Workbench CSS'}；需要 AI 的实际调用顺序参见 Skill integration.md。字体由宿主通过 --partner-ui-host-font-family 提供，功能无字体。${ai ? `\nAI Page 的 API 与 historyNamespace 均必填；routes factory 默认给 partner-feature-${name}，多账号/租户应由宿主再隔离。storage 默认不注入，workspace persistHistory 默认 false，不自动访问 localStorage。真实续传能力只有后端支持后才接入。` : ''}\n\n## 依赖与来源\n\n依赖安装位置由宿主确定，工具不会执行安装。以下 tarball 来自原 Skill 的 vendor/，未复制进本功能：\n\n${identity.packages.map((entry) => `- ${entry.name}@${entry.version}: file:<Skill根>/${entry.source.file}; SHA-256 ${entry.source.sha256}`).join('\n')}\n\nVue 目标3.5.13；router使用宿主的vue-router 4，Vue peer范围见delivery.json。直接使用TinyRobot组件/类型的功能须在产品声明@opentiny/tiny-robot@0.5.1；当前scaffold关闭按钮使用其公开TrActionButton。不要依赖传递依赖恰好可解析。API/测试按实际消费还需要Vue、Vitest、@vue/test-utils和宿主现有SFC构建工具。\n\n交付草稿的 source.file 按原 Skill 锁根解析（scope=skill-lock），不声称本目录已经包含或安装tarball。宿主vendor并安装后更新真实位置、resolved Vue和单实例证据。\n\n## 验证后更新清单\n\n用宿主实际命令完成类型、Lint、规则、单测、构建及headless smoke；check_vue.mjs可对本目录运行。先确认业务加载/空/错误/取消/防重/显式重试和键盘路径。\n\n若沿用附带routeChunkReport，在验证工程副本配置实际位置，例如 routes:[{route:'/${name}',file:'src/features/${name}/pages/${template}/Page.vue',business:${!ai}}]；不要保留默认六路归因来验证单个模块。插件不在本次生成物中复制。\n\n记录实际路由静态/动态/共享闭包与TinyRobot位置，再把delivery.json的not-run/null改为真实结果；当前API、平台、视觉对照与生产资格均未验证。DELIVERY.md须从更新后的delivery.json重新生成，保持一致。\n`;
+    : hostShell
+      ? `\n\n模板默认启用独立宿主。已有工作台用 \`createFeatureRoutes(api, { shell: 'host' })\`，由外部宿主提供滚动、导航和页脚。布局变量与历史注入说明见 [模板说明](pages/${template}/README.md)。`
+      : '';
+  return `# ${name} 接入起点\n\n此目录未安装依赖、未改宿主配置，所有检查均未运行。工具脚本可在Node22.12执行；附带pnpm11.22验证工程实际需要Node22.13+，产品遵循自身工具链约定。按宿主已有 router/store/transport/i18n/测试约定接入；API 契约在 pages/${template}/api.ts，当前为 assumed。真实 URL/鉴权/decoder/幂等与权限由宿主实现并注入，不能直接使用 harness 的验证端点。\n\n## 文件与路由\n\n从本模块 index.ts 导入 createFeatureRoutes(api${ai || list ? ', options?' : ''})，把返回记录接入宿主 router；Page 按需加载，路由为 /${name}。Page 可通过 loadFeaturePage() 动态加载后直接组合使用。不要静态导入整个 AI 页面来替代懒路由。${listNotes}\n\n已复制所选模板的源码、单测和 mocks，仅递归复制实际需要的 scaffold。@scaffold 引用已改成模块内相对路径，不要求宿主增加或覆盖同名全局 alias。feature-dom.d.ts 仅声明标准 data-* DOM 属性；确保宿主 tsconfig 包含本目录。生产入口不导入 mocks 或测试。离线预览入口为 preview-entry/dev-entry.ts，其中显式注入 mock API。\n\nindex.ts 引入 styles/layout.css。应用入口各导入一次 ${ai || template === 'workbench-dashboard' ? 'Workbench CSS、TinyRobot 公开样式、AI UI CSS，保持此顺序' : 'Workbench CSS'}；需要 AI 的实际调用顺序参见 Skill integration.md。字体由宿主通过 --partner-ui-host-font-family 提供，功能无字体。${ai ? `\nAI Page 的 API 与 historyNamespace 均必填；routes factory 默认给 partner-feature-${name}，多账号/租户应由宿主再隔离。storage 默认不注入，workspace persistHistory 默认 false，不自动访问 localStorage。真实续传能力只有后端支持后才接入。` : ''}\n\n## 依赖与来源\n\n依赖安装位置由宿主确定，工具不会执行安装。以下 tarball 来自原 Skill 的 vendor/，未复制进本功能：\n\n${identity.packages.map((entry) => `- ${entry.name}@${entry.version}: file:<Skill根>/${entry.source.file}; SHA-256 ${entry.source.sha256}`).join('\n')}\n\nVue 目标3.5.13；router使用宿主的vue-router 4，Vue peer范围见delivery.json。直接使用TinyRobot组件/类型的功能须在产品声明@opentiny/tiny-robot@0.5.1；当前scaffold关闭按钮使用其公开TrActionButton。不要依赖传递依赖恰好可解析。API/测试按实际消费还需要Vue、Vitest、@vue/test-utils和宿主现有SFC构建工具。\n\n交付草稿的 source.file 按原 Skill 锁根解析（scope=skill-lock），不声称本目录已经包含或安装tarball。宿主vendor并安装后更新真实位置、resolved Vue和单实例证据。\n\n## 验证后更新清单\n\n用宿主实际命令完成类型、Lint、规则、单测、构建及headless smoke；check_vue.mjs可对本目录运行。先确认业务加载/空/错误/取消/防重/显式重试和键盘路径。\n\n若沿用附带routeChunkReport，在验证工程副本配置实际位置，例如 routes:[{route:'/${name}',file:'src/features/${name}/pages/${template}/Page.vue',business:${!ai}}]；不要保留默认六路归因来验证单个模块。插件不在本次生成物中复制。\n\n记录实际路由静态/动态/共享闭包与TinyRobot位置，再把delivery.json的not-run/null改为真实结果；当前API、平台、视觉对照与生产资格均未验证。DELIVERY.md须从更新后的delivery.json重新生成，保持一致。\n`;
 }
 function addPortalDemo(files, sourceRoot, identity, name) {
   const root = resolve(sourceRoot, 'assets/portal-demo');
@@ -504,12 +596,12 @@ export function createFeature({
       ? "import type { WorkbenchListShell } from './pages/workbench-list/types';\n"
       : '';
   const optionsType = definition.storage
-    ? `, options: { historyNamespace?: string; storage?: ${definition.storage}${template === 'ai-assistant-workspace' ? '; persistHistory?: boolean' : ''} } = {}`
+    ? `, options: { historyNamespace?: string; storage?: ${definition.storage}${definition.hostShell ? "; persistHistory?: boolean; shell?: 'standalone' | 'host'" : ''} } = {}`
     : list
       ? ', options: { shell?: WorkbenchListShell } = {}'
       : '';
   const extraProps = definition.storage
-    ? `, historyNamespace: options.historyNamespace ?? 'partner-feature-${name}', ...(options.storage ? { storage: options.storage } : {})${template === 'ai-assistant-workspace' ? ', persistHistory: options.persistHistory ?? false' : ''}`
+    ? `, historyNamespace: options.historyNamespace ?? 'partner-feature-${name}', ...(options.storage ? { storage: options.storage } : {})${definition.hostShell ? ', persistHistory: options.persistHistory ?? false, ...(options.shell ? { shell: options.shell } : {})' : ''}`
     : list
       ? ', ...(options.shell ? { shell: options.shell } : {})'
       : '';
@@ -522,11 +614,33 @@ export function createFeature({
     `import './styles/layout.css';\nexport { createFeatureRoutes } from './routes';\nexport type { ${definition.api} } from './pages/${template}/api';\nexport const loadFeaturePage = () => import('./pages/${template}/Page.vue');\n`,
   );
   const demo = standalone ? addPortalDemo(files, sourceRoot, identity, name) : null;
+  if (definition.mock) {
+    const [mockFile, mockFactory] = definition.mock;
+    if (!files.has(`pages/${template}/${mockFile}`)) throw new Error('FEATURE_TEMPLATE_MOCK_MISSING');
+    files.set(
+      featurePreviewEntry,
+      `import { createApp, h, Suspense } from 'vue';
+import { createRouter, createWebHashHistory, RouterView } from 'vue-router';
+import { createFeatureRoutes } from '../index';
+import { ${mockFactory} } from '../pages/${template}/${mockFile.replace(/\.ts$/, '')}';
+
+const routes = createFeatureRoutes(${mockFactory}());
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes: [{ path: '/', redirect: '/${name}' }, ...routes],
+});
+const app = createApp({ render: () => h(Suspense, null, { default: () => h(RouterView) }) });
+app.use(router);
+await router.isReady();
+app.mount('#app');
+`,
+    );
+  }
   const manifest = draftDelivery(name, template, identity, files, skillVersion, demo);
   files.set('delivery.json', JSON.stringify(manifest, null, 2) + '\n');
   files.set('DELIVERY.md', renderFeatureDelivery(manifest));
   files.set('INTEGRATION.md', integrationNotes(name, template, identity, demo));
-  if (list || template === portalTemplate)
+  if (list || template === portalTemplate || template === 'workbench-multipage' || definition.hostShell)
     files.set(
       `pages/${template}/README.md`,
       readFileSync(resolve(templateRoot, 'README.md'), 'utf8'),
@@ -602,10 +716,14 @@ function main(args) {
   }
   const result = createFeature(options);
   if (options.json) console.log(JSON.stringify(result, null, 2));
-  else
+  else {
     console.log(
       `Created ${result.directory} from ${result.template}: ${result.files.length} files. Read INTEGRATION.md; delivery checks are not-run.`,
     );
+    console.log(
+      'NEXT: node "<skill-scripts>/check_vue.mjs" "<dir>" && node "<skill-scripts>/preview_sfc.mjs" --dir "<dir>" --out "<preview-dir>" --check',
+    );
+  }
 }
 if (
   process.argv[1] &&

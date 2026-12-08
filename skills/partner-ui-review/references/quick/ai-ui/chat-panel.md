@@ -1,8 +1,8 @@
-<!-- Generated from huawei-partner-ai-ui@0.3.1-dev.20261121.1 (9e1e87e9e8e8230e7330f1edaf29b3e74081cba7) — do not edit. -->
+<!-- Generated from huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit. -->
 
 # 面板 · 侧栏、悬浮与全屏 — `ChatPanel`
 
-包：`huawei-partner-ai-ui@0.3.1-dev.20261121.1` · commit：`9e1e87e9e8e8230e7330f1edaf29b3e74081cba7` · dirty：false
+包：`huawei-partner-ai-ui@0.4.0` · commit：`0d072531307fbc82c9b37efc847d88ad752e722a` · dirty：false
 
 资格（包内声明）：channel=unknown；stableEligible=unknown；targetProductionEligible=unknown。元数据和示例不授予发布或生产批准。
 
@@ -37,16 +37,19 @@
   "props": {
     "icons": {"type":"AiIconMap","required":false,"default":{"kind":"undefined"},"resolvedType":"Partial<Record<AiIconName, Component | AiIconDefinition>>"},
     "windowMode": {"type":"ChatWindowMode","required":false,"default":{"kind":"undefined"},"resolvedType":"'sidebar' | 'floating'"},
+    "sidebarBehavior": {"type":"ChatSidebarBehavior","required":false,"default":{"kind":"undefined"},"resolvedType":"'push' | 'overlay'"},
     "fullscreen": {"type":"boolean","required":false,"default":{"kind":"undefined"}},
     "messages": {"type":"UIMessage[]","required":true,"default":{"kind":"undefined"}},
     "processing": {"type":"boolean","required":true,"default":{"kind":"undefined"}},
     "continuationAvailable": {"type":"boolean","required":false,"default":{"kind":"literal","value":false}},
     "error": {"type":"string","required":true,"default":{"kind":"undefined"}},
+    "announcement": {"type":"AiNoticeProps","required":false,"default":{"kind":"undefined"}},
     "aborted": {"type":"boolean","required":true,"default":{"kind":"undefined"}},
     "renderers": {"type":"BubbleContentRendererMatch[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "avatarSrc": {"type":"string","required":false,"default":{"kind":"expression","source":"assistantAvatar"}},
     "toolbarActions": {"type":"ChatToolbarAction[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "modeOptions": {"type":"ComposerModeOption[]","required":false,"default":{"kind":"factory","source":"() => []"}},
+    "skillOptions": {"type":"ComposerSkillOption[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "welcomeEntries": {"type":"WelcomeBusinessEntry[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "suggestionPills": {"type":"ChatSuggestionPill[]","required":false,"default":{"kind":"factory","source":"() => []"}},
     "messagePrompts": {"type":"MessagePromptsResolver","required":false,"default":{"kind":"undefined"},"resolvedType":"(message: UIMessage) => ChatSuggestion[]"},

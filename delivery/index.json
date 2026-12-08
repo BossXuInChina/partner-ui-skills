@@ -20,6 +20,15 @@
       "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
     },
     {
+      "skill": "design-requirement-canvas",
+      "version": "1.1.2",
+      "file": "design-requirement-canvas/design-requirement-canvas-1.1.2.zip",
+      "bytes": 111602,
+      "sha256": "0d082bacd304b6c9cb2d45bcb44cd53ae754e4ee02ca1f753a061b84fd5bdb45",
+      "origin": "packaged-build",
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+    },
+    {
       "skill": "partner-ui-pages",
       "version": "0.1.0",
       "file": "partner-ui-pages/partner-ui-pages-0.1.0.zip",
@@ -149,6 +158,96 @@
       "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
     },
     {
+      "skill": "partner-ui-review",
+      "version": "0.2.0",
+      "file": "partner-ui-review/partner-ui-review-0.2.0.zip",
+      "bytes": 14835539,
+      "sha256": "2a9c8ca8d4a2108488ca52aedd2336b1932aaaf4c0eb2c272b2c0ecd72987acd",
+      "origin": "packaged-build",
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-review",
+      "version": "0.2.1",
+      "file": "partner-ui-review/partner-ui-review-0.2.1.zip",
+      "bytes": 46561984,
+      "sha256": "0990d6275df8686899654d5f7142773d90168163eb9082e601ec4550eb26ab5f",
+      "origin": "packaged-build",
+      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-review",
+      "version": "0.2.2",
+      "file": "partner-ui-review/partner-ui-review-0.2.2.zip",
+      "bytes": 46764902,
+      "sha256": "808affd50bd76d0da3bc42e35e052e25b3b96cd5508a271ed6740b21da4cafe7",
+      "origin": "packaged-build",
+      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-review",
+      "version": "0.2.3",
+      "file": "partner-ui-review/partner-ui-review-0.2.3.zip",
+      "bytes": 47973478,
+      "sha256": "5ba819ef31f05eb2a0cdd4e63a9a0fca186d67233471918abb3418f04fd67d87",
+      "origin": "packaged-build",
+      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-review",
+      "version": "0.2.4",
+      "file": "partner-ui-review/partner-ui-review-0.2.4.zip",
+      "bytes": 47971004,
+      "sha256": "aef9664f291990043977bc752fb726afacdec03b7b91a40f0074b9990d15d69a",
+      "origin": "packaged-build",
+      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3-octoagent",
+      "version": "0.3.0",
+      "file": "partner-ui-vue3-octoagent/partner-ui-vue3-octoagent-0.3.0.zip",
+      "bytes": 23256174,
+      "sha256": "8901cc01dce7ac57ca3eea86a75f7b44d4a15a507c10809a20d496b0e049638d",
+      "origin": "packaged-build",
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3-octoagent",
+      "version": "0.3.1",
+      "file": "partner-ui-vue3-octoagent/partner-ui-vue3-octoagent-0.3.1.zip",
+      "bytes": 54982796,
+      "sha256": "fef398db7421647c65980a3345cad44730f11c624a5833daa637cad361ca5106",
+      "origin": "packaged-build",
+      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3-octoagent",
+      "version": "0.3.2",
+      "file": "partner-ui-vue3-octoagent/partner-ui-vue3-octoagent-0.3.2.zip",
+      "bytes": 55185745,
+      "sha256": "9edecc1781e0f3bf5887d9bfd2c9772b324bb6e50faefa43c9f5e930591475c5",
+      "origin": "packaged-build",
+      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3-octoagent",
+      "version": "0.3.3",
+      "file": "partner-ui-vue3-octoagent/partner-ui-vue3-octoagent-0.3.3.zip",
+      "bytes": 56394273,
+      "sha256": "6b84ef5c2586b6707225150981182ae411572342ad375f7c80284184a0ecf5a8",
+      "origin": "packaged-build",
+      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3-octoagent",
+      "version": "0.3.4",
+      "file": "partner-ui-vue3-octoagent/partner-ui-vue3-octoagent-0.3.4.zip",
+      "bytes": 56391799,
+      "sha256": "788468298a61b3f602b3d5e64880326c98b8ad1e77e14ffb494f4c32ead7f89b",
+      "origin": "packaged-build",
+      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json"
+    },
+    {
       "skill": "partner-ui-vue3",
       "version": "0.1.0",
       "file": "partner-ui-vue3/partner-ui-vue3-0.1.0.zip",
@@ -199,6 +298,51 @@
       "sha256": "75a8952d50bfd3f5e899b69fd845973c08e6f7f5e63c8f917347dd3215332147",
       "origin": "validated-build",
       "provenance": "provenance/989378226122bedcf01a491b5cdb1e9c95405771/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3",
+      "version": "0.3.0",
+      "file": "partner-ui-vue3/partner-ui-vue3-0.3.0.zip",
+      "bytes": 23214304,
+      "sha256": "078bad6e496f07c46c8532ca7f9e641240175bf923238a2695fd84063926e9cc",
+      "origin": "packaged-build",
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3",
+      "version": "0.3.1",
+      "file": "partner-ui-vue3/partner-ui-vue3-0.3.1.zip",
+      "bytes": 54940706,
+      "sha256": "e858ae29db4015ba5162b452be78df5c33494dc9518241e6cd51331986a3b07e",
+      "origin": "packaged-build",
+      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3",
+      "version": "0.3.2",
+      "file": "partner-ui-vue3/partner-ui-vue3-0.3.2.zip",
+      "bytes": 55143614,
+      "sha256": "76aad287afaf1b70f32ced9fd86bba29fb158d5e923fe74d4c8103eb947f19c6",
+      "origin": "packaged-build",
+      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3",
+      "version": "0.3.3",
+      "file": "partner-ui-vue3/partner-ui-vue3-0.3.3.zip",
+      "bytes": 56352201,
+      "sha256": "43a7d3b44bf96300133c8610d98664224b5081c85b0e7ccf51a7122278acb8dc",
+      "origin": "packaged-build",
+      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json"
+    },
+    {
+      "skill": "partner-ui-vue3",
+      "version": "0.3.4",
+      "file": "partner-ui-vue3/partner-ui-vue3-0.3.4.zip",
+      "bytes": 56349729,
+      "sha256": "357cb951cc364061d9004cbf3412a92647e28f81450c78138763f26c869352c1",
+      "origin": "packaged-build",
+      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json"
     }
   ]
 }

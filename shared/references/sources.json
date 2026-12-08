@@ -1,5 +1,5 @@
 {
-  "_generated": "Generated from @workbench/ui-vue3@0.5.1-dev.20261121.1 (651d5bb52c6f91471c6e2269977f854ea3ef706f); huawei-partner-ai-ui@0.3.1-dev.20261121.1 (9e1e87e9e8e8230e7330f1edaf29b3e74081cba7) — do not edit.",
+  "_generated": "Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e); huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit.",
   "schemaVersion": "1.0",
   "studioBaseURLs": {
     "@workbench/ui-vue3": "http://localhost:4173",
@@ -8,9 +8,9 @@
   "packages": [
     {
       "name": "@workbench/ui-vue3",
-      "version": "0.5.1-dev.20261121.1",
-      "sourceCommit": "651d5bb52c6f91471c6e2269977f854ea3ef706f",
-      "sha256": "df538467a1ebb9310196a544fdb50fd801dcce36e17cd0ebc0755479e917ed98",
+      "version": "0.6.0",
+      "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e",
+      "sha256": "65374899c2aa0b8d0036847dc983a2cf6cd072fcab2381033c477120c9613a99",
       "metadata": [
         "components",
         "icons",
@@ -21,12 +21,12 @@
       "qualification": {
         "schemaVersion": "1.0",
         "packageName": "@workbench/ui-vue3",
-        "version": "0.5.1-dev.20261121.1",
-        "sourceCommit": "651d5bb52c6f91471c6e2269977f854ea3ef706f",
+        "version": "0.6.0",
+        "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e",
         "sourceHasLocalChanges": false,
-        "channel": "development",
+        "channel": "stable",
         "developmentEligible": true,
-        "stableEligible": false,
+        "stableEligible": true,
         "targetProductionEligible": false,
         "assetIds": [
           "wb-alert",
@@ -112,9 +112,9 @@
     },
     {
       "name": "huawei-partner-ai-ui",
-      "version": "0.3.1-dev.20261121.1",
-      "sourceCommit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7",
-      "sha256": "e9060f1af12a0f953f00b7b12b91ac1c0ece2c635cf0ba48ebee435be716dfd1",
+      "version": "0.4.0",
+      "sourceCommit": "0d072531307fbc82c9b37efc847d88ad752e722a",
+      "sha256": "127ed344ff18ee1274d83c8dbdf00804b0d27479797545c186660dd0b5b6a7c2",
       "metadata": [
         "components",
         "release"
@@ -122,8 +122,8 @@
       "qualification": {
         "schemaVersion": "1.0",
         "packageName": "huawei-partner-ai-ui",
-        "version": "0.3.1-dev.20261121.1",
-        "sourceCommit": "9e1e87e9e8e8230e7330f1edaf29b3e74081cba7",
+        "version": "0.4.0",
+        "sourceCommit": "0d072531307fbc82c9b37efc847d88ad752e722a",
         "sourceHasLocalChanges": false
       }
     }

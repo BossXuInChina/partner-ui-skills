@@ -7,6 +7,7 @@ import {
   readdirSync,
   realpathSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, extname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { requireProjectTool } from "./tooling.mjs";
@@ -15,7 +16,8 @@ const toolProject =
   process.argv[2] && !process.argv[2].startsWith("-")
     ? resolve(process.argv[2])
     : process.cwd();
-const ts = requireProjectTool("typescript", toolProject);
+const bundledTypescript = fileURLToPath(new URL("./preview-toolchain/typescript.cjs", import.meta.url));
+const ts = existsSync(bundledTypescript) ? createRequire(import.meta.url)(bundledTypescript) : requireProjectTool("typescript", toolProject);
 const { compileStyle, parse } = requireProjectTool(
   "vue/compiler-sfc",
   toolProject,
@@ -27,6 +29,8 @@ const excluded = new Set([
   "dist",
   "vendor",
   "mocks",
+  "__mocks__",
+  "mock",
   "tests",
   "__tests__",
   "test-results",
@@ -72,6 +76,106 @@ const unwrap = (node) => {
   return node;
 };
 
+const scriptsDir = dirname(scriptFile);
+const contractFile = resolve(scriptsDir, "../references/component-contracts.json");
+function loadContracts(file = contractFile) {
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
+}
+const defaultContracts = loadContracts();
+const camel = (value) => value.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+const componentName = (tag) => camel(tag).replace(/^[a-z]/, letter => letter.toUpperCase());
+const globalAttributes = new Set(("class style id key ref ref_for ref_key is role tabindex title hidden dir lang slot " +
+  "accesskey autofocus contenteditable draggable enterkeyhint inert inputmode nonce part popover " +
+  "spellcheck translate autocapitalize exportparts itemid itemprop itemref itemscope itemtype").split(" "));
+const nativeEvents = new Set(("click dblclick auxclick contextmenu keydown keyup keypress focus blur focusin focusout input beforeinput " +
+  "change submit reset scroll scrollend wheel mouseenter mouseleave mousemove mousedown mouseup mouseover mouseout " +
+  "pointerdown pointerup pointermove pointerenter pointerleave pointerover pointerout pointercancel touchstart " +
+  "touchmove touchend touchcancel drag dragstart dragenter dragover dragleave dragend drop load error paste copy cut " +
+  "compositionstart compositionupdate compositionend animationstart animationend transitionstart transitionend").split(" "));
+const nativeAlternatives = new Map([["textarea", "WorkbenchTextarea or ChatPanel"], ["select", "WorkbenchSelect"], ["table", "WorkbenchTable"]]);
+const iconGlyph = /[✦★✕✖⚠➔➜]/u;
+const shellComponents = new Set(["WorkbenchTopNav", "WorkbenchScrollbar", "WorkbenchFooter", "WorkbenchHostShell"]);
+
+function functionResult(fn) {
+  if (!fn || !(ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) return;
+  if (!ts.isBlock(fn.body)) return unwrap(fn.body);
+  const returns = fn.body.statements.filter(ts.isReturnStatement);
+  return returns.length === 1 ? unwrap(returns[0].expression) : undefined;
+}
+
+// Match the module actually selected by import(...).then(m => m.X), including destructuring.
+function asyncOrigin(call) {
+  const chain = functionResult(call.arguments[0]);
+  if (!chain || !ts.isCallExpression(chain) || !ts.isPropertyAccessExpression(chain.expression) ||
+      chain.expression.name.text !== "then") return;
+  const loader = chain.expression.expression;
+  if (!ts.isCallExpression(loader) || loader.expression.kind !== ts.SyntaxKind.ImportKeyword) return;
+  const module = plainString(loader.arguments[0]);
+  const select = chain.arguments[0];
+  const result = functionResult(select);
+  const binding = select?.parameters?.[0]?.name;
+  if (!module || !result || !binding) return;
+  if (ts.isIdentifier(binding) && (ts.isPropertyAccessExpression(result) || ts.isElementAccessExpression(result)) &&
+      ts.isIdentifier(result.expression) && result.expression.text === binding.text)
+    return { module, member: property(result) };
+  if (ts.isObjectBindingPattern(binding) && ts.isIdentifier(result)) {
+    const match = binding.elements.find(e => ts.isIdentifier(e.name) && e.name.text === result.text);
+    if (match) return { module, member: propName(match.propertyName ?? match.name) };
+  }
+}
+
+function validateElement(node, contract, parentContract, literal, add) {
+  const provided = new Set();
+  let spread = false;
+  const line = node.loc.start.line;
+  function event(name, where) {
+    if (!nativeEvents.has(name) && !contract.emits?.some(e => camel(e) === camel(name)))
+      add("EMIT_UNKNOWN", contract.exportName + " has no declared event " + name + ".", where, "warning");
+  }
+  for (const attr of node.props) {
+    const directive = attr.type === 7;
+    const arg = attr.arg?.isStatic ? attr.arg.content : undefined;
+    const where = attr.loc.start.line;
+    if (directive && attr.name === "slot") {
+      const owner = node.tag === "template" ? parentContract : contract;
+      if (arg && owner?.slots?.length && !owner.slots.includes(arg) &&
+          !owner.dynamicSlots?.some(p => p.endsWith("*") && arg.startsWith(p.slice(0, -1))))
+        add("SLOT_UNKNOWN", owner.exportName + " has no declared slot " + arg + ".", where, "warning");
+      continue;
+    }
+    if (!contract) continue;
+    if (directive && attr.name === "on") {
+      if (arg) event(arg, where);
+      continue;
+    }
+    if (directive && attr.name !== "model" && attr.name !== "bind") continue;
+    if (directive && !arg && (attr.name === "bind" || attr.arg)) {
+      spread = true; // Object spreads and dynamic keys can supply required props.
+      continue;
+    }
+    const raw = directive ? arg ?? "modelValue" : attr.name;
+    const key = camel(raw);
+    if (/^onVnode[A-Z]/.test(key)) continue;
+    provided.add(key);
+    if (directive && attr.name === "model") event("update:" + key, where);
+    const prop = Object.hasOwn(contract.props, key) && contract.props[key];
+    if (!prop) {
+      if (/^on[A-Z]/.test(key)) event(key[2].toLowerCase() + key.slice(3), where);
+      else if (!globalAttributes.has(raw.toLowerCase()) && !/^(aria|data)-/.test(raw))
+        add("PROP_UNKNOWN", contract.exportName + " has no declared prop " + raw + ".", where, "warning");
+      continue;
+    }
+    if (!prop.literals?.length) continue;
+    const value = directive ? literal(attr) : attr.value?.content;
+    if (value !== undefined && !prop.literals.includes(value))
+      add("PROP_VALUE", contract.exportName + "." + key + " received " + JSON.stringify(value) +
+        ". Allowed: " + prop.literals.map(v => JSON.stringify(v)).join(" | ") + ".", where);
+  }
+  if (contract && !spread) for (const [name, prop] of Object.entries(contract.props))
+    if (prop.required && !provided.has(name))
+      add("PROP_REQUIRED", contract.exportName + " requires prop " + name + ".", line);
+}
+
 export function loadIconNames(
   file = resolve(dirname(scriptFile), "../references/icons.json"),
 ) {
@@ -98,8 +202,10 @@ export function loadIconNames(
 
 export function checkSource(
   source,
-  { file = "Feature.vue", iconNames = new Set() } = {},
+  { file = "Feature.vue", iconNames = new Set(), contracts = defaultContracts, usage } = {},
 ) {
+  const catalog = typeof contracts === "string" ? loadContracts(contracts) : contracts;
+  const components = catalog?.components ?? {};
   const findings = [];
   const add = (rule, message, line = 1, severity = "error") =>
     findings.push({ file, line, rule, severity, message });
@@ -147,7 +253,7 @@ export function checkSource(
   const relativeFile = file.replaceAll("\\", "/");
   const mockFilename = /(?:^|\/)[^/]*\.mock\.[^/]+$/i;
   const mockContext =
-    /(?:^|\/)(?:mocks|tests|__tests__)\//.test(relativeFile) ||
+    /(?:^|\/)(?:mock|mocks|__mocks__|tests|__tests__)\//.test(relativeFile) ||
     mockFilename.test(relativeFile) ||
     testFile.test(file) ||
     developmentEntry.test(file);
@@ -376,6 +482,12 @@ export function checkSource(
   function importOrigin(input, seen = new Set()) {
     const node = unwrap(input);
     if (!node) return;
+    if (ts.isCallExpression(node)) {
+      const loader = importOrigin(node.expression, seen);
+      const autoImported = ts.isIdentifier(node.expression) && node.expression.text === "defineAsyncComponent" &&
+        !lookup(node.expression.text, scopeOf(node.expression));
+      if (autoImported || (loader?.module === "vue" && loader.member === "defineAsyncComponent")) return asyncOrigin(node);
+    }
     if (ts.isIdentifier(node)) {
       const binding = lookup(node.text, scopeOf(node));
       if (!stable(binding) || seen.has(binding)) return;
@@ -537,6 +649,14 @@ export function checkSource(
   function jsScan(ast, lineOffset) {
     function visit(node) {
       const line = scriptLine(node, lineOffset);
+      if (usage && !mockContext) {
+        if (ts.isPropertyAssignment(node) && propName(node.name) === "shell" && plainString(node.initializer) === "host")
+          usage.host = true;
+        if (ts.isIdentifier(node) && !ts.isImportSpecifier(node.parent) && !ts.isVariableDeclaration(node.parent)) {
+          const origin = importOrigin(node);
+          if (origin && publicEntries.has(origin.module)) usage.names.add(origin.member);
+        }
+      }
       if (
         (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
         node.moduleSpecifier &&
@@ -820,11 +940,35 @@ export function checkSource(
       iconComponents.test(origin.member)
     );
   }
-  function visitTemplate(node) {
+  function visitTemplate(node, parentContract) {
     const scope = templateScopes.get(node) ?? moduleScope;
+    let contract;
+    if (!mockContext && node.type === 2 && iconGlyph.test(node.content))
+      add("ICON_UNICODE", "Look up the icon with find_icon.mjs and use WorkbenchIcon or AiIcon.", node.loc.start.line, "warning");
     if (node.type === 1) {
+      const local = componentName(node.tag);
+      const binding = lookup(local, scope);
+      const origin = binding && importOrigin(expression(local, scope));
+      const name = origin?.member;
+      if (origin && publicEntries.has(origin.module) && Object.hasOwn(components, name) && components[name].package === origin.module)
+        contract = components[name];
+      else if (!binding && Object.hasOwn(components, local)) contract = components[local];
+      if (!mockContext) {
+        if (usage && origin && publicEntries.has(origin.module)) usage.names.add(name);
+        if (usage && !binding && node.tagType === 1) usage.names.add(local);
+        if (usage && origin?.member === "default" && /(?:^|\/)WorkbenchHostShell\.vue$/.test(origin.module))
+          usage.names.add("WorkbenchHostShell");
+        if (nativeAlternatives.has(node.tag))
+          add("NATIVE_SUBSTITUTE", "Use the public " + nativeAlternatives.get(node.tag) + " for <" + node.tag + ">.", node.loc.start.line, "warning");
+        validateElement(node, contract, parentContract, attr => staticValue(expression(attr.exp?.content ?? "", scope)), add);
+      }
       for (const prop of node.props) {
         const line = prop.loc.start.line;
+        if (usage && !mockContext && ((prop.type === 6 && prop.name === "shell" && prop.value?.content === "host") ||
+            (prop.name === "bind" && prop.arg?.content === "shell" && staticValue(expression(prop.exp?.content ?? "", scope)) === "host")))
+          usage.host = true;
+        if (!mockContext && prop.type === 6 && ["label", "title"].includes(prop.name) && iconGlyph.test(prop.value?.content ?? ""))
+          add("ICON_UNICODE", "Look up the icon with find_icon.mjs and use WorkbenchIcon or AiIcon.", line, "warning");
         if (prop.type === 6 && prop.name === "style" && prop.value)
           scanCss(prop.value.content, line - 1, true);
         if (
@@ -866,7 +1010,7 @@ export function checkSource(
     }
     if (templateAsts.has(node))
       jsScan(templateAsts.get(node), node.loc.start.line - 1);
-    for (const child of node.children ?? []) visitTemplate(child);
+    for (const child of node.children ?? []) visitTemplate(child, contract);
   }
   if (template) prepareTemplate(template);
   if (template) visitTemplate(template);
@@ -875,14 +1019,139 @@ export function checkSource(
   );
 }
 
+const previewOutputSignature = "Generated by partner-ui-vue3 preview_sfc.";
+function isGeneratedPreviewDir(directory) {
+  const html = resolve(directory, "index.partner-vue3.html");
+  if (!existsSync(html)) return false;
+  try {
+    return (
+      lstatSync(html).isFile() &&
+      readFileSync(html, "utf8").slice(0, 512).includes(previewOutputSignature)
+    );
+  } catch {
+    return false;
+  }
+}
+
+const typeScope = "Type check scope: business .ts files (strict + noUncheckedIndexedAccess); full SFC strictTemplates requires host vue-tsc.";
+const typeOptions = {
+  strict: true, noUncheckedIndexedAccess: true, noFallthroughCasesInSwitch: true,
+  target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+  lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"], types: [],
+  skipLibCheck: true, noEmit: true, allowImportingTsExtensions: true,
+};
+
+function typeFindings(root, files) {
+  if (!files.length) return [];
+  const declarations = resolve(scriptsDir, "preview-toolchain/declarations");
+  const bundled = existsSync(declarations);
+  const require = createRequire(import.meta.url);
+  const lib = bundled ? resolve(declarations, "typescript-lib") : dirname(require.resolve("typescript"));
+  const paths = {};
+  const packages = ["vue", "vue-router", "@workbench/ui-vue3", "huawei-partner-ai-ui", "huawei-partner-portal-ui", "@opentiny/tiny-robot", "@opentiny/tiny-robot-kit",
+    "@vue/runtime-dom", "@vue/runtime-core", "@vue/reactivity", "@vue/shared", "csstype"];
+  const vueRequire = bundled ? undefined : createRequire(require.resolve("vue"));
+  const runtimeRequire = bundled ? undefined : createRequire(vueRequire.resolve("@vue/runtime-dom"));
+  for (const name of packages) {
+    let base;
+    if (bundled) base = resolve(declarations, name);
+    else if (["@workbench/ui-vue3", "huawei-partner-ai-ui", "huawei-partner-portal-ui"].includes(name))
+      base = dirname(dirname(require.resolve(name + "/styles.css")));
+    else if (name === "@opentiny/tiny-robot-kit") {
+      let dir = dirname(require.resolve(name));
+      while (!existsSync(resolve(dir, "package.json"))) dir = dirname(dir);
+      base = dir;
+    } else {
+      const resolver = name === "@vue/runtime-dom" ? vueRequire :
+        name.startsWith("@vue/") || name === "csstype" ? runtimeRequire : require;
+      base = dirname(resolver.resolve(name + "/package.json"));
+    }
+    const manifest = JSON.parse(readFileSync(resolve(base, "package.json"), "utf8"));
+    paths[name] = [resolve(base, manifest.types ?? manifest.typings ?? manifest.exports?.["."]?.types ?? manifest.main?.replace(/\.[cm]?js$/, ".d.ts"))];
+    if (name === "huawei-partner-ai-ui") {
+      paths["huawei-partner-ai-ui/parts"] = [resolve(base, "dist-lib/parts.d.ts")];
+      paths["huawei-partner-ai-ui/genui"] = [resolve(base, "dist-lib/genui/index.d.ts")];
+    }
+  }
+  for (const name of ["scaffold", "templates"])
+    paths["@" + name + "/*"] = [resolve(root, name, "*"), resolve(root, "src", name, "*"),
+      resolve(scriptsDir, "../assets", name, "*")];
+  paths["@/*"] = [resolve(root, "src", "*")];
+  const options = { ...typeOptions, paths };
+  const host = ts.createCompilerHost(options);
+  host.getDefaultLibLocation = () => lib;
+  host.getDefaultLibFileName = (opts) => resolve(lib, ts.getDefaultLibFileName(opts));
+  const shim = resolve(root, ".partner-check/vue-shim.d.ts");
+  const declaration = "declare module '*.vue' { import type { DefineComponent } from 'vue'; const component: DefineComponent<Record<string, any>, Record<string, any>, any>; export default component; }";
+  const getSource = host.getSourceFile.bind(host);
+  host.getSourceFile = (path, ...args) => path === shim
+    ? ts.createSourceFile(path, declaration, ts.ScriptTarget.Latest)
+    : getSource(path, ...args);
+  const program = ts.createProgram([...files, shim], options, host);
+  const business = new Set(files);
+  return ts.getPreEmitDiagnostics(program).filter(d => d.file && business.has(d.file.fileName)).map(d => ({
+    file: relative(root, d.file.fileName).replaceAll("\\", "/"),
+    line: d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1,
+    rule: "TS_TYPE", severity: "error",
+    message: "TS" + d.code + " " + ts.flattenDiagnosticMessageText(d.messageText, "\n"),
+  }));
+}
+
+function testHealth(root, directory) {
+  const tests = [];
+  function collect(current) {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const path = resolve(current, entry.name);
+      if (entry.isFile() && /\.(?:test|spec)\.[^.]+$/.test(entry.name)) tests.push(path);
+      if (entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules") collect(path);
+    }
+  }
+  collect(directory);
+  const warning = (file, line, rule, message) => ({
+    file: relative(root, file).replaceAll("\\", "/"), line, rule, severity: "warning", message,
+  });
+  if (!tests.length) return [warning(directory, 1, "TEST_DIR_EMPTY", "No .test.* or .spec.* file in __tests__.")];
+  const imports = [];
+  for (const file of tests.filter(p => /\.(test|spec)\.ts$/.test(p))) {
+    const ast = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+    for (const node of ast.statements) {
+      if (!ts.isImportDeclaration(node)) continue;
+      const names = node.importClause?.namedBindings;
+      const path = plainString(node.moduleSpecifier);
+      if (!names || !ts.isNamedImports(names) || !path?.startsWith(".")) continue;
+      const target = ts.resolveModuleName(path, file, typeOptions, ts.sys).resolvedModule?.resolvedFileName;
+      if (target && !target.endsWith(".ts")) continue;
+      if (!target && /\.(vue|css|json|svg|png)$/.test(path)) continue;
+      for (const spec of names.elements) imports.push({ file, target, path, name: (spec.propertyName ?? spec.name).text,
+        line: ast.getLineAndCharacterOfPosition(spec.getStart(ast)).line + 1 });
+    }
+  }
+  const targets = [...new Set(imports.map(i => i.target).filter(Boolean))];
+  const program = ts.createProgram(targets, { ...typeOptions, noLib: true });
+  const checker = program.getTypeChecker();
+  const exports = new Map(targets.map(path => {
+    const source = program.getSourceFile(path);
+    const module = source && checker.getSymbolAtLocation(source);
+    return [path, new Set(module ? checker.getExportsOfModule(module).map(s => s.name) : [])];
+  }));
+  return imports.filter(i => !exports.get(i.target)?.has(i.name)).map(i =>
+    warning(i.file, i.line, "TEST_IMPORT_STALE", i.path + " does not export " + i.name + "."));
+}
+
 export function checkVueDirectory(
   directory,
-  { icons, iconNames = icons ? loadIconNames(icons) : loadIconNames() } = {},
+  { icons, iconNames = icons ? loadIconNames(icons) : loadIconNames(), contracts = defaultContracts, types = false } = {},
 ) {
+  if (typeof contracts === "string") contracts = loadContracts(contracts) ?? null;
   const root = resolve(directory);
   if (!existsSync(root) || !lstatSync(root).isDirectory())
     throw new Error(`CHECK_DIRECTORY: not a directory: ${root}`);
   const findings = [];
+  const usage = { names: new Set(), host: false };
+  const delivery = resolve(root, "delivery.json");
+  const skeleton = existsSync(delivery) ? JSON.parse(readFileSync(delivery, "utf8")).skeleton : undefined;
+  const testDirs = [];
+  const business = [];
   let files = 0;
   function scan(current) {
     for (const entry of readdirSync(current, { withFileTypes: true }).sort(
@@ -890,8 +1159,15 @@ export function checkVueDirectory(
     )) {
       if (entry.isSymbolicLink()) continue;
       const path = resolve(current, entry.name);
+      if (types && entry.isFile() && entry.name.endsWith(".ts") && !testFile.test(path) &&
+          !entry.name.endsWith(".mock.ts") && !relative(root, path).split(/[\\/]/).includes("preview")) business.push(path);
       if (entry.isDirectory()) {
-        if (!excluded.has(entry.name) && !entry.name.startsWith("."))
+        if (entry.name === "__tests__") testDirs.push(path);
+        if (
+          !excluded.has(entry.name) &&
+          !entry.name.startsWith(".") &&
+          !isGeneratedPreviewDir(path)
+        )
           scan(path);
       } else if (
         sourceExtension.test(entry.name) &&
@@ -902,14 +1178,24 @@ export function checkVueDirectory(
         findings.push(
           ...checkSource(readFileSync(path, "utf8"), {
             file: relative(root, path).replaceAll("\\", "/"),
-            iconNames,
+            iconNames, contracts, usage: Array.isArray(skeleton?.required) ? usage : undefined,
           }),
         );
       }
     }
   }
   scan(root);
+  if (Array.isArray(skeleton?.required)) {
+    const waived = new Set((skeleton.waived ?? []).filter(w => typeof w?.reason === "string" && w.reason.trim()).map(w => w.name));
+    for (const name of new Set(skeleton.required))
+      if (!usage.names.has(name) && !waived.has(name) && !(usage.host && shellComponents.has(name)))
+        findings.push({ file: "delivery.json", line: 1, rule: "SKELETON_REQUIRED", severity: "error",
+          message: "Missing required component " + name + "; restore it or document a waiver reason." });
+  }
+  for (const path of testDirs) findings.push(...testHealth(root, path));
+  if (types) findings.push(...typeFindings(root, business));
   return {
+    ...(types ? { typeScope } : {}),
     files,
     errors: findings.filter((finding) => finding.severity === "error").length,
     warnings: findings.filter((finding) => finding.severity === "warning")
@@ -921,27 +1207,29 @@ export function checkVueDirectory(
 function main(args) {
   if (args.length === 1 && ["--help", "-h"].includes(args[0])) {
     console.log(
-      "Usage: check_vue.mjs <directory> [--icons <icons.json>] [--json]\n       check_vue.mjs --help",
+      "Usage: check_vue.mjs <directory> [--icons <icons.json>] [--types] [--json]\n       check_vue.mjs --help",
     );
     return;
   }
   let directory;
   let icons;
   let json = false;
+  let types = false;
   for (let index = 0; index < args.length; index++) {
     if (args[index] === "--icons") {
       icons = args[++index];
       if (!icons) throw new Error("--icons requires a path");
     } else if (args[index] === "--json") json = true;
+    else if (args[index] === "--types") types = true;
     else if (args[index].startsWith("-") || directory)
       throw new Error(`Unexpected argument: ${args[index]}`);
     else directory = args[index];
   }
   if (!directory)
     throw new Error(
-      "Usage: check_vue.mjs <directory> [--icons <icons.json>] [--json]",
+      "Usage: check_vue.mjs <directory> [--icons <icons.json>] [--types] [--json]",
     );
-  const result = checkVueDirectory(directory, { icons });
+  const result = checkVueDirectory(directory, { icons, types });
   if (json) console.log(JSON.stringify(result, null, 2));
   else {
     for (const finding of result.findings)
@@ -951,6 +1239,7 @@ function main(args) {
     console.log(
       `Checked ${result.files} source files; ${result.errors} error(s), ${result.warnings} warning(s).`,
     );
+    if (types) console.log(typeScope);
   }
   process.exitCode = result.errors ? 1 : 0;
 }
