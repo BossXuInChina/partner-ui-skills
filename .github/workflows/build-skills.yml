@@ -2,6 +2,8 @@ name: Build skills
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main, fix/windows-tar-listing, codex/skill-cross-platform-packaging-20261112]
 
@@ -33,8 +35,8 @@ jobs:
         with:
           name: skill-installers-internal
           path: |
-            dist/partner-ui-pages-[0-9]*.zip
             dist/partner-ui-vue3-[0-9]*.zip
+            dist/partner-ui-vue3-octoagent-[0-9]*.zip
             dist/partner-ui-review-[0-9]*.zip
             dist/design-requirement-canvas-[0-9]*.zip
             dist/release-manifest.json
@@ -93,14 +95,14 @@ jobs:
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: partner-ui-pages-installer
-          path: installers/partner-ui-pages-*.zip
+          name: partner-ui-vue3-installer
+          path: installers/partner-ui-vue3-[0-9]*.zip
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: partner-ui-vue3-installer
-          path: installers/partner-ui-vue3-*.zip
+          name: partner-ui-vue3-octoagent-installer
+          path: installers/partner-ui-vue3-octoagent-[0-9]*.zip
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4

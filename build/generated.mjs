@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { inside, json, sha256 } from './verify-lock.mjs';
 
@@ -14,6 +14,12 @@ function checkedPath(root, name) {
   if (!valid(name)) throw new Error('GENERATED_PATH_INVALID: ' + name);
   const full = resolve(root, name);
   if (!inside(root, full)) throw new Error('GENERATED_PATH_ESCAPES: ' + name);
+  let cur = resolve(root);
+  for (const part of name.split('/')) {
+    cur = resolve(cur, part);
+    if (existsSync(cur) && lstatSync(cur).isSymbolicLink())
+      throw new Error('GENERATED_SYMLINK: ' + name);
+  }
   return full;
 }
 export function generatedManifest(files) {

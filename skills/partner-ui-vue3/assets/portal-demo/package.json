@@ -12,8 +12,8 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
-    "@workbench/ui-vue3": "file:vendor/workbench-ui-vue3-0.5.1-dev.20261121.1.tgz",
-    "huawei-partner-portal-ui": "file:vendor/huawei-partner-portal-ui-0.3.0-dev.20261121.1.tgz",
+    "@workbench/ui-vue3": "file:vendor/workbench-ui-vue3-0.6.0.tgz",
+    "huawei-partner-portal-ui": "file:vendor/huawei-partner-portal-ui-0.3.0.tgz",
     "vue": "3.5.42",
     "vue-router": "4.6.4"
   },
