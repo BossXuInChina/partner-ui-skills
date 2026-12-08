@@ -143,9 +143,9 @@ try {
       const page = await browser.newPage();
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto(pathToFileURL(join(demo, 'out-single/index.html')).href);
-      await page.waitForSelector('#app');
-      assert.deepEqual(errors, [], 'offline Pages HTML should load without JavaScript errors');
+      await page.goto(pathToFileURL(join(octo, 'assets/studio/studio-standalone.html')).href);
+      await page.waitForSelector('.studio-shell');
+      assert.deepEqual(errors, [], 'offline Consumer Studio HTML should load without JavaScript errors');
     } finally {
       await browser.close();
     }
@@ -154,7 +154,7 @@ try {
       [join(canvas, 'scripts/test_canvas_browser.mjs'), '--html', html, '--manifest', manifest],
       feature,
     );
-    console.log('PASS browser: offline Pages and Canvas interactive checks');
+    console.log('PASS browser: offline Consumer Studio and Canvas interactive checks');
   }
 } finally {
   rmSync(work, { recursive: true, force: true });
