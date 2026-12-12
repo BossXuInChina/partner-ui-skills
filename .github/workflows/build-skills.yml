@@ -90,6 +90,15 @@ jobs:
         run: |
           node --test tests/build.test.mjs tests/feature-tools.test.mjs tests/archive-delivery.test.mjs
           python3 -m unittest discover -s skills/design-requirement-canvas/scripts -p 'test_*.py'
+      - name: Build and verify both profiles
+        if: steps.scope.outputs.transfer == 'true'
+        run: |
+          pnpm package:both
+          node build/check-delivery-release.mjs
+          node build/verify-installers.mjs dist
+          pnpm test:lite
+          node build/check-delivery-release.mjs dist/release-lite
+          node build/verify-installers.mjs dist/release-lite
       - name: Test offline pages, installers and Canvas in Chromium
         if: github.event_name == 'workflow_dispatch'
         shell: bash
@@ -107,16 +116,6 @@ jobs:
               exit 1
             fi
           done
-      - name: Build and verify both profiles
-        if: steps.scope.outputs.transfer == 'true'
-        run: |
-          pnpm package:release
-          node build/check-delivery-release.mjs
-          node build/verify-installers.mjs dist
-          pnpm package:lite
-          pnpm test:lite
-          node build/check-delivery-release.mjs dist/release-lite
-          node build/verify-installers.mjs dist/release-lite
       - name: Select only the verified release files for transfer
         if: steps.scope.outputs.transfer == 'true'
         run: node build/select-installers.mjs "$PROFILE" "$RUNNER_TEMP/installers"

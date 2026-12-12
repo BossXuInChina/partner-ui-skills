@@ -23,6 +23,7 @@
     "test:harness-guard": "node --test tests/harness-guard.test.mjs",
     "gallery:serve": "node gallery/serve.mjs",
     "package:release": "node build/package-release.mjs",
+    "package:both": "node build/package-release.mjs --both",
     "package:lite": "node build/package-release.mjs --lite",
     "release:stage": "node build/archive-delivery.mjs --stage",
     "archive:delivery": "node build/archive-delivery.mjs",

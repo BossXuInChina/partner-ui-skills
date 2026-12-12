@@ -8,9 +8,9 @@ import { parse, compileScript } from 'vue/compiler-sfc';
 import { startGalleryServer } from '../gallery/serve.mjs';
 import { loadPinnedPackages } from '../build/verify-lock.mjs';
 import { buildGallery } from '../build/build-gallery.mjs';
+import { prepareStudio } from '../build/consumer-pack.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const outDir = resolve(root, 'shared/gallery');
 const books = [
   ['工作台', '0.6.0', 'wb-button', 77, 'W'],
   ['AI', '0.4.0', 'ai-summary-card', 22, 'A'],
@@ -27,8 +27,7 @@ const foundationCategory = (page, name) => page.getByRole('navigation', { name: 
 const foundationEntry = (page, key) => page.locator(`.foundation-canvas [data-foundation-entry="${key}"]`);
 
 function frameOf(page) {
-  // The offline iframe contains the whole renderer in srcdoc. Query its actual
-  // content without making Playwright describe that large host element.
+  // Resolve the sandboxed preview again after navigation and fullscreen changes.
   return page.frameLocator('#preview-view-panel .viewport-frame iframe');
 }
 
@@ -673,6 +672,7 @@ async function sweepAssets(page) {
 
 test('locked Consumer Studio builds an HTTP renderer and one self-contained offline entry', async (t) => {
   const { lock, packages } = loadPinnedPackages(root);
+  const outDir = await prepareStudio(root);
   await assert.rejects(buildGallery({ root, lock: { ...lock, buildDate: '2000-01-01' }, packages, outDir }),
     /GALLERY_LOCK_IDENTITY_MISMATCH/);
   const { entries, previews, initialBytes, dynamicBytes, totalBytes, runtime, foundation } =
@@ -708,6 +708,13 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
         const address = mode === 'HTTP' ? baseURL : pathToFileURL(file).href;
         await page.goto(address);
         await waitForAsset(page, books[0][2]);
+        if (mode === 'file') {
+          const iframe = page.locator('#preview-view-panel .viewport-frame iframe');
+          assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts');
+          assert.match(await iframe.getAttribute('src'), /^blob:/);
+          assert.equal(await iframe.getAttribute('srcdoc'), null);
+          assert.equal(await frameOf(page).locator('body').evaluate(() => self.origin), 'null');
+        }
         assert.equal(await workspaces(page).getByRole('button', { name: '资产' }).getAttribute('aria-current'), 'page');
         await checkFoundation(page, address, mode === 'HTTP');
         await switchPackage(page, ...books[0]);

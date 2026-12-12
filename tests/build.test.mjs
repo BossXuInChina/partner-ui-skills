@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { checkGenerated, writeGenerated } from '../build/generated.mjs';
+import { checkGenerated, verifiedStudio, writeGenerated } from '../build/generated.mjs';
 import { generatePortalReferences } from '../build/portal-references.mjs';
 import {
   loadPinnedPackages,
@@ -73,11 +73,16 @@ test('Portal references follow the locked public declarations and Workbench alia
   assert.equal(asset('portal-button').workbenchAsset, 'wb-button');
   assert.equal(asset('portal-avatar-group').api.props.items.type, 'AvatarGroupItem[]');
   assert.equal(asset('portal-demo-site').moduleName, portal.name + '/demo');
-  assert.ok(entries.find(({ id }) => id === 'portal-floor').searchAliases.includes('update:modelValue'));
+  assert.ok(
+    entries.find(({ id }) => id === 'portal-floor').searchAliases.includes('update:modelValue'),
+  );
   assert.deepEqual(
-    Object.fromEntries(['layout', 'floor', 'alias', 'demo', 'helper'].map((category) => [
-      category, catalog.assets.filter((item) => item.category === category).length,
-    ])),
+    Object.fromEntries(
+      ['layout', 'floor', 'alias', 'demo', 'helper'].map((category) => [
+        category,
+        catalog.assets.filter((item) => item.category === category).length,
+      ]),
+    ),
     { layout: 2, floor: 13, alias: 96, demo: 1, helper: 1 },
   );
 });
@@ -96,14 +101,21 @@ test('Portal lock rejects a matching-version archive built from a different Work
     execFileSync('tar', ['-xzf', archive, '-C', unpack]);
     const manifest = json(resolve(unpack, 'package/package.json'));
     const exported = manifest.exports['./release.json'];
-    const releaseFile = resolve(unpack, 'package', typeof exported === 'string' ? exported : exported.import);
+    const releaseFile = resolve(
+      unpack,
+      'package',
+      typeof exported === 'string' ? exported : exported.import,
+    );
     const release = json(releaseFile);
     release.workbench.sourceCommit = 'a'.repeat(40);
     writeFileSync(releaseFile, JSON.stringify(release));
     execFileSync('tar', ['-czf', archive, '-C', unpack, 'package']);
     pin.sha256 = sha256(readFileSync(archive));
     writeFileSync(lockFile, JSON.stringify(lock));
-    assert.throws(() => loadPinnedPackages(root), /Portal must match its build-time Workbench identity/);
+    assert.throws(
+      () => loadPinnedPackages(root),
+      /Portal must match its build-time Workbench identity/,
+    );
   }));
 
 test('lock verification rejects archive tampering, identity changes and dependency bypasses', () =>
@@ -306,7 +318,8 @@ test('self-contained archives keep source and lockfiles while excluding installe
     writeFileSync(resolve(canvas, 'scripts/__pycache__/private-output.txt'), 'cache');
     writeFileSync(resolve(canvas, 'tests/.out/private-output.txt'), 'out');
     writeFileSync(resolve(canvas, 'node_modules/private-output.txt'), 'dep');
-    packageSkills(root, json(resolve(root, 'source.lock.json')));
+    const studio = resolve(root, 'shared/gallery');
+    packageSkills(root, json(resolve(root, 'source.lock.json')), { studio });
     assert.deepEqual(distributedSkills, [
       'partner-ui-vue3',
       'partner-ui-vue3-octoagent',
@@ -359,35 +372,53 @@ test('self-contained archives keep source and lockfiles while excluding installe
       assert.ok(members.includes(skill + '/' + fixtureLock.packages[0].tarball));
       if (skill !== 'partner-ui-review') {
         assert.ok(members.includes(skill + '/assets/templates/portal-role-learning/Page.vue'));
-        assert.ok(members.includes(skill + '/assets/harness/src/templates/workbench-list/Page.vue'));
-        assert.ok(!members.includes(skill + '/assets/harness/src/templates/portal-role-learning/Page.vue'));
+        assert.ok(
+          members.includes(skill + '/assets/harness/src/templates/workbench-list/Page.vue'),
+        );
+        assert.ok(
+          !members.includes(skill + '/assets/harness/src/templates/portal-role-learning/Page.vue'),
+        );
       }
       assert.ok(!members.some((name) => name.includes('private-output.txt')));
     }
     const tools = resolve(root, 'skills/partner-ui-vue3/scripts/preview-toolchain');
     mkdirSync(tools, { recursive: true });
     for (const file of [
-      'typescript.cjs', 'compiler-sfc.cjs', 'Compiler-NOTICES.txt', 'TypeScript-LICENSE.txt',
-      'TypeScript-NOTICES.txt', 'unused.wasm',
-    ]) writeFileSync(resolve(tools, file), file);
+      'typescript.cjs',
+      'compiler-sfc.cjs',
+      'Compiler-NOTICES.txt',
+      'TypeScript-LICENSE.txt',
+      'TypeScript-NOTICES.txt',
+      'unused.wasm',
+    ])
+      writeFileSync(resolve(tools, file), file);
     const lite = resolve(root, 'dist/lite');
     const full = resolve(root, 'dist/partner-ui-vue3.zip');
     const before = sha256(readFileSync(full));
-    packageSkills(root, fixtureLock, { lite: true });
+    packageSkills(root, fixtureLock, { lite: true, studio });
     assert.equal(sha256(readFileSync(full)), before);
     function members(name) {
       return JSON.parse(
-        execFileSync('python3', [
-          '-c',
-          'import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.dumps(z.namelist()))',
-          resolve(lite, name + '.zip'),
-        ], { encoding: 'utf8' }),
+        execFileSync(
+          'python3',
+          [
+            '-c',
+            'import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.dumps(z.namelist()))',
+            resolve(lite, name + '.zip'),
+          ],
+          { encoding: 'utf8' },
+        ),
       );
     }
     assert.deepEqual(members('studio'), ['studio/assets/app.js', 'studio/index.html']);
     assert.deepEqual(members('design-requirement-canvas').sort(), canvasMembers);
     const review = members('partner-ui-review');
-    for (const file of ['compiler-sfc.cjs', 'typescript.cjs', 'TypeScript-LICENSE.txt', 'Compiler-NOTICES.txt'])
+    for (const file of [
+      'compiler-sfc.cjs',
+      'typescript.cjs',
+      'TypeScript-LICENSE.txt',
+      'Compiler-NOTICES.txt',
+    ])
       assert.ok(review.includes('partner-ui-review/scripts/preview-toolchain/' + file));
     assert.ok(!review.some((file) => file.endsWith('unused.wasm')));
     for (const name of distributedSkills.filter((name) => name !== 'design-requirement-canvas')) {
@@ -404,7 +435,38 @@ test('self-contained archives keep source and lockfiles while excluding installe
       const file = name + '.zip';
       assert.ok(sums.includes(sha256(readFileSync(resolve(lite, file))) + '  ' + file + '\n'));
     }
-    packageSkills(root, fixtureLock, { lite: true });
+    packageSkills(root, fixtureLock, { lite: true, studio });
     assert.equal(readFileSync(resolve(lite, 'SHA256SUMS'), 'utf8'), sums);
+  }));
 
+test('Studio cache is optional, content-addressed and validated before packaging', () =>
+  fixture((root) => {
+    const files = new Map([
+      ['shared/gallery/index.html', 'index'],
+      ['shared/gallery/studio-standalone.html', 'standalone'],
+      ['shared/gallery/renderer.html', 'renderer'],
+      ['shared/gallery/metrics.json', '{}'],
+      ['shared/gallery/FONT-LICENSE.txt', 'license'],
+      ['shared/gallery/assets/entry.js', 'first'],
+    ]);
+    writeGenerated(root, files);
+    checkGenerated(root, files);
+    assert.equal(existsSync(resolve(root, 'shared/gallery/index.html')), false);
+    assert.equal(verifiedStudio(root), null);
+    assert.throws(() => packageSkills(root, {}), /STUDIO_NOT_PREPARED/);
+    const first = verifiedStudio(root, files);
+    assert.equal(verifiedStudio(root), first);
+    files.set('shared/gallery/assets/entry.js', 'second');
+    assert.throws(() => checkGenerated(root, files), /GENERATED_MANIFEST_DRIFT/);
+    writeGenerated(root, files);
+    const second = verifiedStudio(root, files);
+    assert.notEqual(first, second);
+    assert.equal(readFileSync(resolve(first, 'assets/entry.js'), 'utf8'), 'first');
+    writeFileSync(resolve(second, 'assets/extra.js'), 'unrecorded');
+    assert.throws(() => verifiedStudio(root), /unrecorded/);
+    writeFileSync(resolve(second, 'assets/entry.js'), 'edited');
+    assert.throws(() => verifiedStudio(root, files), /STUDIO_CACHE_DRIFT/);
+    assert.equal(readFileSync(resolve(second, 'assets/entry.js'), 'utf8'), 'edited');
+    writeFileSync(resolve(root, 'shared/gallery/index.html'), 'duplicate');
+    assert.throws(() => checkGenerated(root, files), /unrecorded/);
   }));

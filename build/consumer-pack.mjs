@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import { basename, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPinnedPackages, packRoot, json, sha256 } from './verify-lock.mjs';
-import { checkGenerated, writeGenerated } from './generated.mjs';
+import { checkGenerated, verifiedStudio, writeGenerated } from './generated.mjs';
 import { generateAgreementListReferences, generateReferences } from '../shared/format/index.mjs';
 import { buildGallery } from './build-gallery.mjs';
 import { buildComponentContracts } from './component-contracts.mjs';
@@ -156,7 +156,7 @@ function maintenanceManifest(root, name) {
   };
 }
 
-function populateLockedSkillDir(root, skill, target, lock, lite) {
+function populateLockedSkillDir(root, skill, target, lock, lite, studio) {
   const { name, source, config } = skill;
   const sourceRoot = resolve(root, 'skills', source);
   const declarationsRoot = resolve(sourceRoot, 'scripts/preview-toolchain/declarations');
@@ -173,7 +173,7 @@ function populateLockedSkillDir(root, skill, target, lock, lite) {
     cpSync(resolve(root, pin.tarball), resolve(target, pin.tarball));
   }
   if (!lite) {
-    cpSync(resolve(root, 'shared/gallery'), resolve(target, 'assets/studio'), { recursive: true });
+    cpSync(studio, resolve(target, 'assets/studio'), { recursive: true });
   } else if (name === 'partner-ui-review') {
     // An uninstalled SFC project has no local compilers. Include only the static checker inputs.
     const tools = 'scripts/preview-toolchain';
@@ -209,7 +209,9 @@ function populateLockedSkillDir(root, skill, target, lock, lite) {
       });
   }
   const metadata = json(resolve(sourceRoot, 'skill.json'));
-  const skillMeta = config ? { name, version: metadata.version, profile: config.profile } : metadata;
+  const skillMeta = config
+    ? { name, version: metadata.version, profile: config.profile }
+    : metadata;
   writeFileSync(resolve(target, 'skill.json'), JSON.stringify(skillMeta, null, 2) + '\n');
   if (config && config.skillDoc !== 'SKILL.md')
     cpSync(resolve(sourceRoot, config.skillDoc), resolve(target, 'SKILL.md'));
@@ -219,12 +221,14 @@ function markLite(target) {
   // Keep the YAML header and skill identity so both IDE and sidebar imports still work.
   const entry = resolve(target, 'SKILL.md');
   const doc = readFileSync(entry, 'utf8');
-  const note = '> 轻量版。组件查询与页面工作流可直接使用。仅浏览三库 Studio 时，先确认 assets/studio/index.html 存在。缺少时按 INSTALL.md 安装同批 studio.zip，再启动 Studio 或输出其离线链接。';
+  const note =
+    '> 轻量版。组件查询与页面工作流可直接使用。仅浏览三库 Studio 时，先确认 assets/studio/index.html 存在。缺少时按 INSTALL.md 安装同批 studio.zip，再启动 Studio 或输出其离线链接。';
   if (!/^# .+$/m.test(doc)) throw new Error('SKILL_TITLE_REQUIRED: ' + entry);
   writeFileSync(entry, doc.replace(/^# .+$/m, '$&\n\n' + note));
 }
 
-export function packageSkills(root, lock, { lite = false } = {}) {
+export function packageSkills(root, lock, { lite = false, studio = verifiedStudio(root) } = {}) {
+  if (!studio) throw new Error('STUDIO_NOT_PREPARED');
   const dist = resolve(root, lite ? 'dist/lite' : 'dist');
   mkdirSync(dist, { recursive: true });
   for (const skill of skillTargets) {
@@ -238,16 +242,19 @@ export function packageSkills(root, lock, { lite = false } = {}) {
           !packageExcludes.includes(basename(path)) && !/[\\/]tests[\\/]\.out$/.test(path),
       });
     } else {
-      populateLockedSkillDir(root, skill, target, lock, lite);
+      populateLockedSkillDir(root, skill, target, lock, lite, studio);
       if (lite) markLite(target);
     }
     const { version } = json(resolve(target, 'skill.json'));
-    writeFileSync(resolve(target, 'INSTALL.md'), installGuide(name, version, { lite: lite && !skill.standalone }));
+    writeFileSync(
+      resolve(target, 'INSTALL.md'),
+      installGuide(name, version, { lite: lite && !skill.standalone }),
+    );
     zipSkill(dist, name, target, lock);
   }
   if (lite) {
     // Archive once, without copying the gallery into any of the three consumer folders.
-    zipSkill(dist, 'studio', resolve(root, 'shared/gallery'), lock);
+    zipSkill(dist, 'studio', studio, lock);
     const sums = [...distributedSkills, 'studio'].map((name) => {
       const file = name + '.zip';
       return sha256(readFileSync(resolve(dist, file))) + '  ' + file;
@@ -274,17 +281,34 @@ function zipSkill(dist, skill, target, lock) {
   );
 }
 
+// Source checkouts rebuild the Studio on first use. Distributed Skills already
+// contain the verified static files and never import this build module.
+export async function prepareStudio(root = packRoot) {
+  const cached = verifiedStudio(root);
+  if (cached) return cached;
+  const { lock, packages } = loadPinnedPackages(root);
+  const files = await candidateFiles(root, lock, packages);
+  checkGenerated(root, files);
+  return verifiedStudio(root, files);
+}
+
 export async function buildConsumerPack({
   root = packRoot,
   write = false,
   checkOnly = false,
   lite = false,
+  both = false,
 } = {}) {
   const { lock, packages } = loadPinnedPackages(root);
   const files = await candidateFiles(root, lock, packages);
   if (write) writeGenerated(root, files);
   checkGenerated(root, files);
-  if (!checkOnly) packageSkills(root, lock, { lite });
+  if (!checkOnly) {
+    const studio = verifiedStudio(root, files);
+    // CI checks both layouts against a single set of compiled, verified assets.
+    for (const profile of both ? [false, true] : [lite])
+      packageSkills(root, lock, { lite: profile, studio });
+  }
   return {
     status: 'PASS',
     validationScope: 'locked consumer pack',

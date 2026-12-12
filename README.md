@@ -103,7 +103,9 @@ node scripts/emit_project.mjs ./my-demo --components --page partners
 
 ## 从包生成的 Partner UI 图库
 
-`pnpm generate` 刷新锁包参考、原型运行时和消费 Studio。`pnpm gallery:serve` 启动 HTTP Studio，安装包内可运行 `node scripts/serve_studio.mjs`。离线入口位于 `assets/studio/studio-standalone.html`，可用 Chromium 双击打开。
+维护仓只跟踪 Studio 源码、`shared/gallery/metrics.json` 和 `build/generated-files.json` 里的逐文件摘要。首次检出后执行 `pnpm install --frozen-lockfile`。`pnpm gallery:serve` 会在本地准备经过校验的 Studio，再启动 HTTP 预览。构建命令也会自动准备 Studio。`pnpm generate` 用于源码或锁包调整后刷新快照。生成的静态资源按内容缓存在 `.cache/studio-*`，无需提交。缓存有未登记的文件或被改动时会停止，先保留需要的改动并移走对应缓存目录，再重新构建。
+
+完整版安装包可直接运行 `node scripts/serve_studio.mjs`。离线入口位于 `assets/studio/studio-standalone.html`，可用 Chromium 双击打开。轻量版按安装说明解压同批共享 Studio 后也提供这两个入口。
 
 Studio 沿用 Workbench Preview Studio `4dbf0b7d` 的四栏布局。最左栏上方切换工作台、AI、官网，再进入「基础」或「资产」。首次打开显示资产，也可用 `?mode=foundation` 直达基础规范。主题和取值方案位于最左栏底部。
 
