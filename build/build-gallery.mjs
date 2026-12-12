@@ -191,6 +191,8 @@ function buildFoundation(packages) {
   };
 }
 
+const pagesFontDir = 'skills/partner-ui-pages/assets/fonts';
+
 // The SFC shell is a local port of Workbench Studio. Compile it with the same Vue
 // compiler already used for the release's portable examples.
 function studioSources(root, fontLoader) {
@@ -198,12 +200,12 @@ function studioSources(root, fontLoader) {
     name: 'studio-sources',
     setup(builder) {
       builder.onLoad({ filter: /\.(?:ttf|webp)$/ }, ({ path }) => {
-        const local = relative(resolve(root, 'gallery'), realpathSync(path)).replaceAll('\\', '/');
-        if (!local.startsWith('fonts/') && !local.startsWith('media/')) return;
-        return {
-          contents: readFileSync(path),
-          loader: path.endsWith('.ttf') ? fontLoader : 'dataurl',
-        };
+        const local = relative(root, realpathSync(path)).replaceAll('\\', '/');
+        const font =
+          local === pagesFontDir + '/HarmonyOS_Sans.ttf' ||
+          local === pagesFontDir + '/HarmonyOS_Sans_SC.ttf';
+        if (!font && !(local.startsWith('gallery/media/') && local.endsWith('.webp'))) return;
+        return { contents: readFileSync(path), loader: font ? fontLoader : 'dataurl' };
       });
       builder.onResolve({ filter: /^studio-sfc-css:/ }, ({ path }) => ({
         path: path.slice('studio-sfc-css:'.length),
@@ -517,7 +519,7 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
       return Buffer.from(gzipSync(file.contents, { level: 9, mtime: 0 })).toString('base64');
     }),
   );
-  const fontLicense = readFileSync(resolve(root, 'gallery/fonts/LICENSE.txt'));
+  const fontLicense = readFileSync(resolve(root, pagesFontDir, 'LICENSE.txt'));
   writeFileSync(resolve(outDir, 'FONT-LICENSE.txt'), fontLicense);
   const fontNotice = fontLicense.toString('utf8')
     .replaceAll('\0', '')

@@ -23,4 +23,4 @@ Workbench 组件与 Block 的合并验证由上游按影响面决定。单模块
 
 组件资源由 `build/components/build.mjs` 和 `assets.mjs` 生成，随 `pnpm generate` 更新，随 `pnpm check:generated` 校验。AI 聚合样式的归属合同同时锁住 CSS 和组件源码，改变来源必须复核 `ai-style-owners.json`；不得用当前 Demo 的 DOM 反推、删除组件状态样式。更新后运行 `pnpm test:components`、根测试和旧模板检查；报告源码闭包、真实 file:// 交互、截图对照及未执行的独立 Vue harness/T1–T3，不能相互替代。详见 [组件打包维护说明](build/components/README.md)。
 
-图标只查注册数据，字体由宿主按许可使用。HarmonyOS 字体不得转换、子集化；AI 产品模块不携带字体。图库需要本地 HTTP，node scripts/serve_gallery.mjs 不要求安装依赖。
+图标只查注册数据，字体由宿主按许可使用。Studio 构建和 Pages 共用 `skills/partner-ui-pages/assets/fonts/` 中的 HarmonyOS Sans 原件。保持字体、版权声明和许可协议完整，勿在 `gallery/fonts/` 另存副本。HarmonyOS 字体不得转换、子集化；AI 产品模块不携带字体。图库需要本地 HTTP，node scripts/serve_gallery.mjs 不要求安装依赖。

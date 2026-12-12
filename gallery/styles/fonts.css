@@ -1,7 +1,7 @@
-/* Generated from config/runtime-profiles/preview-vue3.json. Do not edit. */
+/* Studio aliases from the preview-vue3 profile, using the original Pages fonts. */
 @font-face {
   font-family: "HarmonyOS Sans";
-  src: url("../fonts/HarmonyOS_Sans.ttf") format("truetype");
+  src: url("../../skills/partner-ui-pages/assets/fonts/HarmonyOS_Sans.ttf") format("truetype");
   font-style: normal;
   font-weight: 400 500;
   font-display: swap;
@@ -9,7 +9,7 @@
 
 @font-face {
   font-family: "HarmonyOS Sans SC";
-  src: url("../fonts/HarmonyOS_Sans_SC.ttf") format("truetype");
+  src: url("../../skills/partner-ui-pages/assets/fonts/HarmonyOS_Sans_SC.ttf") format("truetype");
   font-style: normal;
   font-weight: 400 500;
   font-display: swap;
