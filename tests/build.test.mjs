@@ -364,4 +364,47 @@ test('self-contained archives keep source and lockfiles while excluding installe
       }
       assert.ok(!members.some((name) => name.includes('private-output.txt')));
     }
+    const tools = resolve(root, 'skills/partner-ui-vue3/scripts/preview-toolchain');
+    mkdirSync(tools, { recursive: true });
+    for (const file of [
+      'typescript.cjs', 'compiler-sfc.cjs', 'Compiler-NOTICES.txt', 'TypeScript-LICENSE.txt',
+      'TypeScript-NOTICES.txt', 'unused.wasm',
+    ]) writeFileSync(resolve(tools, file), file);
+    const lite = resolve(root, 'dist/lite');
+    const full = resolve(root, 'dist/partner-ui-vue3.zip');
+    const before = sha256(readFileSync(full));
+    packageSkills(root, fixtureLock, { lite: true });
+    assert.equal(sha256(readFileSync(full)), before);
+    function members(name) {
+      return JSON.parse(
+        execFileSync('python3', [
+          '-c',
+          'import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.dumps(z.namelist()))',
+          resolve(lite, name + '.zip'),
+        ], { encoding: 'utf8' }),
+      );
+    }
+    assert.deepEqual(members('studio'), ['studio/assets/app.js', 'studio/index.html']);
+    assert.deepEqual(members('design-requirement-canvas').sort(), canvasMembers);
+    const review = members('partner-ui-review');
+    for (const file of ['compiler-sfc.cjs', 'typescript.cjs', 'TypeScript-LICENSE.txt', 'Compiler-NOTICES.txt'])
+      assert.ok(review.includes('partner-ui-review/scripts/preview-toolchain/' + file));
+    assert.ok(!review.some((file) => file.endsWith('unused.wasm')));
+    for (const name of distributedSkills.filter((name) => name !== 'design-requirement-canvas')) {
+      const contents = members(name);
+      assert.ok(!contents.some((path) => path.includes('/assets/studio/')));
+      assert.ok(contents.includes(name + '/scripts/serve_studio.mjs'));
+      assert.ok(contents.includes(name + '/' + fixtureLock.packages[0].tarball));
+      assert.equal(json(resolve(lite, name, 'skill.json')).name, name);
+      assert.match(readFileSync(resolve(lite, name, 'INSTALL.md'), 'utf8'), /studio\.zip/);
+      assert.match(readFileSync(resolve(lite, name, 'SKILL.md'), 'utf8'), /轻量版/);
+    }
+    const sums = readFileSync(resolve(lite, 'SHA256SUMS'), 'utf8');
+    for (const name of [...distributedSkills, 'studio']) {
+      const file = name + '.zip';
+      assert.ok(sums.includes(sha256(readFileSync(resolve(lite, file))) + '  ' + file + '\n'));
+    }
+    packageSkills(root, fixtureLock, { lite: true });
+    assert.equal(readFileSync(resolve(lite, 'SHA256SUMS'), 'utf8'), sums);
+
   }));

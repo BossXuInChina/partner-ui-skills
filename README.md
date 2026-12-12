@@ -15,6 +15,15 @@ pnpm test:canvas   # design-requirement-canvas：Python 单测 + DOM + 浏览器
 
 `build` 重新计算生成结果，发现手工修改、缺失文件或额外组件页就失败，不会悄悄覆盖。输出为 `dist/partner-ui-vue3.zip`、`dist/partner-ui-vue3-octoagent.zip`、`dist/partner-ui-review.zip` 和 `dist/design-requirement-canvas.zip`；`design-requirement-canvas` 不消费锁定包，按原样打包；其余三包解压后均可独立安装，随附锁定 tarball、完整契约、整页配方与三库消费级 Studio。
 
+## 轻量消费包
+
+运行 `pnpm run build:lite`。和标准构建一样，脚本先核对锁包和生成结果。输出在 `dist/lite/`，不会覆盖 `dist/` 下的完整版和版本交付文件。用同目录的 `SHA256SUMS` 校验 ZIP。运行 `pnpm run test:lite` 在独立的临时目录中检查这些压缩包。
+
+- Vue、OctoAgent 和 Review 沿用完整包的 Skill 名称。每个名称选择一个版本，解压到空目录后安装。需要的组件契约、模板、离线编译器、锁包和许可仍在相应包内。Review 轻量版附带静态复查所需的 TypeScript 和 Vue 编译器，未安装依赖的源码目录也能复查。Canvas 本身不带 Studio。
+- 日常生成页面、预览 SFC 或查询组件时无需安装 Studio。完整包仍使用 `pnpm build` 生成。
+- 需要浏览三库 Studio 时，将同批 `studio.zip` 解压到某个 Skill 的 `assets/` 下，再运行 `node scripts/serve_studio.mjs`。OctoAgent 可以使用 `assets/studio/studio-standalone.html`。
+- 多个本地 Skill 也可以共享一份解压后的目录。运行 `node scripts/serve_studio.mjs --root /path/to/studio`，指向含有 `index.html` 的目录。字体原件和许可随附加包提供。
+
 ## 获取独立安装包
 
 在仓库 [delivery](delivery/README.md) 按 Skill 查找当前包和历史版本，或在 GitHub Actions 的 **Build skills** 成功运行中下载单个 Skill 安装包，或下载 `partner-ui-skills-installers` 获取全部四包、`release-manifest.json` 和 `SHA256SUMS`。只有 Windows 和 macOS 独立使用冒烟验证均通过后才生成这些 Actions 交付产物；产物保留 30 天，仓库中的历史包持续保留。压缩包解开后，将直接包含 `SKILL.md` 的文件夹放入客户端 Skill 目录，具体依赖与 Windows 命令见每包的 `INSTALL.md`。当前包是预览候选，不构成生产资格。

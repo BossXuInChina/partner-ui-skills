@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { basename, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPinnedPackages, packRoot, json } from './verify-lock.mjs';
+import { loadPinnedPackages, packRoot, json, sha256 } from './verify-lock.mjs';
 import { checkGenerated, writeGenerated } from './generated.mjs';
 import { generateAgreementListReferences, generateReferences } from '../shared/format/index.mjs';
 import { buildGallery } from './build-gallery.mjs';
@@ -156,7 +156,7 @@ function maintenanceManifest(root, name) {
   };
 }
 
-function populateLockedSkillDir(root, skill, target, lock) {
+function populateLockedSkillDir(root, skill, target, lock, lite) {
   const { name, source, config } = skill;
   const sourceRoot = resolve(root, 'skills', source);
   const declarationsRoot = resolve(sourceRoot, 'scripts/preview-toolchain/declarations');
@@ -172,9 +172,21 @@ function populateLockedSkillDir(root, skill, target, lock) {
   for (const pin of lock.packages) {
     cpSync(resolve(root, pin.tarball), resolve(target, pin.tarball));
   }
-  cpSync(resolve(root, 'shared/gallery'), resolve(target, 'assets/studio'), {
-    recursive: true,
-  });
+  if (!lite) {
+    cpSync(resolve(root, 'shared/gallery'), resolve(target, 'assets/studio'), { recursive: true });
+  } else if (name === 'partner-ui-review') {
+    // An uninstalled SFC project has no local compilers. Include only the static checker inputs.
+    const tools = 'scripts/preview-toolchain';
+    for (const file of [
+      'typescript.cjs',
+      'compiler-sfc.cjs',
+      'Compiler-NOTICES.txt',
+      'TypeScript-LICENSE.txt',
+      'TypeScript-NOTICES.txt',
+    ]) {
+      cpSync(resolve(root, 'skills/partner-ui-vue3', tools, file), resolve(target, tools, file));
+    }
+  }
   mkdirSync(resolve(target, 'scripts'), { recursive: true });
   for (const script of ['serve_studio.mjs', 'serve_gallery.mjs'])
     cpSync(resolve(root, 'gallery/serve.mjs'), resolve(target, 'scripts', script));
@@ -203,8 +215,17 @@ function populateLockedSkillDir(root, skill, target, lock) {
     cpSync(resolve(sourceRoot, config.skillDoc), resolve(target, 'SKILL.md'));
 }
 
-export function packageSkills(root, lock) {
-  const dist = resolve(root, 'dist');
+function markLite(target) {
+  // Keep the YAML header and skill identity so both IDE and sidebar imports still work.
+  const entry = resolve(target, 'SKILL.md');
+  const doc = readFileSync(entry, 'utf8');
+  const note = '> 轻量版。组件查询与页面工作流可直接使用。仅浏览三库 Studio 时，先确认 assets/studio/index.html 存在。缺少时按 INSTALL.md 安装同批 studio.zip，再启动 Studio 或输出其离线链接。';
+  if (!/^# .+$/m.test(doc)) throw new Error('SKILL_TITLE_REQUIRED: ' + entry);
+  writeFileSync(entry, doc.replace(/^# .+$/m, '$&\n\n' + note));
+}
+
+export function packageSkills(root, lock, { lite = false } = {}) {
+  const dist = resolve(root, lite ? 'dist/lite' : 'dist');
   mkdirSync(dist, { recursive: true });
   for (const skill of skillTargets) {
     const { name, source, standalone } = skill;
@@ -217,11 +238,21 @@ export function packageSkills(root, lock) {
           !packageExcludes.includes(basename(path)) && !/[\\/]tests[\\/]\.out$/.test(path),
       });
     } else {
-      populateLockedSkillDir(root, skill, target, lock);
+      populateLockedSkillDir(root, skill, target, lock, lite);
+      if (lite) markLite(target);
     }
     const { version } = json(resolve(target, 'skill.json'));
-    writeFileSync(resolve(target, 'INSTALL.md'), installGuide(name, version));
+    writeFileSync(resolve(target, 'INSTALL.md'), installGuide(name, version, { lite }));
     zipSkill(dist, name, target, lock);
+  }
+  if (lite) {
+    // Archive once, without copying the gallery into any of the three consumer folders.
+    zipSkill(dist, 'studio', resolve(root, 'shared/gallery'), lock);
+    const sums = [...distributedSkills, 'studio'].map((name) => {
+      const file = name + '.zip';
+      return sha256(readFileSync(resolve(dist, file))) + '  ' + file;
+    });
+    writeFileSync(resolve(dist, 'SHA256SUMS'), sums.join('\n') + '\n');
   }
 }
 
@@ -232,10 +263,11 @@ function zipSkill(dist, skill, target, lock) {
     process.env.SKILLS_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
     [
       '-c',
-      'import json,pathlib,sys,zipfile\nr=pathlib.Path(sys.argv[1]);files=json.load(sys.stdin.buffer);date=tuple(map(int,sys.argv[3].split("-")))+(0,0,0)\nwith zipfile.ZipFile(sys.argv[2],"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:\n for p in files:\n  i=zipfile.ZipInfo(r.name+"/"+p,date);i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o100644<<16;z.writestr(i,(r/p).read_bytes())',
+      'import json,pathlib,sys,zipfile\nr=pathlib.Path(sys.argv[1]);files=json.load(sys.stdin.buffer);date=tuple(map(int,sys.argv[3].split("-")))+(0,0,0)\nwith zipfile.ZipFile(sys.argv[2],"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:\n for p in files:\n  i=zipfile.ZipInfo(sys.argv[4]+"/"+p,date);i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o100644<<16;z.writestr(i,(r/p).read_bytes())',
       target,
       archive,
       lock.buildDate,
+      skill,
     ],
     // The complete file list can exceed Windows' command-line length limit.
     { input: JSON.stringify(files) },
@@ -246,28 +278,32 @@ export async function buildConsumerPack({
   root = packRoot,
   write = false,
   checkOnly = false,
+  lite = false,
 } = {}) {
   const { lock, packages } = loadPinnedPackages(root);
   const files = await candidateFiles(root, lock, packages);
   if (write) writeGenerated(root, files);
   checkGenerated(root, files);
-  if (!checkOnly) packageSkills(root, lock);
+  if (!checkOnly) packageSkills(root, lock, { lite });
   return {
     status: 'PASS',
     validationScope: 'locked consumer pack',
     generatedFiles: files.size,
     skills: distributedSkills,
     packaged: !checkOnly,
+    ...(lite && !checkOnly ? { directory: 'dist/lite', optional: 'studio.zip' } : {}),
   };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.some((arg) => !['--write', '--check'].includes(arg)))
+  if (args.some((arg) => !['--write', '--check', '--lite'].includes(arg)))
     throw new Error('Unknown build option');
+  if (args.includes('--lite') && args.length !== 1) throw new Error('Use --lite on its own');
   console.log(
     JSON.stringify(
       await buildConsumerPack({
+        lite: args.includes('--lite'),
         write: args.includes('--write'),
         checkOnly: args.includes('--check'),
       }),
