@@ -1,0 +1,60 @@
+name: Preserve the pre-migration Skill installers
+on:
+  push:
+    branches: [codex/skills-archive-import-20261212]
+permissions:
+  contents: write
+concurrency: skills-archive-20261212
+jobs:
+  import:
+    if: github.repository == 'BossXuInChina/partner-ui-skills'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e78870ac1253ca884ceea8bf8d904ecb8ce8a7f6
+          persist-credentials: false
+      - run: node build/verify-delivery.mjs
+      - name: Add missing assets to the archive draft and verify every download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: skills-archive-20261212
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          def gh(*args):
+              return subprocess.check_output(['gh', *args])
+          repo = 'repos/BossXuInChina/partner-ui-skills'
+          tag = os.environ['TAG']
+          draft = json.loads(gh('api', f'{repo}/releases/479363290'))
+          assert draft['draft'] and draft['tag_name'] == tag
+          assert draft['target_commitish'] == subprocess.check_output(['git','rev-parse','HEAD']).decode().strip()
+          existing = {a['name']:a for a in draft['assets']}
+          previous = {}
+          for prev in ['component-layout-preview-20261107','skills-20261106']:
+              rel = json.loads(gh('api',f'{repo}/releases/tags/{prev}'))
+              for asset in rel['assets']: previous[asset['name']] = (prev, asset)
+          index = json.loads(pathlib.Path('delivery/index.json').read_text())
+          assert len(index['archives']) == 39
+          def ensure(path, expected):
+              name = path.name
+              dest, asset = previous.get(name, (tag,existing.get(name)))
+              if not asset:
+                  gh('release','upload',tag,str(path))
+                  latest = json.loads(gh('api', f'{repo}/releases/479363290'))
+                  asset = next(a for a in latest['assets'] if a['name']==name)
+              assert asset['state'] == 'uploaded' and asset['size'] == path.stat().st_size
+              assert asset['digest'] == 'sha256:' + expected, name
+              data = gh('api','-H','Accept: application/octet-stream',f"{repo}/releases/assets/{asset['id']}")
+              assert hashlib.sha256(data).hexdigest() == expected, name
+              print('Verified', name, expected, flush=True)
+              return dest
+          for item in index['archives']:
+              item['releaseTag'] = ensure(pathlib.Path('delivery') / item['file'], item['sha256'])
+          index['schemaVersion'] = 2
+          out = pathlib.Path('index.json')
+          out.write_text(json.dumps(index,ensure_ascii=False,indent=2)+'\n')
+          ensure(out, hashlib.sha256(out.read_bytes()).hexdigest())
+          PY
