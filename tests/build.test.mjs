@@ -32,6 +32,26 @@ function fixture(run) {
     rmSync(root, { recursive: true, force: true });
   }
 }
+test('Studio ships the original Pages fonts and license from a single source', () => {
+  const fonts = resolve(packRoot, 'skills/partner-ui-pages/assets/fonts');
+  const notice = readFileSync(resolve(fonts, 'NOTICE.md'), 'utf8');
+  const hashes = new Map(
+    [...notice.matchAll(/^- (\S+)\s+([a-f0-9]{64})\s*$/gm)].map(([, name, digest]) => [name, digest]),
+  );
+  const { files } = json(resolve(packRoot, 'build/generated-files.json'));
+  for (const name of ['HarmonyOS_Sans.ttf', 'HarmonyOS_Sans_SC.ttf', 'LICENSE.txt']) {
+    const digest = sha256(readFileSync(resolve(fonts, name)));
+    const output = name === 'LICENSE.txt'
+      ? 'shared/gallery/FONT-LICENSE.txt'
+      : 'shared/gallery/assets/' + name.slice(0, -4) + '-';
+    assert.equal(hashes.get(name), digest, name);
+    const matches = Object.keys(files).filter((path) => path.startsWith(output));
+    assert.equal(matches.length, 1, name);
+    assert.equal(files[matches[0]], digest);
+    assert.equal(existsSync(resolve(packRoot, 'gallery/fonts', name)), false);
+  }
+});
+
 test('the real pinned archives supply all identities and their actual metadata capabilities', () => {
   const { packages } = loadPinnedPackages();
   assert.equal(packages.length, 3);
