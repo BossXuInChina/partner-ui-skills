@@ -193,7 +193,7 @@ test('checks release metadata once per tag and rejects corrupt downloads or miss
   );
   assets.delete(release.skills[0].file);
   assert.throws(() => verifyRemote(archives, { lookup }), /Release asset mismatch/);
-  for (const tag of ['../tag', '--bad', 'tag/a', '', null]) {
+  for (const tag of ['../tag', '--bad', 'tag/a', 'bad.', 'bad.lock', '', null]) {
     assert.throws(
       () =>
         verifyDelivery(root, { schemaVersion: 2, archives: [{ ...archives[0], releaseTag: tag }] }),
@@ -207,4 +207,25 @@ test('preserves the complete migration snapshot including both original Review 0
   const first =
     JSON.stringify({ schemaVersion: 2, archives: archives.slice(0, 39) }, null, 2) + '\n';
   assert.equal(hash(first), '12de959d7f835cc49ca268004d4827661302150644d5d9e65116e3116c112787');
+});
+
+test('offline checks bind each indexed installer to the retained source manifest and verifier', (t) => {
+  const { temp, root } = makeFixture();
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  archive(makeRelease(temp, 'first', 'a'.repeat(40)).dir, root);
+  const index = verifyDelivery(root);
+  const [entry] = index.archives;
+  const path = resolve(root, entry.provenance);
+  for (const change of [
+    { version: '9.0.0' },
+    { bytes: entry.bytes + 1 },
+    { sha256: 'b'.repeat(64) },
+  ]) {
+    assert.throws(
+      () => verifyDelivery(root, { schemaVersion: 2, archives: [{ ...entry, ...change }] }),
+      /Provenance mismatch/,
+    );
+  }
+  writeFileSync(resolve(path, '../verify-installers.mjs'), '// replaced');
+  assert.throws(() => verifyDelivery(root), /Checksum mismatch: verify-installers/);
 });

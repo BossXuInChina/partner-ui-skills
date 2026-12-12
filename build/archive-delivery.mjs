@@ -24,6 +24,7 @@ import {
   repository,
   validTag,
   verifyDelivery,
+  verifyReleaseChecksums,
   verifyRemote,
 } from './verify-delivery.mjs';
 
@@ -68,25 +69,7 @@ function readManifest(input) {
 }
 
 function verifyInput(input, items) {
-  const checksums = new Map();
-  for (const line of readFileSync(join(input, 'SHA256SUMS'), 'utf8').trim().split(/\r?\n/)) {
-    const match = /^([a-f0-9]{64})  ([A-Za-z0-9][A-Za-z0-9._+-]*)$/.exec(line);
-    if (!match || checksums.has(match[2])) throw new Error('Invalid SHA256SUMS');
-    checksums.set(match[2], match[1]);
-  }
-  const expected = [...items.map((x) => x.file), 'release-manifest.json', 'verify-installers.mjs'];
-  if (checksums.size !== expected.length || expected.some((file) => !checksums.has(file)))
-    throw new Error('SHA256SUMS does not match release manifest');
-  for (const file of expected)
-    if (hashFile(join(input, file)) !== checksums.get(file))
-      throw new Error(`Checksum mismatch: ${file}`);
-  for (const item of items) {
-    if (
-      item.sha256 !== checksums.get(item.file) ||
-      readFileSync(join(input, item.file)).length !== item.bytes
-    )
-      throw new Error(`Manifest mismatch: ${item.file}`);
-  }
+  verifyReleaseChecksums(input, items, { withZips: true });
   execFileSync(
     process.env.SKILLS_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
     [

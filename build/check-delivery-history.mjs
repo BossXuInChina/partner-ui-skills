@@ -12,5 +12,9 @@ for (const [i, entry] of prior.archives.entries()) {
   deepStrictEqual(actual, entry, 'Cannot remove or replace historical deliveries: ' + entry.file);
 }
 const added = archives.slice(prior.schemaVersion === 1 ? 0 : prior.archives.length);
+for (const entry of archives.slice(prior.archives.length)) {
+  if (entry.origin !== 'packaged-build')
+    throw new Error('New deliveries require verified package provenance: ' + entry.file);
+}
 verifyRemote(added);
 console.log(`Preserved ${prior.archives.length} records. Verified ${added.length} Release assets.`);

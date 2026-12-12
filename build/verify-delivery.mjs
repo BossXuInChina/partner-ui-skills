@@ -13,11 +13,69 @@ export const repository = 'BossXuInChina/partner-ui-skills';
 export const hashFile = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 export function validTag(tag) {
   return (
-    typeof tag === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(tag) && !tag.includes('..')
+    typeof tag === 'string' &&
+    /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(tag) &&
+    !tag.includes('..') &&
+    !tag.endsWith('.') &&
+    !tag.endsWith('.lock')
   );
 }
 export function downloadURL(entry) {
   return `https://github.com/${repository}/releases/download/${entry.releaseTag}/${basename(entry.file)}`;
+}
+
+// The same checksums cover staged files and the small, permanent provenance record.
+// Offline checks read only the retained metadata, never previously released ZIPs.
+export function verifyReleaseChecksums(input, items, { withZips = false } = {}) {
+  const checksums = new Map();
+  for (const line of readFileSync(join(input, 'SHA256SUMS'), 'utf8').trim().split(/\r?\n/)) {
+    const match = /^([a-f0-9]{64})  ([A-Za-z0-9][A-Za-z0-9._+-]*)$/.exec(line);
+    if (!match || checksums.has(match[2])) throw new Error('Invalid SHA256SUMS');
+    checksums.set(match[2], match[1]);
+  }
+  const expected = [...items.map((x) => x.file), 'release-manifest.json', 'verify-installers.mjs'];
+  if (checksums.size !== expected.length || expected.some((file) => !checksums.has(file)))
+    throw new Error('SHA256SUMS does not match release manifest');
+  for (const file of expected)
+    if ((withZips || !file.endsWith('.zip')) && hashFile(join(input, file)) !== checksums.get(file))
+      throw new Error(`Checksum mismatch: ${file}`);
+  for (const item of items) {
+    if (
+      item.sha256 !== checksums.get(item.file) ||
+      (withZips && lstatSync(join(input, item.file)).size !== item.bytes)
+    )
+      throw new Error(`Manifest mismatch: ${item.file}`);
+  }
+}
+
+function verifyProvenance(root, entry, manifests) {
+  if (!manifests.has(entry.provenance)) {
+    const path = resolve(root, entry.provenance);
+    const manifest = JSON.parse(readFileSync(path, 'utf8'));
+    const { source, profile, skills, studio } = manifest;
+    const location =
+      'provenance/' + source?.commit + (profile ? '/' + profile : '') + '/release-manifest.json';
+    if (
+      !/^[a-f0-9]{40}$/.test(source?.commit) ||
+      source.dirty !== false ||
+      (profile !== undefined && !['full', 'lite'].includes(profile)) ||
+      location !== entry.provenance ||
+      !Array.isArray(skills)
+    )
+      throw new Error('Invalid provenance: ' + entry.file);
+    const items = skills.concat(studio ?? []);
+    verifyReleaseChecksums(dirname(path), items);
+    manifests.set(entry.provenance, items);
+  }
+  const match = manifests.get(entry.provenance).find((item) => item.name === entry.skill);
+  if (
+    !match ||
+    match.file !== basename(entry.file) ||
+    match.sha256 !== entry.sha256 ||
+    match.bytes !== entry.bytes ||
+    match.version !== entry.version
+  )
+    throw new Error('Provenance mismatch: ' + entry.file);
 }
 
 export function verifyDelivery(root, candidate) {
@@ -25,9 +83,11 @@ export function verifyDelivery(root, candidate) {
   if (index.schemaVersion !== 2 || !Array.isArray(index.archives))
     throw new Error('Invalid delivery index');
   const seen = new Set();
+  const manifests = new Map();
   for (const entry of index.archives) {
     if (
       !SKILLS.includes(entry.skill) ||
+      (entry.origin === 'packaged-build' && !entry.provenance) ||
       typeof entry.version !== 'string' ||
       !/^[A-Za-z0-9][A-Za-z0-9.+_-]*$/.test(entry.version) ||
       typeof entry.file !== 'string' ||
@@ -48,6 +108,7 @@ export function verifyDelivery(root, candidate) {
         !lstatSync(resolve(root, entry.provenance)).isFile()
       )
         throw new Error(`Invalid provenance: ${entry.file}`);
+      if (entry.origin === 'packaged-build') verifyProvenance(root, entry, manifests);
     }
   }
   // This directory contains release metadata only. Never allow a ZIP back in via git add -f.

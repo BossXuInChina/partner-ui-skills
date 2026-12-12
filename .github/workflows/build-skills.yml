@@ -29,14 +29,15 @@ env:
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 35 || 20 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24.21.0
+          package-manager-cache: false
       - name: Check release index and immutable records
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,15 +49,38 @@ jobs:
             node build/check-delivery-history.mjs "$RUNNER_TEMP/prior.json"
           fi
       # The merge push re-checks the index without re-uploading the PR artifacts.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
         if: github.event_name != 'push'
-      - name: Install locked build tools and check both profiles
+      - name: Install locked build tools
         if: github.event_name != 'push'
         run: |
           pnpm install --frozen-lockfile
           pnpm verify:lock
+      - name: PR packaging checks
+        if: github.event_name == 'pull_request'
+        run: |
           node --test tests/build.test.mjs tests/feature-tools.test.mjs tests/archive-delivery.test.mjs
           python3 -m unittest discover -s skills/design-requirement-canvas/scripts -p 'test_*.py'
+      - name: Test offline pages, installers and Canvas in Chromium
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          for suite in test test:templates test:canvas; do
+            if ! pnpm run "$suite" 2>&1 | tee "$RUNNER_TEMP/skills-tests.log"; then
+              python3 - "$RUNNER_TEMP/skills-tests.log" <<'PYTHON'
+          import pathlib, sys
+          lines = pathlib.Path(sys.argv[1]).read_text(errors='replace').splitlines()
+          start = next((i for i, line in enumerate(lines) if 'failing tests:' in line), max(0, len(lines) - 40))
+          message = '\n'.join(lines[start:])[:3500]
+          print('::error title=Offline regression::' + message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PYTHON
+              exit 1
+            fi
+          done
+      - name: Build and verify both profiles
+        if: github.event_name != 'push'
+        run: |
           pnpm package:release
           node build/check-delivery-release.mjs
           node build/verify-installers.mjs dist
@@ -67,7 +91,7 @@ jobs:
       - name: Select only the verified release files for transfer
         if: github.event_name != 'push'
         run: node build/select-installers.mjs "$PROFILE" "$RUNNER_TEMP/installers"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: github.event_name != 'push'
         with:
           name: skill-installers-${{ env.PROFILE }}
@@ -86,19 +110,20 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           sparse-checkout: |
             tests
             build
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24.21.0
-      - uses: actions/setup-python@v5
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: skill-installers-${{ env.PROFILE }}
           path: installers
@@ -123,13 +148,14 @@ jobs:
       contents: write
     concurrency: skills-release-draft
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24.21.0
-      - uses: actions/download-artifact@v4
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
         with:
           name: skill-installers-${{ env.PROFILE }}
           path: dist/verified

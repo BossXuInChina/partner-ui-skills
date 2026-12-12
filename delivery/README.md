@@ -20,7 +20,7 @@ node build/download-installer.mjs partner-ui-vue3-0.3.4.zip
 
 1. 在干净提交上安装锁定依赖。日常用 `pnpm package:lite` 和 `pnpm test:lite`，需要完整离线包时用 `pnpm package:release`。轻量版的三份消费包共享一个按内容命名的 Studio。Canvas 沿用完整包。Release 清单列出本批需要的全部文件。
 2. 可在本地运行 `pnpm release:stage skills-YYYYMMDD dist/release-lite` 查看本次新增文件。完整版输入目录用 `dist`。产物放入 `dist/publish/<新标签>/`，只含新增 ZIP、校验与来源文件以及下载说明。同名不同字节将拒绝打包，需提升版本。同一版本的轻量包与完整包使用不同文件名。
-3. 在 GitHub Actions 的 **Build skills** 手动选择 main、包类型和全新 Release 标签。留空标签只验证。Windows 和 macOS 独立验证均通过后，有新增文件才会创建草稿。检查草稿中的下载地址和权限，经批准后由维护者发布。未变化的 ZIP 沿用原始 Release 链接。不能覆盖或移除已经登记的资产。
+3. 在 GitHub Actions 的 **Build skills** 手动选择 main、包类型和全新 Release 标签。留空标签只验证。手动任务会在 Linux 额外执行完整 Node 测试、六套离线模板和 Canvas 浏览器回归。Windows 和 macOS 独立验证均通过后，有新增文件才会创建草稿。检查草稿中的下载地址和权限，经批准后由维护者发布。未变化的 ZIP 沿用原始 Release 链接。不能覆盖或移除已经登记的资产。
 4. 发布后运行 `pnpm archive:delivery <已发布标签>`，脚本取回本批清单和引用的文件，核对 SHA-256、ZIP 身份及远端元数据。检查 `delivery/index.json` 和对应来源记录，通过 PR 提交元数据。ZIP 不进源码仓。汇总安装包时也要按 Release 说明下载沿用的旧文件，再执行 `node verify-installers.mjs`。
 5. 若只需日常检查，运行 `pnpm verify:delivery`。它离线校验元数据和来源路径。`pnpm verify:delivery:remote` 通过 GitHub CLI 逐个 Release 核对大小和摘要。`pnpm verify:delivery:download` 额外逐包下载并校验原件，适用于迁移和恢复演练。
 
