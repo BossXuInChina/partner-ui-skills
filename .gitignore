@@ -15,3 +15,6 @@ trials/*/host/playwright-report/
 trials/*/vendor/
 trials/*/clean-replay-*/
 build-skills.log
+
+# Installers live in GitHub Releases. Only the index and provenance belong here.
+/delivery/**/*.zip

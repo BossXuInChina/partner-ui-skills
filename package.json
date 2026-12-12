@@ -21,7 +21,11 @@
     "test:harness-guard": "node --test tests/harness-guard.test.mjs",
     "gallery:serve": "node gallery/serve.mjs",
     "package:release": "node build/package-release.mjs",
+    "package:lite": "node build/package-release.mjs --lite",
+    "release:stage": "node build/archive-delivery.mjs --stage",
     "archive:delivery": "node build/archive-delivery.mjs",
+    "verify:delivery:remote": "node build/verify-delivery.mjs --remote",
+    "verify:delivery:download": "node build/verify-delivery.mjs --download",
     "verify:delivery": "node build/verify-delivery.mjs",
     "test:components": "node --test tests/components.test.mjs",
     "test:canvas": "cd skills/design-requirement-canvas && node scripts/python.mjs -m unittest discover -s scripts -p \"test_*.py\" && node scripts/test_inspector.mjs --manifest tests/fixtures/demo-scenario/manifest.json && node scripts/python.mjs scripts/build_canvas.py tests/fixtures/demo-scenario/manifest.json --out tests/.out/demo.html && node scripts/test_canvas_browser.mjs --html tests/.out/demo.html --manifest tests/fixtures/demo-scenario/manifest.json && node scripts/test_entry_anchors.mjs"

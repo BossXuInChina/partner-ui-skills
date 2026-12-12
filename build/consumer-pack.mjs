@@ -242,7 +242,7 @@ export function packageSkills(root, lock, { lite = false } = {}) {
       if (lite) markLite(target);
     }
     const { version } = json(resolve(target, 'skill.json'));
-    writeFileSync(resolve(target, 'INSTALL.md'), installGuide(name, version, { lite }));
+    writeFileSync(resolve(target, 'INSTALL.md'), installGuide(name, version, { lite: lite && !skill.standalone }));
     zipSkill(dist, name, target, lock);
   }
   if (lite) {

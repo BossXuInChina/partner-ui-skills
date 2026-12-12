@@ -6,7 +6,7 @@
 - **`partner-ui-vue3-octoagent`（OctoAgent 侧边栏专版）**：与标准版同仓单源维护，免触发词默认调用 `preview_sfc.mjs --single --check --types --verify` 产出带 `data-vue-source` 源码锚点的离线单 HTML，并输出 `<artifact type="text/link">` 在 OctoAgent 侧边栏直开；支持点选回改 `.vue` 源码、一键 `export_project.mjs` 导出完整 Vite 工程，并随附单文件 Studio（`assets/studio/studio-standalone.html`）。
 - **`partner-ui-review`**：静态契约与浏览器视觉/交互复查。
 - **`design-requirement-canvas`**：需求大图拆解与 `generation-brief.json` 交接，下游统一直连 `partner-ui-vue3`。
-- *已冻结归档*：旧 JS 原型版 `partner-ui-pages` 已移出正式消费发版清单（历史归档保留在 `delivery/`）。
+- *已冻结归档*：旧 JS 原型版 `partner-ui-pages` 已移出正式消费发版清单（历史版本见 [交付索引](delivery/README.md)）。
 
 ```sh
 node build-skills.mjs  # 冻结安装、校验锁定包、构建并检查分发目录和 ZIP
@@ -26,11 +26,11 @@ pnpm test:canvas   # design-requirement-canvas：Python 单测 + DOM + 浏览器
 
 ## 获取独立安装包
 
-在仓库 [delivery](delivery/README.md) 按 Skill 查找当前包和历史版本，或在 GitHub Actions 的 **Build skills** 成功运行中下载单个 Skill 安装包，或下载 `partner-ui-skills-installers` 获取全部四包、`release-manifest.json` 和 `SHA256SUMS`。只有 Windows 和 macOS 独立使用冒烟验证均通过后才生成这些 Actions 交付产物；产物保留 30 天，仓库中的历史包持续保留。压缩包解开后，将直接包含 `SKILL.md` 的文件夹放入客户端 Skill 目录，具体依赖与 Windows 命令见每包的 `INSTALL.md`。当前包是预览候选，不构成生产资格。
+从 [GitHub Releases](https://github.com/BossXuInChina/partner-ui-skills/releases) 获取已发布的独立安装包。下载历史版本、校验原件和发布流程见 [交付索引](delivery/README.md)。解压后，将直接包含 `SKILL.md` 的文件夹放入客户端 Skill 目录。产品资格以各版本原始记录为准。
 
-维护者在 Node 24.21.0、pnpm 11.22.0 和 Python 3 环境中运行 `pnpm install --frozen-lockfile`，再运行 `pnpm package:release`。该命令校验锁定来源和生成漂移，输出版本化 ZIP 与校验清单，不上传或发布；同版本文件已存在且内容不同时拒绝覆盖。Windows 构建时使用 `python`，需要其他 Python 路径可设置 `SKILLS_PYTHON`。在安装包所在目录执行 `node verify-installers.mjs` 可核对全部文件及清单。不同系统的功能依赖、浏览器和目标宿主仍需按各 Skill 说明配置。
+维护者使用 Node 24.21.0、pnpm 11.22.0 和 Python 3，先运行 `pnpm install --frozen-lockfile`。轻量版执行 `pnpm package:lite`，完整离线版执行 `pnpm package:release`。两者分别在 `dist/release-lite/` 和 `dist/` 生成版本包与校验文件。不同版本可共存，同名文件的字节必须一致。Windows 默认使用 `python`，可通过 `SKILLS_PYTHON` 指定其他路径。
 
-通过验证的包运行 `pnpm archive:delivery` 归档至四个 Skill 子目录，保留历史版本和构建清单；`pnpm verify:delivery` 校验整个归档。归档不会自动提交、推送或发布。
+发布需要在 main 手动选择包类型和新标签。普通 CI 不发布。仅在发布之后用 `pnpm archive:delivery <标签>` 登记本批来源与校验和。日常 `pnpm verify:delivery` 无需检出历史 ZIP。
 
 维护升级时先更新 `vendor/`、锁中的版本/SHA-256/完整 commit 和根依赖路径，再运行 `pnpm install`、`pnpm generate`，评审生成差异并执行 `pnpm test`、`pnpm test:templates`、`pnpm verify:harness`、`pnpm build`。`generate` 是明确的再生成命令；普通构建只检查漂移。发布频率由用户决定，仓库没有推送、注册表发布或自动升级动作。
 

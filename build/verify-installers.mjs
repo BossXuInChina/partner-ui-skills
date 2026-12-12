@@ -13,9 +13,14 @@ for (const line of readFileSync(resolve(dir, 'SHA256SUMS'), 'utf8').trim().split
   if (!match || expected.has(match[2])) throw new Error(`Invalid checksum entry: ${line}`);
   expected.set(match[2], match[1]);
 }
-const names = new Set(manifest.skills.map((skill) => skill.file));
+const archives = [...manifest.skills];
+if (manifest.profile === 'lite') {
+  if (manifest.studio?.name !== 'studio') throw new Error('Missing Studio archive');
+  archives.push(manifest.studio);
+}
+const names = new Set(archives.map((skill) => skill.file));
 if (
-  names.size !== 4 ||
+  names.size !== archives.length ||
   [...names].some((name) => typeof name !== 'string' || !name.endsWith('.zip'))
 )
   throw new Error('Invalid skill archive list');
@@ -27,7 +32,7 @@ for (const [name, hash] of expected) {
   const bytes = readFileSync(resolve(dir, name));
   if (createHash('sha256').update(bytes).digest('hex') !== hash)
     throw new Error(`Checksum mismatch: ${name}`);
-  const skill = manifest.skills.find((item) => item.file === name);
+  const skill = archives.find((item) => item.file === name);
   if (skill && (skill.sha256 !== hash || skill.bytes !== bytes.length))
     throw new Error(`Manifest mismatch: ${name}`);
   console.log(`OK ${name}`);
