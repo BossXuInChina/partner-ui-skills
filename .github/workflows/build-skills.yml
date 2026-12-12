@@ -28,12 +28,41 @@ env:
 
 jobs:
   package:
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      transfer: ${{ steps.scope.outputs.transfer }}
     runs-on: ubuntu-latest
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 35 || 20 }}
     steps:
+      - name: Select verification scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          transfer=true
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            transfer=false
+          elif [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # Include both names of a rename. Missing or truncated data keeps the full gate.
+            list="$RUNNER_TEMP/metadata-only"
+            if gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+              --jq '.[] | [.filename, (.previous_filename // .filename)] | all(.[]; (startswith("delivery/") or . == "README.md" or . == "maintenance.md"))' > "$list" &&
+              [[ -s "$list" && $(wc -l < "$list") == "$FILES" ]] && ! grep -qvx true "$list"; then
+              transfer=false
+            fi
+          fi
+          echo "transfer=$transfer" >> "$GITHUB_OUTPUT"
+          if [[ "$transfer" == false ]]; then
+            printf 'sparse<<END\nbuild\ndelivery\nEND\n' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          sparse-checkout: ${{ steps.scope.outputs.sparse }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24.21.0
@@ -50,14 +79,14 @@ jobs:
           fi
       # The merge push re-checks the index without re-uploading the PR artifacts.
       - uses: pnpm/action-setup@v5
-        if: github.event_name != 'push'
+        if: steps.scope.outputs.transfer == 'true'
       - name: Install locked build tools
-        if: github.event_name != 'push'
+        if: steps.scope.outputs.transfer == 'true'
         run: |
           pnpm install --frozen-lockfile
           pnpm verify:lock
       - name: PR packaging checks
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.scope.outputs.transfer == 'true'
         run: |
           node --test tests/build.test.mjs tests/feature-tools.test.mjs tests/archive-delivery.test.mjs
           python3 -m unittest discover -s skills/design-requirement-canvas/scripts -p 'test_*.py'
@@ -79,7 +108,7 @@ jobs:
             fi
           done
       - name: Build and verify both profiles
-        if: github.event_name != 'push'
+        if: steps.scope.outputs.transfer == 'true'
         run: |
           pnpm package:release
           node build/check-delivery-release.mjs
@@ -89,10 +118,10 @@ jobs:
           node build/check-delivery-release.mjs dist/release-lite
           node build/verify-installers.mjs dist/release-lite
       - name: Select only the verified release files for transfer
-        if: github.event_name != 'push'
+        if: steps.scope.outputs.transfer == 'true'
         run: node build/select-installers.mjs "$PROFILE" "$RUNNER_TEMP/installers"
       - uses: actions/upload-artifact@v6
-        if: github.event_name != 'push'
+        if: steps.scope.outputs.transfer == 'true'
         with:
           name: skill-installers-${{ env.PROFILE }}
           path: ${{ runner.temp }}/installers/
@@ -101,7 +130,7 @@ jobs:
           retention-days: ${{ github.event_name == 'workflow_dispatch' && 7 || 1 }}
 
   standalone:
-    if: github.event_name != 'push'
+    if: needs.package.outputs.transfer == 'true'
     needs: package
     strategy:
       fail-fast: false

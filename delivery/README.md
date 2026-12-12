@@ -24,4 +24,4 @@ node build/download-installer.mjs partner-ui-vue3-0.3.4.zip
 4. 发布后运行 `pnpm archive:delivery <已发布标签>`，脚本取回本批清单和引用的文件，核对 SHA-256、ZIP 身份及远端元数据。检查 `delivery/index.json` 和对应来源记录，通过 PR 提交元数据。ZIP 不进源码仓。汇总安装包时也要按 Release 说明下载沿用的旧文件，再执行 `node verify-installers.mjs`。
 5. 若只需日常检查，运行 `pnpm verify:delivery`。它离线校验元数据和来源路径。`pnpm verify:delivery:remote` 通过 GitHub CLI 逐个 Release 核对大小和摘要。`pnpm verify:delivery:download` 额外逐包下载并校验原件，适用于迁移和恢复演练。
 
-普通 PR 只上传一次跨平台测试所需的临时包，保留 1 天。手动运行保留 7 天。临时包可在跨平台检查完成之前出现，必须以整次工作流结论为准。合入 main 时只复核索引和变更，长期交付使用 GitHub Releases。
+只更新交付索引、来源记录或仓库根目录 README.md、maintenance.md 的 PR 只校验元数据，不上传安装器。其他 PR 只上传一次跨平台测试所需的临时包，保留 1 天。手动运行保留 7 天。临时包可在跨平台检查完成之前出现，必须以整次工作流结论为准。合入 main 时只复核索引和变更，长期交付使用 GitHub Releases。
