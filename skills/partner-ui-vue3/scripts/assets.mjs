@@ -50,15 +50,12 @@ function parse(argv) {
   if (options['--view'] && !['quick', 'full', 'task', 'sig'].includes(options['--view'])) fail('invalid view');
   return options;
 }
-function signature(root, entry, id, packageName) {
-  const hint = 'no sig view for this asset; use --view quick';
-  if (!existsSync(resolve(root, 'component-contracts.json'))) fail(hint);
-  const { components } = JSON.parse(readInside(root, 'component-contracts.json'));
+function signature(contracts, entry, id, packageName) {
   const key = id.toLowerCase();
-  const contract = Object.values(components).find(c => entry
+  const contract = contracts.find(c => entry
     ? c.package === entry.package && (c.id === entry.id || c.exportName === entry.name)
     : (!packageName || c.package === packageName) && c.exportName.toLowerCase() === key);
-  if (!contract) fail(hint);
+  if (!contract) fail('no sig view for this asset; use --view quick');
   const props = Object.entries(contract.props).map(([name, p]) => {
     const kind = p.literals?.map(value => JSON.stringify(value)).join(' | ') ?? p.kind;
     return name + (p.required ? '*' : '') + ' (' + kind + ')';
@@ -93,6 +90,7 @@ export function queryAssets(skillRoot, argv) {
   let entries = index.entries.filter(e => !options['--package'] || e.package === options['--package']);
   if (options.command === 'show') {
     const view = options['--view'] ?? 'full';
+    let contracts;
     const showOne = (rawId) => {
       let matched = entries.filter(e => e.id === rawId);
       if (!matched.length) {
@@ -107,8 +105,12 @@ export function queryAssets(skillRoot, argv) {
           (e.searchAliases ?? []).some(alias => alias.toLowerCase() === query)
         );
       }
-      if (view === 'sig' && matched.length <= 1)
-        return signature(root, matched[0], rawId, options['--package']);
+      if (view === 'sig' && matched.length <= 1) {
+        contracts ??= existsSync(resolve(root, 'component-contracts.json'))
+          ? Object.values(JSON.parse(readInside(root, 'component-contracts.json')).components)
+          : [];
+        return signature(contracts, matched[0], rawId, options['--package']);
+      }
       if (!matched.length) fail('asset not found: ' + rawId);
       if (matched.length !== 1) fail('ambiguous id; specify --package: ' + rawId);
       const [entry] = matched;
@@ -124,7 +126,7 @@ export function queryAssets(skillRoot, argv) {
     if (options['--ids']) {
       const ids = [...new Set(options['--ids'].split(',').map(s => s.trim()).filter(Boolean))];
       if (!ids.length) fail('--ids requires at least one id');
-      return ids.map(id => showOne(id)).join('\n---\n\n');
+      return ids.map(showOne).join('\n---\n\n');
     }
     return showOne(options['--id']);
   }

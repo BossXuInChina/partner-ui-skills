@@ -15,7 +15,7 @@ import {
   WorkbenchTopNav,
 } from '@workbench/ui-vue3';
 import type { MultipageWorkspaceApi } from './api';
-import type { OrderStatus, ScreenKey } from './types';
+import type { OrderStatus } from './types';
 import { usePage } from './usePage';
 
 defineOptions({ name: 'WorkbenchMultipagePage' });
@@ -51,16 +51,20 @@ const statusLabel: Record<OrderStatus, string> = {
   rejected: '已退回',
 };
 
-const statusTone: Record<OrderStatus, 'warning' | 'success' | 'danger'> = {
+const statusTone: Record<OrderStatus, 'warning' | 'success' | 'error'> = {
   pending: 'warning',
   approved: 'success',
-  rejected: 'danger',
+  rejected: 'error',
 };
 
-function onTopNavChange(key: string) {
+function onTopNavChange(key: unknown) {
   if (key === 'overview' || key === 'orders' || key === 'approvals') {
-    void goScreen(key as ScreenKey);
+    void goScreen(key);
   }
+}
+
+function onDrawerChange(open: unknown) {
+  if (open === false) closeDetail();
 }
 
 async function submitDecision(status: OrderStatus) {
@@ -84,8 +88,11 @@ async function submitDecision(status: OrderStatus) {
     <main class="feature-container mp-main">
       <WorkbenchBreadcrumb
         :items="[
-          { label: '伙伴工作台' },
-          { label: navTabs.find((tab) => tab.key === state.screen)?.label ?? '经营总览' },
+          { id: 'workbench', label: '伙伴工作台' },
+          {
+            id: state.screen,
+            label: navTabs.find((tab) => tab.value === state.screen)?.label ?? '经营总览',
+          },
         ]"
       />
 
@@ -117,13 +124,13 @@ async function submitDecision(status: OrderStatus) {
           </div>
           <div class="mp-actions">
             <WorkbenchButton
-              type="secondary"
+              appearance="secondary"
               @click="goScreen('orders')"
             >
               查看全部申报单
             </WorkbenchButton>
             <WorkbenchButton
-              type="primary"
+              appearance="primary"
               @click="goScreen('approvals')"
             >
               处理待审批（{{ pendingOrders.length }}）
@@ -135,26 +142,29 @@ async function submitDecision(status: OrderStatus) {
           <WorkbenchMetricCard
             v-for="metric in state.metrics"
             :key="metric.id"
-            :label="metric.label"
-            :value="metric.value"
-            :description="metric.delta"
+            :items="[metric]"
+            :footer="{ kind: 'metadata', text: metric.delta }"
           />
         </div>
 
-        <WorkbenchCard title="近期申报动态">
+        <WorkbenchCard>
+          <template #header><h2 class="feature-title-m">近期申报动态</h2></template>
           <WorkbenchTable
             :columns="columns"
             :rows="state.orders"
+            caption="近期申报动态"
             row-key="id"
           >
             <template #cell-status="{ row }">
-              <WorkbenchTag :type="statusTone[row.status as OrderStatus]">
-                {{ statusLabel[row.status as OrderStatus] }}
-              </WorkbenchTag>
+              <WorkbenchTag
+                variant="status-subtle"
+                :status="statusTone[row.status as OrderStatus]"
+                :label="statusLabel[row.status as OrderStatus]"
+              />
             </template>
             <template #cell-actions="{ row }">
               <WorkbenchButton
-                type="text"
+                appearance="text"
                 @click="openDetail(String(row.id))"
               >
                 查看详情
@@ -180,7 +190,7 @@ async function submitDecision(status: OrderStatus) {
               placeholder="搜索单号、伙伴名称或负责人"
             />
             <WorkbenchButton
-              type="secondary"
+              appearance="secondary"
               @click="state.statusFilter = state.statusFilter === 'pending' ? 'all' : 'pending'"
             >
               {{ state.statusFilter === 'pending' ? '显示全部状态' : '仅看待审批' }}
@@ -193,16 +203,19 @@ async function submitDecision(status: OrderStatus) {
             v-if="filteredOrders.length"
             :columns="columns"
             :rows="filteredOrders"
+            caption="激励申报清单"
             row-key="id"
           >
             <template #cell-status="{ row }">
-              <WorkbenchTag :type="statusTone[row.status as OrderStatus]">
-                {{ statusLabel[row.status as OrderStatus] }}
-              </WorkbenchTag>
+              <WorkbenchTag
+                variant="status-subtle"
+                :status="statusTone[row.status as OrderStatus]"
+                :label="statusLabel[row.status as OrderStatus]"
+              />
             </template>
             <template #cell-actions="{ row }">
               <WorkbenchButton
-                type="text"
+                appearance="text"
                 @click="openDetail(String(row.id))"
               >
                 打开抽屉
@@ -228,7 +241,7 @@ async function submitDecision(status: OrderStatus) {
             <p class="mp-subtitle">审批通过或退回后，总览指标与清单状态自动同步。</p>
           </div>
           <WorkbenchButton
-            type="secondary"
+            appearance="secondary"
             @click="goScreen('overview')"
           >
             返回总览
@@ -240,16 +253,19 @@ async function submitDecision(status: OrderStatus) {
             v-if="pendingOrders.length"
             :columns="columns"
             :rows="pendingOrders"
+            caption="待我审批"
             row-key="id"
           >
             <template #cell-status="{ row }">
-              <WorkbenchTag :type="statusTone[row.status as OrderStatus]">
-                {{ statusLabel[row.status as OrderStatus] }}
-              </WorkbenchTag>
+              <WorkbenchTag
+                variant="status-subtle"
+                :status="statusTone[row.status as OrderStatus]"
+                :label="statusLabel[row.status as OrderStatus]"
+              />
             </template>
             <template #cell-actions="{ row }">
               <WorkbenchButton
-                type="text"
+                appearance="text"
                 @click="openDetail(String(row.id))"
               >
                 去审批
@@ -268,7 +284,7 @@ async function submitDecision(status: OrderStatus) {
     <WorkbenchDrawer
       :model-value="state.drawerOpen"
       :title="selectedOrder ? `${selectedOrder.id} · 申报详情` : '申报详情'"
-      @update:model-value="(value: boolean) => { if (!value) closeDetail(); }"
+      @update:model-value="onDrawerChange"
     >
       <div
         v-if="selectedOrder"
@@ -287,13 +303,13 @@ async function submitDecision(status: OrderStatus) {
         </div>
         <div class="mp-actions">
           <WorkbenchButton
-            type="primary"
+            appearance="primary"
             @click="submitDecision('approved')"
           >
             审批通过
           </WorkbenchButton>
           <WorkbenchButton
-            type="secondary"
+            appearance="secondary"
             @click="submitDecision('rejected')"
           >
             退回补正
@@ -311,8 +327,7 @@ async function submitDecision(status: OrderStatus) {
   display: flex;
   flex-direction: column;
   gap: var(--wb-spacing-layout-section-gap);
-  padding-block: var(--wb-spacing-layout-section-gap)
-    var(--wb-spacing-layout-section-gap-large);
+  padding-block: var(--wb-spacing-layout-section-gap) var(--wb-spacing-layout-section-gap-large);
 }
 .mp-stack {
   display: flex;

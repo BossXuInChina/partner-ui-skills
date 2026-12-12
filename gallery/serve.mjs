@@ -88,6 +88,11 @@ if (
       }
       if (!Number.isInteger(port) || port < 0 || port > 65535)
         throw Error("GALLERY_PORT_INVALID");
+      if (root === resolve(dirname(own), "../shared/gallery") &&
+          existsSync(resolve(dirname(own), "../build/consumer-pack.mjs"))) {
+        const { prepareStudio } = await import("../build/consumer-pack.mjs");
+        root = await prepareStudio();
+      }
       const server = await startGalleryServer({ root, port });
       console.log("Gallery: http://127.0.0.1:" + server.address().port + "/");
     }

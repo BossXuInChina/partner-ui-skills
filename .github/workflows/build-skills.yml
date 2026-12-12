@@ -1,119 +1,194 @@
 name: Build skills
-
 on:
-  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [main, fix/windows-tar-listing, codex/skill-cross-platform-packaging-20261112]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Installer profile to verify
+        type: choice
+        options: [lite, full]
+        default: lite
+      release_tag:
+        description: Optional new tag for a draft Release, from main only
+        required: false
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: skills-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PROFILE: ${{ inputs.profile || 'lite' }}
 
 jobs:
   package:
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      transfer: ${{ steps.scope.outputs.transfer }}
     runs-on: ubuntu-latest
-    env:
-      PYTHONDONTWRITEBYTECODE: '1'
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 35 || 20 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - name: Select verification scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          transfer=true
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            transfer=false
+          elif [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # Include both names of a rename. Missing or truncated data keeps the full gate.
+            list="$RUNNER_TEMP/metadata-only"
+            if gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+              --jq '.[] | [.filename, (.previous_filename // .filename)] | all(.[]; (startswith("delivery/") or . == "README.md" or . == "maintenance.md"))' > "$list" &&
+              [[ -s "$list" && $(wc -l < "$list") == "$FILES" ]] && ! grep -qvx true "$list"; then
+              transfer=false
+            fi
+          fi
+          echo "transfer=$transfer" >> "$GITHUB_OUTPUT"
+          if [[ "$transfer" == false ]]; then
+            printf 'sparse<<END\nbuild\ndelivery\nEND\n' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: ${{ steps.scope.outputs.sparse }}
+      - uses: actions/setup-node@v6
         with:
           node-version: 24.21.0
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm verify:lock
-      - run: pnpm verify:delivery
-      - run: node --test tests/build.test.mjs tests/feature-tools.test.mjs
-      - run: node --test tests/archive-delivery.test.mjs
-      - run: python3 -m unittest discover -s skills/design-requirement-canvas/scripts -p 'test_*.py'
-      - run: pnpm package:release
-      - run: node build/check-delivery-release.mjs
-      - name: Verify checksums
-        working-directory: dist
-        run: node verify-installers.mjs
-      - name: Verify source provenance
-        run: node -e "const m=require('./dist/release-manifest.json');if(m.source.commit!==process.env.GITHUB_SHA||m.source.dirty!==false)process.exit(1)"
-      - uses: actions/upload-artifact@v4
+          package-manager-cache: false
+      - name: Check release index and immutable records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          node build/verify-delivery.mjs
+          if [ -n "$PRIOR" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/contents/delivery/index.json?ref=$PRIOR" -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/prior.json"
+            node build/check-delivery-history.mjs "$RUNNER_TEMP/prior.json"
+          fi
+      # The merge push re-checks the index without re-uploading the PR artifacts.
+      - uses: pnpm/action-setup@v5
+        if: steps.scope.outputs.transfer == 'true'
+      - name: Install locked build tools
+        if: steps.scope.outputs.transfer == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm verify:lock
+      - name: PR packaging checks
+        if: github.event_name == 'pull_request' && steps.scope.outputs.transfer == 'true'
+        run: |
+          node --test tests/build.test.mjs tests/feature-tools.test.mjs tests/archive-delivery.test.mjs
+          python3 -m unittest discover -s skills/design-requirement-canvas/scripts -p 'test_*.py'
+      - name: Build and verify both profiles
+        if: steps.scope.outputs.transfer == 'true'
+        run: |
+          pnpm package:both
+          node build/check-delivery-release.mjs
+          node build/verify-installers.mjs dist
+          pnpm test:lite
+          node build/check-delivery-release.mjs dist/release-lite
+          node build/verify-installers.mjs dist/release-lite
+      - name: Test offline pages, installers and Canvas in Chromium
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          for suite in test test:templates test:canvas; do
+            if ! pnpm run "$suite" 2>&1 | tee "$RUNNER_TEMP/skills-tests.log"; then
+              python3 - "$RUNNER_TEMP/skills-tests.log" <<'PYTHON'
+          import pathlib, sys
+          lines = pathlib.Path(sys.argv[1]).read_text(errors='replace').splitlines()
+          start = next((i for i, line in enumerate(lines) if 'failing tests:' in line), max(0, len(lines) - 40))
+          message = '\n'.join(lines[start:])[:3500]
+          print('::error title=Offline regression::' + message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PYTHON
+              exit 1
+            fi
+          done
+      - name: Select only the verified release files for transfer
+        if: steps.scope.outputs.transfer == 'true'
+        run: node build/select-installers.mjs "$PROFILE" "$RUNNER_TEMP/installers"
+      - uses: actions/upload-artifact@v6
+        if: steps.scope.outputs.transfer == 'true'
         with:
-          name: skill-installers-internal
-          path: |
-            dist/partner-ui-vue3-[0-9]*.zip
-            dist/partner-ui-vue3-octoagent-[0-9]*.zip
-            dist/partner-ui-review-[0-9]*.zip
-            dist/design-requirement-canvas-[0-9]*.zip
-            dist/release-manifest.json
-            dist/SHA256SUMS
-            dist/verify-installers.mjs
+          name: skill-installers-${{ env.PROFILE }}
+          path: ${{ runner.temp }}/installers/
+          compression-level: 0
           if-no-files-found: error
-          retention-days: 1
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && 7 || 1 }}
 
   standalone:
+    if: needs.package.outputs.transfer == 'true'
     needs: package
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tests
+            build
+      - uses: actions/setup-node@v6
         with:
           node-version: 24.21.0
-      - uses: actions/setup-python@v5
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
-          name: skill-installers-internal
+          name: skill-installers-${{ env.PROFILE }}
           path: installers
-      - name: Verify checksums and extract independent skills
-        env:
-          SKILLS_DIST: ${{ runner.temp }}/isolated-skills
-        shell: bash
-        run: |
-          node build/verify-installers.mjs installers
-          python -c "import os,pathlib,zipfile; files=list(pathlib.Path('installers').glob('*.zip')); assert len(files)==4; [zipfile.ZipFile(p).extractall(os.environ['SKILLS_DIST']) for p in files]"
-      - name: Verify standalone usage
-        run: node tests/standalone-smoke.mjs
+      - name: Verify bytes and test the exact transferred installers
         env:
           SKILLS_DIST: ${{ runner.temp }}/isolated-skills
           SKILLS_PYTHON: python
           SKILLS_SMOKE_INSTALL_REVIEW: '1'
           SKILLS_SMOKE_BROWSER: '1'
+        shell: bash
+        run: |
+          node build/verify-installers.mjs installers
+          python build/extract-installers.py installers "$SKILLS_DIST"
+          node tests/standalone-smoke.mjs
 
-  installers:
+  draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
     needs: [package, standalone]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency: skills-release-draft
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
         with:
-          name: skill-installers-internal
-          path: installers
-      - uses: actions/upload-artifact@v4
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
-          name: partner-ui-skills-installers
-          path: installers/
-          if-no-files-found: error
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
+          node-version: 24.21.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
         with:
-          name: partner-ui-vue3-installer
-          path: installers/partner-ui-vue3-[0-9]*.zip
-          if-no-files-found: error
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: partner-ui-vue3-octoagent-installer
-          path: installers/partner-ui-vue3-octoagent-[0-9]*.zip
-          if-no-files-found: error
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: partner-ui-review-installer
-          path: installers/partner-ui-review-*.zip
-          if-no-files-found: error
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: design-requirement-canvas-installer
-          path: installers/design-requirement-canvas-*.zip
-          if-no-files-found: error
-          retention-days: 30
+          name: skill-installers-${{ env.PROFILE }}
+          path: dist/verified
+      - name: Create a draft with changed assets only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: node build/archive-delivery.mjs --draft "$TAG" dist/verified

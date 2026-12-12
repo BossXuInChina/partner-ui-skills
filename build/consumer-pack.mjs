@@ -10,29 +10,18 @@ import {
 } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { relative, resolve } from 'node:path';
+import { basename, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPinnedPackages, packRoot, json } from './verify-lock.mjs';
-import { checkGenerated, writeGenerated } from './generated.mjs';
+import { loadPinnedPackages, packRoot, json, sha256 } from './verify-lock.mjs';
+import { checkGenerated, verifiedStudio, writeGenerated } from './generated.mjs';
 import { generateAgreementListReferences, generateReferences } from '../shared/format/index.mjs';
 import { buildGallery } from './build-gallery.mjs';
 import { buildComponentContracts } from './component-contracts.mjs';
 import { installGuide } from './install-guide.mjs';
 import { generatePortalReferences } from './portal-references.mjs';
 import { vue3PreviewAssets } from './vue3-preview-assets.mjs';
-
-const skills = ['partner-ui-vue3', 'partner-ui-review'];
-export const vue3Profiles = [
-  { name: 'partner-ui-vue3', profile: 'standard', skillDoc: 'SKILL.md' },
-  { name: 'partner-ui-vue3-octoagent', profile: 'octoagent', skillDoc: 'SKILL.octoagent.md' },
-];
-// Self-contained skills that do not consume the locked packages: copied and zipped as-is.
-export const standaloneSkills = ['design-requirement-canvas'];
-export const distributedSkills = [
-  ...vue3Profiles.map((p) => p.name),
-  'partner-ui-review',
-  ...standaloneSkills,
-];
+import { distributedSkills, referenceSkills, skillTargets } from './skill-manifest.mjs';
+export { distributedSkills, standaloneSkills, vue3Profiles } from './skill-manifest.mjs';
 
 const packageExcludes = [
   'node_modules',
@@ -58,32 +47,24 @@ export async function candidateFiles(root, lock, packages) {
   for (const path of ['assets/harness/src/styles.css', 'scripts/preview/host-baseline.css'])
     files.set('skills/partner-ui-vue3/' + path, hostBaseline);
 
-  const portalRules = readFileSync(resolve(root, 'shared/portal.md'));
-  files.set('shared/references/portal.md', portalRules);
+  function addSkillFile(path, content) {
+    for (const skill of referenceSkills) files.set(`skills/${skill}/${path}`, content);
+  }
+  function addReference(name, content) {
+    files.set('shared/references/' + name, content);
+    addSkillFile('references/' + name, content);
+  }
+  for (const path of ['static/check_vue.mjs', 'static/tooling.mjs', 'catalog/assets.mjs'])
+    addSkillFile('scripts/' + basename(path), readFileSync(resolve(root, 'shared', path)));
 
   const componentContracts = buildComponentContracts(root, packages);
-  const contracts = JSON.stringify(componentContracts, null, 2) + '\n';
-  files.set('shared/references/component-contracts.json', contracts);
-
   const require = createRequire(resolve(root, 'package.json'));
-  const genuiCatalogPath = require.resolve('huawei-partner-ai-ui/genui-catalog.json');
-  const genuiCatalog = readFileSync(genuiCatalogPath);
-  files.set('shared/references/genui-catalog.json', genuiCatalog);
-
-  for (const skill of skills) {
-    for (const name of ['check_vue.mjs', 'tooling.mjs'])
-      files.set(
-        `skills/${skill}/scripts/${name}`,
-        readFileSync(resolve(root, 'shared/static', name)),
-      );
-    files.set(
-      `skills/${skill}/scripts/assets.mjs`,
-      readFileSync(resolve(root, 'shared/catalog/assets.mjs')),
-    );
-    files.set(`skills/${skill}/references/portal.md`, portalRules);
-    files.set(`skills/${skill}/references/component-contracts.json`, contracts);
-    files.set(`skills/${skill}/references/genui-catalog.json`, genuiCatalog);
-  }
+  addReference('portal.md', readFileSync(resolve(root, 'shared/portal.md')));
+  addReference('component-contracts.json', JSON.stringify(componentContracts, null, 2) + '\n');
+  addReference(
+    'genui-catalog.json',
+    readFileSync(require.resolve('huawei-partner-ai-ui/genui-catalog.json')),
+  );
 
   const refs = generateReferences({
     packages: runtimePackages,
@@ -92,23 +73,17 @@ export async function candidateFiles(root, lock, packages) {
       readFileSync(resolve(root, 'shared/catalog/search-aliases.json'), 'utf8'),
     ),
   });
-  for (const [name, content] of refs) {
-    files.set('shared/references/' + name, content);
-    for (const skill of skills) files.set(`skills/${skill}/references/${name}`, content);
-  }
+  for (const [name, content] of refs) addReference(name, content);
 
   const portal = generatePortalReferences(
     portalPackage,
     packages.find((pkg) => pkg.name === '@workbench/ui-vue3'),
   );
-  for (const [name, content] of portal.files) files.set('shared/references/' + name, content);
-  for (const skill of skills) {
-    for (const [name, content] of portal.files)
-      files.set(`skills/${skill}/references/${name}`, content);
-    const index = JSON.parse(refs.get('quick/index.json'));
-    index.entries.push(...portal.entries);
-    files.set(`skills/${skill}/references/quick/index.json`, JSON.stringify(index, null, 2) + '\n');
-  }
+  for (const [name, content] of portal.files) addReference(name, content);
+  // Only the Vue and review skills include Portal in their search index.
+  const index = JSON.parse(refs.get('quick/index.json'));
+  index.entries.push(...portal.entries);
+  addSkillFile('references/quick/index.json', JSON.stringify(index, null, 2) + '\n');
 
   for (const [name, content] of generateAgreementListReferences(packages))
     files.set(`skills/partner-ui-vue3/references/${name}`, content);
@@ -181,36 +156,47 @@ function maintenanceManifest(root, name) {
   };
 }
 
-function populateLockedSkillDir(root, sourceSkill, targetName, target, lock, profileConfig = null) {
-  rmSync(target, { recursive: true, force: true });
-  const sourceRoot = resolve(root, 'skills', sourceSkill);
+function populateLockedSkillDir(root, skill, target, lock, lite, studio) {
+  const { name, source, config } = skill;
+  const sourceRoot = resolve(root, 'skills', source);
   const declarationsRoot = resolve(sourceRoot, 'scripts/preview-toolchain/declarations');
   cpSync(sourceRoot, target, {
     recursive: true,
-    filter: (source) => {
-      const base = source.split(/[\\/]/).at(-1);
-      if (base === 'dist' && source.startsWith(declarationsRoot)) return true;
+    filter: (path) => {
+      const base = basename(path);
+      if (base === 'dist' && path.startsWith(declarationsRoot)) return true;
       return !packageExcludes.includes(base);
     },
   });
-  // Only copy the locked 3 consumer tarballs (exclude legacy partner-ui-pages offline-* archives).
   mkdirSync(resolve(target, 'vendor'), { recursive: true });
   for (const pin of lock.packages) {
     cpSync(resolve(root, pin.tarball), resolve(target, pin.tarball));
   }
-  cpSync(resolve(root, 'shared/gallery'), resolve(target, 'assets/studio'), {
-    recursive: true,
-  });
+  if (!lite) {
+    cpSync(studio, resolve(target, 'assets/studio'), { recursive: true });
+  } else if (name === 'partner-ui-review') {
+    // An uninstalled SFC project has no local compilers. Include only the static checker inputs.
+    const tools = 'scripts/preview-toolchain';
+    for (const file of [
+      'typescript.cjs',
+      'compiler-sfc.cjs',
+      'Compiler-NOTICES.txt',
+      'TypeScript-LICENSE.txt',
+      'TypeScript-NOTICES.txt',
+    ]) {
+      cpSync(resolve(root, 'skills/partner-ui-vue3', tools, file), resolve(target, tools, file));
+    }
+  }
   mkdirSync(resolve(target, 'scripts'), { recursive: true });
-  cpSync(resolve(root, 'gallery/serve.mjs'), resolve(target, 'scripts/serve_studio.mjs'));
-  cpSync(resolve(root, 'gallery/serve.mjs'), resolve(target, 'scripts/serve_gallery.mjs'));
+  for (const script of ['serve_studio.mjs', 'serve_gallery.mjs'])
+    cpSync(resolve(root, 'gallery/serve.mjs'), resolve(target, 'scripts', script));
   for (const file of ['source.lock.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml'])
     cpSync(resolve(root, file), resolve(target, file));
   writeFileSync(
     resolve(target, 'package.json'),
-    JSON.stringify(maintenanceManifest(root, targetName), null, 2) + '\n',
+    JSON.stringify(maintenanceManifest(root, name), null, 2) + '\n',
   );
-  if (sourceSkill === 'partner-ui-vue3') {
+  if (config) {
     if (existsSync(resolve(target, 'assets/scaffold')))
       cpSync(resolve(target, 'assets/scaffold'), resolve(target, 'assets/harness/src/scaffold'), {
         recursive: true,
@@ -222,53 +208,58 @@ function populateLockedSkillDir(root, sourceSkill, targetName, target, lock, pro
         filter: (source) => source !== resolve(templates, 'portal-role-learning'),
       });
   }
-  const baseSkillMeta = json(resolve(root, 'skills', sourceSkill, 'skill.json'));
-  const skillMeta = profileConfig
-    ? { name: profileConfig.name, version: baseSkillMeta.version, profile: profileConfig.profile }
-    : baseSkillMeta;
+  const metadata = json(resolve(sourceRoot, 'skill.json'));
+  const skillMeta = config
+    ? { name, version: metadata.version, profile: config.profile }
+    : metadata;
   writeFileSync(resolve(target, 'skill.json'), JSON.stringify(skillMeta, null, 2) + '\n');
-  if (profileConfig && profileConfig.skillDoc !== 'SKILL.md') {
-    cpSync(
-      resolve(root, 'skills', sourceSkill, profileConfig.skillDoc),
-      resolve(target, 'SKILL.md'),
-    );
-  }
-  writeFileSync(resolve(target, 'INSTALL.md'), installGuide(targetName, skillMeta.version));
+  if (config && config.skillDoc !== 'SKILL.md')
+    cpSync(resolve(sourceRoot, config.skillDoc), resolve(target, 'SKILL.md'));
 }
 
-export function packageSkills(root, lock) {
-  const dist = resolve(root, 'dist');
+function markLite(target) {
+  // Keep the YAML header and skill identity so both IDE and sidebar imports still work.
+  const entry = resolve(target, 'SKILL.md');
+  const doc = readFileSync(entry, 'utf8');
+  const note =
+    '> 轻量版。组件查询与页面工作流可直接使用。仅浏览三库 Studio 时，先确认 assets/studio/index.html 存在。缺少时按 INSTALL.md 安装同批 studio.zip，再启动 Studio 或输出其离线链接。';
+  if (!/^# .+$/m.test(doc)) throw new Error('SKILL_TITLE_REQUIRED: ' + entry);
+  writeFileSync(entry, doc.replace(/^# .+$/m, '$&\n\n' + note));
+}
+
+export function packageSkills(root, lock, { lite = false, studio = verifiedStudio(root) } = {}) {
+  if (!studio) throw new Error('STUDIO_NOT_PREPARED');
+  const dist = resolve(root, lite ? 'dist/lite' : 'dist');
   mkdirSync(dist, { recursive: true });
-
-  // Dual-profile packaging for partner-ui-vue3 (standard + octoagent)
-  for (const profileConfig of vue3Profiles) {
-    const target = resolve(dist, profileConfig.name);
-    populateLockedSkillDir(root, 'partner-ui-vue3', profileConfig.name, target, lock, profileConfig);
-    zipSkill(dist, profileConfig.name, target, lock);
-  }
-
-  // Review skill
-  {
-    const target = resolve(dist, 'partner-ui-review');
-    populateLockedSkillDir(root, 'partner-ui-review', 'partner-ui-review', target, lock);
-    zipSkill(dist, 'partner-ui-review', target, lock);
-  }
-
-  // Standalone skills (design-requirement-canvas)
-  for (const skill of standaloneSkills) {
-    const target = resolve(dist, skill);
+  for (const skill of skillTargets) {
+    const { name, source, standalone } = skill;
+    const target = resolve(dist, name);
     rmSync(target, { recursive: true, force: true });
-    cpSync(resolve(root, 'skills', skill), target, {
-      recursive: true,
-      filter: (source) =>
-        !packageExcludes.includes(source.split(/[\\/]/).at(-1)) &&
-        !/[\\/]tests[\\/]\.out$/.test(source),
-    });
+    if (standalone) {
+      cpSync(resolve(root, 'skills', source), target, {
+        recursive: true,
+        filter: (path) =>
+          !packageExcludes.includes(basename(path)) && !/[\\/]tests[\\/]\.out$/.test(path),
+      });
+    } else {
+      populateLockedSkillDir(root, skill, target, lock, lite, studio);
+      if (lite) markLite(target);
+    }
+    const { version } = json(resolve(target, 'skill.json'));
     writeFileSync(
       resolve(target, 'INSTALL.md'),
-      installGuide(skill, json(resolve(target, 'skill.json')).version),
+      installGuide(name, version, { lite: lite && !skill.standalone }),
     );
-    zipSkill(dist, skill, target, lock);
+    zipSkill(dist, name, target, lock);
+  }
+  if (lite) {
+    // Archive once, without copying the gallery into any of the three consumer folders.
+    zipSkill(dist, 'studio', studio, lock);
+    const sums = [...distributedSkills, 'studio'].map((name) => {
+      const file = name + '.zip';
+      return sha256(readFileSync(resolve(dist, file))) + '  ' + file;
+    });
+    writeFileSync(resolve(dist, 'SHA256SUMS'), sums.join('\n') + '\n');
   }
 }
 
@@ -279,42 +270,64 @@ function zipSkill(dist, skill, target, lock) {
     process.env.SKILLS_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
     [
       '-c',
-      'import json,pathlib,sys,zipfile\nr=pathlib.Path(sys.argv[1]);files=json.loads(sys.argv[4]);date=tuple(map(int,sys.argv[3].split("-")))+(0,0,0)\nwith zipfile.ZipFile(sys.argv[2],"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:\n for p in files:\n  i=zipfile.ZipInfo(r.name+"/"+p,date);i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o100644<<16;z.writestr(i,(r/p).read_bytes())',
+      'import json,pathlib,sys,zipfile\nr=pathlib.Path(sys.argv[1]);files=json.load(sys.stdin.buffer);date=tuple(map(int,sys.argv[3].split("-")))+(0,0,0)\nwith zipfile.ZipFile(sys.argv[2],"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:\n for p in files:\n  i=zipfile.ZipInfo(sys.argv[4]+"/"+p,date);i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o100644<<16;z.writestr(i,(r/p).read_bytes())',
       target,
       archive,
       lock.buildDate,
-      JSON.stringify(files),
+      skill,
     ],
-    { stdio: 'pipe' },
+    // The complete file list can exceed Windows' command-line length limit.
+    { input: JSON.stringify(files) },
   );
+}
+
+// Source checkouts rebuild the Studio on first use. Distributed Skills already
+// contain the verified static files and never import this build module.
+export async function prepareStudio(root = packRoot) {
+  const cached = verifiedStudio(root);
+  if (cached) return cached;
+  const { lock, packages } = loadPinnedPackages(root);
+  const files = await candidateFiles(root, lock, packages);
+  checkGenerated(root, files);
+  return verifiedStudio(root, files);
 }
 
 export async function buildConsumerPack({
   root = packRoot,
   write = false,
   checkOnly = false,
+  lite = false,
+  both = false,
 } = {}) {
   const { lock, packages } = loadPinnedPackages(root);
   const files = await candidateFiles(root, lock, packages);
   if (write) writeGenerated(root, files);
   checkGenerated(root, files);
-  if (!checkOnly) packageSkills(root, lock);
+  if (!checkOnly) {
+    const studio = verifiedStudio(root, files);
+    // CI checks both layouts against a single set of compiled, verified assets.
+    for (const profile of both ? [false, true] : [lite])
+      packageSkills(root, lock, { lite: profile, studio });
+  }
   return {
     status: 'PASS',
     validationScope: 'locked consumer pack',
     generatedFiles: files.size,
     skills: distributedSkills,
     packaged: !checkOnly,
+    ...(lite && !checkOnly ? { directory: 'dist/lite', optional: 'studio.zip' } : {}),
   };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (args.some((arg) => !['--write', '--check'].includes(arg)))
+  if (args.some((arg) => !['--write', '--check', '--lite'].includes(arg)))
     throw new Error('Unknown build option');
+  if (args.includes('--lite') && args.length !== 1) throw new Error('Use --lite on its own');
   console.log(
     JSON.stringify(
       await buildConsumerPack({
+        lite: args.includes('--lite'),
         write: args.includes('--write'),
         checkOnly: args.includes('--check'),
       }),

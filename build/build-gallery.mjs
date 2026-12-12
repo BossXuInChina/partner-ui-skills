@@ -502,7 +502,7 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
     );
   }
 
-  // The offline host and its srcdoc also use independent bundles. Store fonts once.
+  // The offline host and its sandboxed frame also use independent bundles. Store fonts once.
   const singleResult = await build({
     ...studioOptions('dataurl', true),
     format: 'iife',

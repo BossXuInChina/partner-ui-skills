@@ -6,24 +6,31 @@
 - **`partner-ui-vue3-octoagent`（OctoAgent 侧边栏专版）**：与标准版同仓单源维护，免触发词默认调用 `preview_sfc.mjs --single --check --types --verify` 产出带 `data-vue-source` 源码锚点的离线单 HTML，并输出 `<artifact type="text/link">` 在 OctoAgent 侧边栏直开；支持点选回改 `.vue` 源码、一键 `export_project.mjs` 导出完整 Vite 工程，并随附单文件 Studio（`assets/studio/studio-standalone.html`）。
 - **`partner-ui-review`**：静态契约与浏览器视觉/交互复查。
 - **`design-requirement-canvas`**：需求大图拆解与 `generation-brief.json` 交接，下游统一直连 `partner-ui-vue3`。
-- *已冻结归档*：旧 JS 原型版 `partner-ui-pages` 已移出正式消费发版清单（历史归档保留在 `delivery/`）。
+- *已冻结归档*：旧 JS 原型版 `partner-ui-pages` 已移出正式消费发版清单（历史版本见 [交付索引](delivery/README.md)）。
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm verify:lock
-pnpm build
+node build-skills.mjs  # 冻结安装、校验锁定包、构建并检查分发目录和 ZIP
 pnpm test:canvas   # design-requirement-canvas：Python 单测 + DOM + 浏览器回归
 ```
 
 `build` 重新计算生成结果，发现手工修改、缺失文件或额外组件页就失败，不会悄悄覆盖。输出为 `dist/partner-ui-vue3.zip`、`dist/partner-ui-vue3-octoagent.zip`、`dist/partner-ui-review.zip` 和 `dist/design-requirement-canvas.zip`；`design-requirement-canvas` 不消费锁定包，按原样打包；其余三包解压后均可独立安装，随附锁定 tarball、完整契约、整页配方与三库消费级 Studio。
 
+## 轻量消费包
+
+运行 `pnpm run build:lite`。和标准构建一样，脚本先核对锁包和生成结果。输出在 `dist/lite/`，不会覆盖 `dist/` 下的完整版和版本交付文件。用同目录的 `SHA256SUMS` 校验 ZIP。运行 `pnpm run test:lite` 在独立的临时目录中检查这些压缩包。
+
+- Vue、OctoAgent 和 Review 沿用完整包的 Skill 名称。每个名称选择一个版本，解压到空目录后安装。需要的组件契约、模板、离线编译器、锁包和许可仍在相应包内。Review 轻量版附带静态复查所需的 TypeScript 和 Vue 编译器，未安装依赖的源码目录也能复查。Canvas 本身不带 Studio。
+- 日常生成页面、预览 SFC 或查询组件时无需安装 Studio。完整包仍使用 `pnpm build` 生成。
+- 需要浏览三库 Studio 时，将同批 `studio.zip` 解压到某个 Skill 的 `assets/` 下，再运行 `node scripts/serve_studio.mjs`。OctoAgent 可以使用 `assets/studio/studio-standalone.html`。
+- 多个本地 Skill 也可以共享一份解压后的目录。运行 `node scripts/serve_studio.mjs --root /path/to/studio`，指向含有 `index.html` 的目录。字体原件和许可随附加包提供。
+
 ## 获取独立安装包
 
-在仓库 [delivery](delivery/README.md) 按 Skill 查找当前包和历史版本，或在 GitHub Actions 的 **Build skills** 成功运行中下载单个 Skill 安装包，或下载 `partner-ui-skills-installers` 获取全部四包、`release-manifest.json` 和 `SHA256SUMS`。只有 Windows 和 macOS 独立使用冒烟验证均通过后才生成这些 Actions 交付产物；产物保留 30 天，仓库中的历史包持续保留。压缩包解开后，将直接包含 `SKILL.md` 的文件夹放入客户端 Skill 目录，具体依赖与 Windows 命令见每包的 `INSTALL.md`。当前包是预览候选，不构成生产资格。
+从 [GitHub Releases](https://github.com/BossXuInChina/partner-ui-skills/releases) 获取已发布的独立安装包。下载历史版本、校验原件和发布流程见 [交付索引](delivery/README.md)。解压后，将直接包含 `SKILL.md` 的文件夹放入客户端 Skill 目录。产品资格以各版本原始记录为准。
 
-维护者在 Node 24.21.0、pnpm 11.22.0 和 Python 3 环境中运行 `pnpm install --frozen-lockfile`，再运行 `pnpm package:release`。该命令校验锁定来源和生成漂移，输出版本化 ZIP 与校验清单，不上传或发布；同版本文件已存在且内容不同时拒绝覆盖。Windows 构建时使用 `python`，需要其他 Python 路径可设置 `SKILLS_PYTHON`。在安装包所在目录执行 `node verify-installers.mjs` 可核对全部文件及清单。不同系统的功能依赖、浏览器和目标宿主仍需按各 Skill 说明配置。
+维护者使用 Node 24.21.0、pnpm 11.22.0 和 Python 3，先运行 `pnpm install --frozen-lockfile`。轻量版执行 `pnpm package:lite`，完整离线版执行 `pnpm package:release`。两者分别在 `dist/release-lite/` 和 `dist/` 生成版本包与校验文件。不同版本可共存，同名文件的字节必须一致。Windows 默认使用 `python`，可通过 `SKILLS_PYTHON` 指定其他路径。
 
-通过验证的包运行 `pnpm archive:delivery` 归档至四个 Skill 子目录，保留历史版本和构建清单；`pnpm verify:delivery` 校验整个归档。归档不会自动提交、推送或发布。
+发布需要在 main 手动选择包类型和新标签。普通 CI 不发布。仅在发布之后用 `pnpm archive:delivery <标签>` 登记本批来源与校验和。日常 `pnpm verify:delivery` 无需检出历史 ZIP。
 
 维护升级时先更新 `vendor/`、锁中的版本/SHA-256/完整 commit 和根依赖路径，再运行 `pnpm install`、`pnpm generate`，评审生成差异并执行 `pnpm test`、`pnpm test:templates`、`pnpm verify:harness`、`pnpm build`。`generate` 是明确的再生成命令；普通构建只检查漂移。发布频率由用户决定，仓库没有推送、注册表发布或自动升级动作。
 
@@ -44,19 +51,18 @@ node scripts/new_feature.mjs portal-learning-demo --template portal-role-learnin
 
 Vue 验证工程位于打包后的 `dist/partner-ui-vue3/assets/harness`。`pnpm verify:harness` 使用它自己的冻结依赖，执行类型、Lint、格式、规则、组件与组合逻辑测试、生产构建、预览及六路双视口 smoke，并实际验证 mock 拒绝路径。QA 网络桩只在独立 Node 测试进程注入，生产导入图不含 mocks；公司的真实 API 仍未验证。普通参考/原型测试不重复安装此工程。
 
-## 上下文速查候选 · 独立分支评估
+## 按需查询组件
 
-Pages、Vue3、Review 新增同源生成的消费速查和轻量查询，不改组件来源锁、运行时或旧完整参考。消费包的 Skill 根目录内运行（无 npm 安装、无联网、无需加载原型 runtime）：
+在标准版 Vue、OctoAgent 或 Review 的独立 Skill 根目录运行，无需安装或联网。已知 ID 可跳过 `search`，按任务选一种视图。
 
 ```sh
 node scripts/assets.mjs search --query "数值" --kind block --limit 5
-node scripts/assets.mjs show --id wb-metric-card
-node scripts/assets.mjs show --id wb-metric-card --view full
+node scripts/assets.mjs show --ids wb-table,wb-drawer --view sig  # 接口签名
+node scripts/assets.mjs show --id wb-metric-card --view quick    # 用法与规则
+node scripts/assets.mjs show --id wb-metric-card                  # 默认 full，完整契约与示例
 ```
 
-查询不证明宿主版本、项目锁或运行时已验证。速查保留公开契约、规则和缺口，完整资料保留 Studio 案例与其余示例。旧 Pages `catalog.mjs` 原样保留。Canvas 本轮不改，也不因此增加兄弟 Skill 依赖。
-
-GitHub **Download ZIP 是维护源码**，不是独立消费包。按上方命令构建后，客户端应分别加载 `dist/<skill>/`（直接含 `SKILL.md` 的一层），不要把仓库根当作一个 Skill。仅分支候选，未提升发布版本、未创建 Release。评估方法及验证边界见 [复评说明](review/context-quick-reference.md)。
+查询只读随包参考资料。宿主版本、项目锁和运行时需单独验证。GitHub 的 Download ZIP 包含维护源码，构建后分别加载 `dist/<skill>/`（直接含 `SKILL.md` 的一层）。历史评估与验证边界见 [复评说明](review/context-quick-reference.md)。
 
 ## 多 JS 离线项目 · Pages 0.3.0
 
@@ -97,7 +103,9 @@ node scripts/emit_project.mjs ./my-demo --components --page partners
 
 ## 从包生成的 Partner UI 图库
 
-`pnpm generate` 刷新锁包参考、原型运行时和消费 Studio。`pnpm gallery:serve` 启动 HTTP Studio，安装包内可运行 `node scripts/serve_studio.mjs`。离线入口位于 `assets/studio/studio-standalone.html`，可用 Chromium 双击打开。
+维护仓只跟踪 Studio 源码、`shared/gallery/metrics.json` 和 `build/generated-files.json` 里的逐文件摘要。首次检出后执行 `pnpm install --frozen-lockfile`。`pnpm gallery:serve` 会在本地准备经过校验的 Studio，再启动 HTTP 预览。构建命令也会自动准备 Studio。`pnpm generate` 用于源码或锁包调整后刷新快照。生成的静态资源按内容缓存在 `.cache/studio-*`，无需提交。缓存有未登记的文件或被改动时会停止，先保留需要的改动并移走对应缓存目录，再重新构建。
+
+完整版安装包可直接运行 `node scripts/serve_studio.mjs`。离线入口位于 `assets/studio/studio-standalone.html`，可用 Chromium 双击打开。轻量版按安装说明解压同批共享 Studio 后也提供这两个入口。
 
 Studio 沿用 Workbench Preview Studio `4dbf0b7d` 的四栏布局。最左栏上方切换工作台、AI、官网，再进入「基础」或「资产」。首次打开显示资产，也可用 `?mode=foundation` 直达基础规范。主题和取值方案位于最左栏底部。
 

@@ -8,9 +8,9 @@ import { parse, compileScript } from 'vue/compiler-sfc';
 import { startGalleryServer } from '../gallery/serve.mjs';
 import { loadPinnedPackages } from '../build/verify-lock.mjs';
 import { buildGallery } from '../build/build-gallery.mjs';
+import { prepareStudio } from '../build/consumer-pack.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const outDir = resolve(root, 'shared/gallery');
 const books = [
   ['工作台', '0.6.0', 'wb-button', 77, 'W'],
   ['AI', '0.4.0', 'ai-summary-card', 22, 'A'],
@@ -26,17 +26,13 @@ const foundationCategory = (page, name) => page.getByRole('navigation', { name: 
   .getByRole('button', { name });
 const foundationEntry = (page, key) => page.locator(`.foundation-canvas [data-foundation-entry="${key}"]`);
 
-async function frameOf(page) {
-  // Resolve the sandboxed srcdoc frame once per check before querying its contents.
-  const iframe = await page.locator('#preview-view-panel .viewport-frame iframe').elementHandle();
-  const frame = await iframe.contentFrame();
-  await iframe.dispose();
-  assert.ok(frame, 'isolated asset renderer is mounted');
-  return frame;
+function frameOf(page) {
+  // Resolve the sandboxed preview again after navigation and fullscreen changes.
+  return page.frameLocator('#preview-view-panel .viewport-frame iframe');
 }
 
 async function waitForAsset(page, id) {
-  const stage = (await frameOf(page)).locator(`.renderer-stage[data-rendered-asset="${id}"]`);
+  const stage = frameOf(page).locator(`.renderer-stage[data-rendered-asset="${id}"]`);
   await stage.waitFor();
   return stage;
 }
@@ -92,7 +88,7 @@ function headingPosition(heading) {
 }
 
 async function checkPreviewHeading(page, assetId) {
-  const frame = await frameOf(page);
+  const frame = frameOf(page);
   await page.evaluate(() => document.fonts.ready.then(() => null));
   const heading = previewHeading(page);
   const original = await heading.elementHandle();
@@ -251,7 +247,7 @@ async function checkFoundation(page, address, http) {
 }
 
 async function checkControls(page) {
-  const frame = await frameOf(page);
+  const frame = frameOf(page);
   const grid = await page.locator('.studio-shell').evaluate((shell) =>
     getComputedStyle(shell).gridTemplateColumns.split(' '));
   assert.equal(grid[0], '56px');
@@ -324,7 +320,7 @@ async function checkControls(page) {
 }
 
 async function checkDrawer(page) {
-  const frame = await frameOf(page);
+  const frame = frameOf(page);
   const heading = previewHeading(page);
   const original = await heading.elementHandle();
   const position = await headingPosition(heading);
@@ -375,7 +371,7 @@ async function checkDrawer(page) {
 async function checkOverlayCards(page, id, examples) {
   await selectAsset(page, id);
   await page.locator('#preview-tab-variants').click();
-  const frame = await frameOf(page);
+  const frame = frameOf(page);
   await frame.locator('[data-renderer-view="variants"]').waitFor();
   const cards = variantCards(frame);
   const expected = await page.locator('#preview-states button').evaluateAll((buttons) => buttons.map((button) => button.value));
@@ -393,7 +389,7 @@ async function checkOverlayCards(page, id, examples) {
 }
 
 async function checkIsolation(page) {
-  const frame = await frameOf(page);
+  const frame = frameOf(page);
   const host = page.locator('html');
   const selectors = [
     'body', '.studio-shell', '.workspace-switcher button', '.rail-tools button', '#asset-library h1',
@@ -457,7 +453,7 @@ async function checkIsolation(page) {
 }
 
 async function checkAi(page) {
-  const frame = await frameOf(page);
+  const frame = frameOf(page);
   await switchPackage(page, ...books[1]);
   assert.equal(await frame.locator('.renderer-stage--ai').evaluate((el) => getComputedStyle(el).backgroundColor),
     'rgb(255, 255, 255)');
@@ -602,7 +598,7 @@ async function checkAi(page) {
 }
 
 async function checkPortal(page) {
-  const frame = await frameOf(page);
+  const frame = frameOf(page);
   await page.getByRole('searchbox', { name: '搜索设计资产' }).fill('不存在的资源');
   await page.getByText('没有匹配的资产').waitFor();
   await switchPackage(page, ...books[2]);
@@ -631,7 +627,7 @@ async function checkPortal(page) {
 }
 
 async function sweepAssets(page) {
-  const renderer = await frameOf(page);
+  const renderer = frameOf(page).locator('body');
   let checked = 0;
   for (const [label, version, id, count] of books) {
     await packageRadio(page, label).click();
@@ -642,7 +638,7 @@ async function sweepAssets(page) {
       await page.locator(`.asset-row[data-asset-id="${assetId}"]`).evaluate((row) => row.click());
       // Wait in the renderer document so the opaque file iframe needs just one
       // round trip per asset. The click still uses the catalog's real handler.
-      const mounted = await renderer.evaluate((assetId) => new Promise((resolve, reject) => {
+      const mounted = await renderer.evaluate((_, assetId) => new Promise((resolve, reject) => {
         const inspect = () => {
           const stage = document.querySelector('.renderer-stage');
           if (stage?.dataset.renderedAsset !== assetId || stage.querySelector('[data-icon-loading=true]')) return;
@@ -676,6 +672,7 @@ async function sweepAssets(page) {
 
 test('locked Consumer Studio builds an HTTP renderer and one self-contained offline entry', async (t) => {
   const { lock, packages } = loadPinnedPackages(root);
+  const outDir = await prepareStudio(root);
   await assert.rejects(buildGallery({ root, lock: { ...lock, buildDate: '2000-01-01' }, packages, outDir }),
     /GALLERY_LOCK_IDENTITY_MISMATCH/);
   const { entries, previews, initialBytes, dynamicBytes, totalBytes, runtime, foundation } =
@@ -711,6 +708,13 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
         const address = mode === 'HTTP' ? baseURL : pathToFileURL(file).href;
         await page.goto(address);
         await waitForAsset(page, books[0][2]);
+        if (mode === 'file') {
+          const iframe = page.locator('#preview-view-panel .viewport-frame iframe');
+          assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts');
+          assert.match(await iframe.getAttribute('src'), /^blob:/);
+          assert.equal(await iframe.getAttribute('srcdoc'), null);
+          assert.equal(await frameOf(page).locator('body').evaluate(() => self.origin), 'null');
+        }
         assert.equal(await workspaces(page).getByRole('button', { name: '资产' }).getAttribute('aria-current'), 'page');
         await checkFoundation(page, address, mode === 'HTTP');
         await switchPackage(page, ...books[0]);

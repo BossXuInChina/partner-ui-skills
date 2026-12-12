@@ -13,7 +13,9 @@ description: 复查使用 Workbench、伙伴官网 Portal 与 Huawei Partner AI 
 
 复查伙伴官网、Portal 取值档或混合宿主时，读 [Portal 页面规则](references/portal.md)。以工程锁包核对 Portal 楼层和类型，并在真实路由验证取值启用、弹层和离开时的恢复。独立 HTML 按它自己的交付范围验收。
 
-使用 `node scripts/assets.mjs search --query "关键词" --limit 5` 定位组件/Block，再用 `node scripts/assets.mjs show --id <id>` 读取速查；核对变体、完整案例或更多示例时加 `--view full`。其他工作目录用脚本绝对路径。查询只读随包资料，不验证宿主版本或替代下列静态、行为和视觉检查；未知项不得猜测补齐。search 返回 0 或 `matchMode: partial` 不代表资产不存在：先换更短关键词或英文导出名重试，再查 [Workbench 索引](references/workbench/index.md) 与 [AI 包参考](references/ai-ui.md)；确认缺失后才认定页面自建合理（应标 `pui-custom`）。
+已知 ID 或导出名直接查。核对接口名用 `node scripts/assets.mjs show --id wb-table --view sig`，查用法或无签名时选 `--view quick`，查变体和完整示例选 `--view full`（默认）。从其他目录调用时使用脚本绝对路径。查询只读随包资料，仍需核对宿主版本及静态、行为和视觉表现。
+
+未知 ID 时用 `node scripts/assets.mjs search --query "关键词" --limit 5`。零结果或 `matchMode: partial` 时换短词或英文导出名，再查 [Workbench 索引](references/workbench/index.md) 与 [AI 包参考](references/ai-ui.md)。确认缺失后才认定页面自建合理（应标 `pui-custom`）。
 
 ## 工作流
 

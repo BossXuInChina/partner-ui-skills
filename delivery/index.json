@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "archives": [
     {
       "skill": "design-requirement-canvas",
@@ -8,7 +8,8 @@
       "bytes": 100996,
       "sha256": "64322f08dd2f2b8bf6ec504c5d6f8075075e80f7753e45d842a834b313c70e58",
       "origin": "local-history",
-      "provenance": "provenance/20261108-local/release-manifest.json"
+      "provenance": "provenance/20261108-local/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "design-requirement-canvas",
@@ -17,7 +18,8 @@
       "bytes": 109370,
       "sha256": "4e73551c862ecf2a357e6e463afdcfa23de14847a01b00268bd63367f496acab",
       "origin": "validated-build",
-      "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
+      "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "design-requirement-canvas",
@@ -26,7 +28,8 @@
       "bytes": 111602,
       "sha256": "0d082bacd304b6c9cb2d45bcb44cd53ae754e4ee02ca1f753a061b84fd5bdb45",
       "origin": "packaged-build",
-      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-pages",
@@ -34,7 +37,8 @@
       "file": "partner-ui-pages/partner-ui-pages-0.1.0.zip",
       "bytes": 21612960,
       "sha256": "ed9c2d8c11ab8845ac1103e5ea39eddd1fec47c11065748b6bdb2ab3e6390e81",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-pages",
@@ -43,7 +47,8 @@
       "bytes": 25317903,
       "sha256": "c677d21bddbfebf7ccf72837af7da7b668932195c8f68250531cc64d8552fa57",
       "origin": "github-release",
-      "provenance": "provenance/20261106-published/release-manifest.json"
+      "provenance": "provenance/20261106-published/release-manifest.json",
+      "releaseTag": "skills-20261106"
     },
     {
       "skill": "partner-ui-pages",
@@ -52,7 +57,8 @@
       "bytes": 39328759,
       "sha256": "cc25687dcd9287b7dbee9945be7d0a10389c85df71e7c5c4594dfa9c335750f8",
       "origin": "local-history",
-      "provenance": "provenance/20261108-local/release-manifest.json"
+      "provenance": "provenance/20261108-local/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-pages",
@@ -61,7 +67,8 @@
       "bytes": 39648751,
       "sha256": "7aac64bfe38ea07a0b7c030f9b14ef33713c67ec01d6ed4043865420993ef69e",
       "origin": "validated-build",
-      "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
+      "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-pages",
@@ -70,7 +77,8 @@
       "bytes": 39331746,
       "sha256": "b08f1e64162410bed7e45849746e90632d0fd485f001370c746c1376df85e312",
       "origin": "github-prerelease",
-      "provenance": "provenance/20261107-layout-preview/component-layout-preview-manifest-20261107.json"
+      "provenance": "provenance/20261107-layout-preview/component-layout-preview-manifest-20261107.json",
+      "releaseTag": "component-layout-preview-20261107"
     },
     {
       "skill": "partner-ui-pages",
@@ -79,7 +87,8 @@
       "bytes": 42455565,
       "sha256": "f1341750ec9137b66bd7212606b5add55f847b7ae71e3380e98ad964d3434316",
       "origin": "local-history",
-      "provenance": "provenance/20261107-components-preview/component-preview-manifest-20261107.json"
+      "provenance": "provenance/20261107-components-preview/component-preview-manifest-20261107.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -87,7 +96,8 @@
       "file": "partner-ui-review/partner-ui-review-0.1.0.zip",
       "bytes": 4490324,
       "sha256": "af88d35a1881486cb9d1f520399b6c520718981dbff63c96c0ad9bda4fa9f729",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -95,7 +105,8 @@
       "file": "partner-ui-review/partner-ui-review-0.1.1.zip",
       "bytes": 4496489,
       "sha256": "1dfb634975a78c865c23343bc8c15c41dc0f0435b31780ae4367147108ad19f7",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -103,7 +114,8 @@
       "file": "partner-ui-review/partner-ui-review-0.1.2.zip",
       "bytes": 4497991,
       "sha256": "acaa8068cbac5728c3d874469542fd00fda98539fa25a3b94d20386350074673",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -111,7 +123,8 @@
       "file": "partner-ui-review/partner-ui-review-0.1.3.zip",
       "bytes": 4502513,
       "sha256": "d85783dd46e52636f83edce645c2bc5a5fb200a3b7607d7583a38293f581d724",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -119,7 +132,8 @@
       "file": "partner-ui-review/partner-ui-review-0.1.4.zip",
       "bytes": 4505965,
       "sha256": "98d7591bd65580a79c50b4359eae487c8b8fbb5d7527f9460dcabf193220a834",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -127,7 +141,8 @@
       "file": "partner-ui-review/partner-ui-review-0.1.5.zip",
       "bytes": 4507044,
       "sha256": "d5fd700430eb9522f9475d405fd27639e1109d196f72f754169a497b41a33e58",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -137,7 +152,8 @@
       "sha256": "f6aa541dce3d0f49bdf5b9e5d5440f81d9cdfd00d1b6f14b3c5ed318de0d0dcd",
       "origin": "local-history",
       "provenance": "provenance/20261108-local/release-manifest.json",
-      "originalFilename": "partner-ui-review-0.1.6.zip"
+      "originalFilename": "partner-ui-review-0.1.6.zip",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -146,7 +162,8 @@
       "bytes": 8175662,
       "sha256": "46b60e1849edeae7492a7d9e1df8660a8ed22850f26632b0048eff3373521a71",
       "origin": "github-release",
-      "provenance": "provenance/20261106-published/release-manifest.json"
+      "provenance": "provenance/20261106-published/release-manifest.json",
+      "releaseTag": "skills-20261106"
     },
     {
       "skill": "partner-ui-review",
@@ -155,7 +172,8 @@
       "bytes": 11815133,
       "sha256": "3f0406113baa66fffd13c7726a6ccae44b8cb87af29dd351dee0a9c95609ffce",
       "origin": "validated-build",
-      "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
+      "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -164,7 +182,8 @@
       "bytes": 14835539,
       "sha256": "2a9c8ca8d4a2108488ca52aedd2336b1932aaaf4c0eb2c272b2c0ecd72987acd",
       "origin": "packaged-build",
-      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -173,7 +192,8 @@
       "bytes": 46561984,
       "sha256": "0990d6275df8686899654d5f7142773d90168163eb9082e601ec4550eb26ab5f",
       "origin": "packaged-build",
-      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json"
+      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -182,7 +202,8 @@
       "bytes": 46764902,
       "sha256": "808affd50bd76d0da3bc42e35e052e25b3b96cd5508a271ed6740b21da4cafe7",
       "origin": "packaged-build",
-      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json"
+      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -191,7 +212,8 @@
       "bytes": 47973478,
       "sha256": "5ba819ef31f05eb2a0cdd4e63a9a0fca186d67233471918abb3418f04fd67d87",
       "origin": "packaged-build",
-      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json"
+      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-review",
@@ -200,7 +222,8 @@
       "bytes": 47971004,
       "sha256": "aef9664f291990043977bc752fb726afacdec03b7b91a40f0074b9990d15d69a",
       "origin": "packaged-build",
-      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json"
+      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3-octoagent",
@@ -209,7 +232,8 @@
       "bytes": 23256174,
       "sha256": "8901cc01dce7ac57ca3eea86a75f7b44d4a15a507c10809a20d496b0e049638d",
       "origin": "packaged-build",
-      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3-octoagent",
@@ -218,7 +242,8 @@
       "bytes": 54982796,
       "sha256": "fef398db7421647c65980a3345cad44730f11c624a5833daa637cad361ca5106",
       "origin": "packaged-build",
-      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json"
+      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3-octoagent",
@@ -227,7 +252,8 @@
       "bytes": 55185745,
       "sha256": "9edecc1781e0f3bf5887d9bfd2c9772b324bb6e50faefa43c9f5e930591475c5",
       "origin": "packaged-build",
-      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json"
+      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3-octoagent",
@@ -236,7 +262,8 @@
       "bytes": 56394273,
       "sha256": "6b84ef5c2586b6707225150981182ae411572342ad375f7c80284184a0ecf5a8",
       "origin": "packaged-build",
-      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json"
+      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3-octoagent",
@@ -245,7 +272,8 @@
       "bytes": 56391799,
       "sha256": "788468298a61b3f602b3d5e64880326c98b8ad1e77e14ffb494f4c32ead7f89b",
       "origin": "packaged-build",
-      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json"
+      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -253,7 +281,8 @@
       "file": "partner-ui-vue3/partner-ui-vue3-0.1.0.zip",
       "bytes": 4836905,
       "sha256": "a50db80ee8f580da86f152ffc7a8be94ead2328aa4deca40943e73767278a06e",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -261,7 +290,8 @@
       "file": "partner-ui-vue3/partner-ui-vue3-0.1.1.zip",
       "bytes": 4837720,
       "sha256": "cbba8c3193aca7ea6eacb08439ee798454d9af0812098b220f2f9a4503211f2e",
-      "origin": "local-history"
+      "origin": "local-history",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -270,7 +300,8 @@
       "bytes": 8506759,
       "sha256": "c69cc252b5535022f21f421d3915ef91566b188c67bb77c4f9af8d3bb08a7045",
       "origin": "github-release",
-      "provenance": "provenance/20261106-published/release-manifest.json"
+      "provenance": "provenance/20261106-published/release-manifest.json",
+      "releaseTag": "skills-20261106"
     },
     {
       "skill": "partner-ui-vue3",
@@ -279,7 +310,8 @@
       "bytes": 11826287,
       "sha256": "287178ffc9e11a7b0c082e4eabe46637c570e42e75a34e9b1ccf637d269efcb5",
       "origin": "local-history",
-      "provenance": "provenance/20261108-local/release-manifest.json"
+      "provenance": "provenance/20261108-local/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -288,7 +320,8 @@
       "bytes": 12146071,
       "sha256": "5e2c3ac4a989e15195d690eaa2d981fba6a9564a0347fe18b0102db9e9750e2a",
       "origin": "validated-build",
-      "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json"
+      "provenance": "provenance/ad2b3867547d77fc70bad31b087d814c253a910b/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -297,7 +330,8 @@
       "bytes": 12849806,
       "sha256": "75a8952d50bfd3f5e899b69fd845973c08e6f7f5e63c8f917347dd3215332147",
       "origin": "validated-build",
-      "provenance": "provenance/989378226122bedcf01a491b5cdb1e9c95405771/release-manifest.json"
+      "provenance": "provenance/989378226122bedcf01a491b5cdb1e9c95405771/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -306,7 +340,8 @@
       "bytes": 23214304,
       "sha256": "078bad6e496f07c46c8532ca7f9e641240175bf923238a2695fd84063926e9cc",
       "origin": "packaged-build",
-      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json"
+      "provenance": "provenance/2e3bce4b463e95d4be0c3265b5113db05c2e4293/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -315,7 +350,8 @@
       "bytes": 54940706,
       "sha256": "e858ae29db4015ba5162b452be78df5c33494dc9518241e6cd51331986a3b07e",
       "origin": "packaged-build",
-      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json"
+      "provenance": "provenance/178b6b84ecddc01dfa9f29215dc751659083f01c/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -324,7 +360,8 @@
       "bytes": 55143614,
       "sha256": "76aad287afaf1b70f32ced9fd86bba29fb158d5e923fe74d4c8103eb947f19c6",
       "origin": "packaged-build",
-      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json"
+      "provenance": "provenance/c9ac8c00183b01854d0762022d65e8dc5d9a49b2/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -333,7 +370,8 @@
       "bytes": 56352201,
       "sha256": "43a7d3b44bf96300133c8610d98664224b5081c85b0e7ccf51a7122278acb8dc",
       "origin": "packaged-build",
-      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json"
+      "provenance": "provenance/1d6c063150e85db13fcc6c555dc0b6d7501d83c1/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     },
     {
       "skill": "partner-ui-vue3",
@@ -342,7 +380,8 @@
       "bytes": 56349729,
       "sha256": "357cb951cc364061d9004cbf3412a92647e28f81450c78138763f26c869352c1",
       "origin": "packaged-build",
-      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json"
+      "provenance": "provenance/0e48435a5a2290361b9f1353cc26449884aa2ed1/release-manifest.json",
+      "releaseTag": "skills-archive-20261212"
     }
   ]
 }
