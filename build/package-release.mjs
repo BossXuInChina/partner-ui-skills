@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildConsumerPack, distributedSkills } from './consumer-pack.mjs';
+import { buildConsumerPack } from './consumer-pack.mjs';
+import { skillTargets } from './skill-manifest.mjs';
 import { json, packRoot, sha256 } from './verify-lock.mjs';
 
-const names = distributedSkills;
 const semver =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 const dist = resolve(packRoot, 'dist');
@@ -20,16 +20,10 @@ const lock = JSON.parse(lockBytes.toString('utf8'));
 if (lock.releasePolicy !== 'user-decides' || !/^\d{4}-\d{2}-\d{2}$/.test(lock.buildDate ?? ''))
   throw new Error('Invalid release policy or build date in source lock');
 
-// Check both identities and complete archives before writing either versioned copy.
-const skills = names.map((name) => {
-  const sourceSkill = name === 'partner-ui-vue3-octoagent' ? 'partner-ui-vue3' : name;
-  const raw = json(resolve(packRoot, 'skills', sourceSkill, 'skill.json'));
-  const metadata = { ...raw, name };
-  if (
-    metadata.name !== name ||
-    typeof metadata.version !== 'string' ||
-    !semver.test(metadata.version)
-  )
+// Check identities and complete archives before writing any versioned copy.
+const skills = skillTargets.map(({ name, source }) => {
+  const metadata = json(resolve(packRoot, 'skills', source, 'skill.json'));
+  if (metadata.name !== source || typeof metadata.version !== 'string' || !semver.test(metadata.version))
     throw new Error(`Invalid skill identity: ${name}`);
   const archive = resolve(dist, name + '.zip');
   const archivedMetadata = execFileSync(
@@ -47,7 +41,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     { encoding: 'utf8' },
   );
   const packaged = JSON.parse(archivedMetadata);
-  if (packaged.name !== metadata.name || packaged.version !== metadata.version)
+  if (packaged.name !== name || packaged.version !== metadata.version)
     throw new Error(`Archive identity mismatch: ${name}`);
   const bytes = readFileSync(archive);
   return {

@@ -21,7 +21,7 @@ import {
   sha256,
   validateComponentsCatalog,
 } from '../build/verify-lock.mjs';
-import { packageSkills } from '../build/consumer-pack.mjs';
+import { distributedSkills, packageSkills, vue3Profiles } from '../build/consumer-pack.mjs';
 import { execFileSync } from 'node:child_process';
 
 function fixture(run) {
@@ -278,13 +278,8 @@ test('self-contained archives keep source and lockfiles while excluding installe
         resolve(folder, 'skill.json'),
         JSON.stringify({ name: skill, version: '1.0.0' }),
       );
-      if (skill === 'partner-ui-vue3') {
+      if (skill === 'partner-ui-vue3')
         writeFileSync(resolve(folder, 'SKILL.octoagent.md'), '# OctoAgent Skill');
-        writeFileSync(
-          resolve(folder, 'skill.octoagent.json'),
-          JSON.stringify({ name: 'partner-ui-vue3-octoagent', version: '1.0.0' }),
-        );
-      }
       writeFileSync(resolve(folder, 'assets/harness/src/main.ts'), 'export {};');
       for (const name of ['node_modules', 'dist', 'test-results', '.artifacts']) {
         mkdirSync(resolve(folder, 'assets/harness', name), { recursive: true });
@@ -312,13 +307,23 @@ test('self-contained archives keep source and lockfiles while excluding installe
     writeFileSync(resolve(canvas, 'tests/.out/private-output.txt'), 'out');
     writeFileSync(resolve(canvas, 'node_modules/private-output.txt'), 'dep');
     packageSkills(root, json(resolve(root, 'source.lock.json')));
-    for (const skill of [
+    assert.deepEqual(distributedSkills, [
       'partner-ui-vue3',
       'partner-ui-vue3-octoagent',
       'partner-ui-review',
       'design-requirement-canvas',
-    ])
+    ]);
+    for (const skill of distributedSkills)
       assert.match(readFileSync(resolve(root, 'dist', skill, 'INSTALL.md'), 'utf8'), /1\.0\.0/);
+    for (const { name, profile, skillDoc } of vue3Profiles) {
+      const folder = resolve(root, 'dist', name);
+      assert.deepEqual(json(resolve(folder, 'skill.json')), { name, version: '1.0.0', profile });
+      assert.deepEqual(
+        readFileSync(resolve(folder, 'SKILL.md')),
+        readFileSync(resolve(root, 'skills/partner-ui-vue3', skillDoc)),
+      );
+      assert.ok(!existsSync(resolve(folder, 'SKILL.octoagent.md')));
+    }
     const canvasMembers = JSON.parse(
       execFileSync(
         'python3',
@@ -337,7 +342,7 @@ test('self-contained archives keep source and lockfiles while excluding installe
       'design-requirement-canvas/scripts/build_canvas.py',
       'design-requirement-canvas/skill.json',
     ]);
-    for (const skill of ['partner-ui-vue3', 'partner-ui-review']) {
+    for (const skill of ['partner-ui-vue3', 'partner-ui-vue3-octoagent', 'partner-ui-review']) {
       const members = JSON.parse(
         execFileSync(
           'python3',
@@ -352,7 +357,7 @@ test('self-contained archives keep source and lockfiles while excluding installe
       assert.ok(members.includes(skill + '/assets/harness/src/main.ts'));
       assert.ok(members.includes(skill + '/pnpm-lock.yaml'));
       assert.ok(members.includes(skill + '/' + fixtureLock.packages[0].tarball));
-      if (skill === 'partner-ui-vue3') {
+      if (skill !== 'partner-ui-review') {
         assert.ok(members.includes(skill + '/assets/templates/portal-role-learning/Page.vue'));
         assert.ok(members.includes(skill + '/assets/harness/src/templates/workbench-list/Page.vue'));
         assert.ok(!members.includes(skill + '/assets/harness/src/templates/portal-role-learning/Page.vue'));

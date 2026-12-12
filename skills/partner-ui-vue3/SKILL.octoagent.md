@@ -5,28 +5,26 @@ description: 公司内部 OctoAgent 专版：用伙伴工作台正式消费包�
 
 # 伙伴工作台 Vue 3（OctoAgent 侧边栏直开专版）
 
-本 Skill 面向公司内部 **OctoAgent** 环境：**用户直接提业务需求，无需任何特殊触发词**，Agent 始终以**标准 Vue 3 + TypeScript SFC**为源码真值，默认零安装编译为**自包含单 HTML**，并通过 `<artifact type="text/link">HTML绝对路径</artifact>` 在侧边栏直接打开预览。
+以 Vue 3 + TypeScript SFC 为源码，默认零安装编译单 HTML。组件来源见 [source.lock.json](source.lock.json)，Skill 版本见 [skill.json](skill.json)。
 
-锁定正式消费包见 [source.lock.json](source.lock.json)（`@workbench/ui-vue3@0.6.0`、`huawei-partner-ai-ui@0.4.0`、`huawei-partner-portal-ui@0.3.0`），Skill 版本见 [skill.json](skill.json)。
+## 默认交付流程
 
-## 默认执行 5 步流（免触发词，直出侧边栏 HTML）
-
-1. **选模板 / 查完整契约**：
-   - 运行 `node scripts/templates.mjs --query "<页面需求>"` 选择起点（多屏故事线选 `workbench-multipage`，非协议分栏 AI 工作台选 `ai-workspace-chat`，官网楼层选 `portal-role-learning`）。
-   - 用 `node scripts/assets.mjs show --ids <id1,id2,...>` 一次拉取所需组件的**完整契约**（默认 `--view full`，含 Props/Events/Slots/可移植示例），并按需查阅 [整页配方](references/recipes/workbench-list-drawer-ai.md)、[AI GenUI 配方](references/recipes/ai-genui-streaming.md) 与 [genui-catalog.json](references/genui-catalog.json)。
+1. **按需选模板和查组件**
+   - 新建页面时用 `node scripts/templates.mjs --query "<页面需求>"`。多屏故事线选 `workbench-multipage`，非协议分栏 AI 工作台选 `ai-workspace-chat`，官网楼层选 `portal-role-learning`。
+   - 核对接口名用 `node scripts/assets.mjs show --ids wb-table,wb-drawer --view sig`。查用法或无签名时选 `--view quick`，完整类型、默认值和示例用 `--view full`（默认）。只查涉及的组件。
+   - 组合页面时可参考 [整页配方](references/recipes/workbench-list-drawer-ai.md)、[AI GenUI 配方](references/recipes/ai-genui-streaming.md) 与 [机器目录](references/genui-catalog.json)。
 2. **生成或定位标准 Vue 3 SFC 源码**：
    - 新建页面运行 `node scripts/new_feature.mjs <name> --template <id> --out <源码目录>`（或在目标工作区直接编辑既有 `.vue` 源码）。
    - 多页原型统一使用 Vue 3 + `vue-router`（预览器自动转为 Hash 路由，单 HTML 内无缝切页、刷新和共享状态）。
 3. **编写可维护的业务源码**：
-   - 保持 `.vue` / `.ts` / `api.ts` / `mocks/` 清晰分层；256KB+ 上下文下按真实业务职责组织文件，不做机械拆碎。
+   - 按业务职责组织 `.vue`、`.ts`、`api.ts` 和 `mocks/`。
    - 严禁覆盖 `.wb-*`、`.tr-*`、`.partner-ai *` 内部样式；脱离 `ChatPanel` 独立渲染 AI 卡片时挂载 `.partner-ai-card-theme`（`GENUI_CARD_THEME_CLASS`）。
 4. **默认零安装编译单 HTML 并校验**：
    ```sh
    node scripts/preview_sfc.mjs --dir <源码目录> --out <同级预览目录> --single --check --types --verify
    ```
-   - 无需 `npm install` 或联网，随包内置完整 Workbench `0.6.0` + AI UI `0.4.0`（含 `./parts`、`./genui`）+ Portal `0.3.0` 运行时。
    - 单 HTML 默认为精简干净的展示态（无调试徽标），同时**保留 `data-vue-source` 与 `data-vue-component` 源码行号锚点**，便于后续侧边栏点选精确定位回 `.vue` 文件行号。
-   - 禁止现场手写 Chrome/CDP/Playwright 脚本；浏览器验证统一使用内置 `--verify` 或 `preview_verify.mjs`。
+   - 浏览器验证用内置 `--verify` 或 `preview_verify.mjs`。
 5. **侧边栏直开交付**：
    - 确认 `RESULT: OK` 后，回复中**必须输出** `<artifact type="text/link">实际HTML绝对路径</artifact>` 让 OctoAgent 侧边栏直接渲染，并附带可继续编辑的 Vue 源码目录路径与本次使用的本地 mock 说明。
 

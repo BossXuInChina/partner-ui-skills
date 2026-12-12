@@ -14,6 +14,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { queryAssets } from '../shared/catalog/assets.mjs';
+import { referenceSkills } from '../build/skill-manifest.mjs';
 
 // Each fixture is intentionally outside the checkout and has NO runtime or node_modules.
 // Leave OS-temporary fixtures for inspection rather than deleting computed paths.
@@ -141,7 +142,7 @@ test('show returns complete quick/full documents and requires disambiguation', (
   assert.throws(() => queryAssets(root, ['show', '--id', 'a']), /ambiguous/);
   assert.throws(() => queryAssets(root, ['show', '--id', '重复别名']), /ambiguous/);
   assert.equal(
-    queryAssets(root, ['show', '--id', 'a', '--package', '@example/ui']),
+    queryAssets(root, ['show', '--id', 'a', '--package', '@example/ui', '--view', 'quick']),
     '# quick API\n',
   );
   assert.equal(
@@ -149,7 +150,7 @@ test('show returns complete quick/full documents and requires disambiguation', (
     '# full API\n',
   );
   for (const aliasId of ['wb-table', 'WB-TABLE', 'WorkbenchTable', 'workbench-table', '数据表格']) {
-    assert.equal(queryAssets(root, ['show', '--id', aliasId]), '# quick API\n');
+    assert.equal(queryAssets(root, ['show', '--id', aliasId]), '# full API\n');
   }
   assert.throws(() => queryAssets(root, ['show', '--id', 'missing']), /not found/);
 });
@@ -194,7 +195,10 @@ test('malformed indexes, duplicate identities, traversal and external symlinks a
   assert.throws(() => queryAssets(root, ['search', '--query', '指标']), /invalid index entry/);
   for (const path of ['../outside.md', '/etc/passwd', '..\\outside']) {
     save([entry('a', { quickReference: path })]);
-    assert.throws(() => queryAssets(root, ['show', '--id', 'a']), /invalid reference/);
+    assert.throws(
+      () => queryAssets(root, ['show', '--id', 'a', '--view', 'quick']),
+      /invalid reference/,
+    );
     save([entry('a', { reference: path })]);
     assert.throws(
       () => queryAssets(root, ['show', '--id', 'a', '--view', 'full']),
@@ -204,7 +208,7 @@ test('malformed indexes, duplicate identities, traversal and external symlinks a
   writeFileSync(resolve(root, 'outside.md'), 'outside');
   symlinkSync(resolve(root, 'outside.md'), resolve(root, 'references/quick/escape.md'));
   save([entry('a', { quickReference: 'quick/escape.md' })]);
-  assert.throws(() => queryAssets(root, ['show', '--id', 'a']), /escapes/);
+  assert.throws(() => queryAssets(root, ['show', '--id', 'a', '--view', 'quick']), /escapes/);
   writeFileSync(resolve(root, 'references/quick/index.json'), '{}');
   assert.throws(() => queryAssets(root, ['search', '--query', '指标']), /schema/);
 });
@@ -271,9 +275,9 @@ test('standalone CLI uses its own base, keeps stdout clean and needs no runtime'
   assert.match(bad.stderr, /not found/);
 });
 
-test('all three generated consumers have identical standalone tools and resolvable references', () => {
+test('active consumers ship the generated CLI and resolvable references', () => {
   const source = readFileSync(new URL('../shared/catalog/assets.mjs', import.meta.url), 'utf8');
-  for (const skill of ['partner-ui-pages', 'partner-ui-vue3', 'partner-ui-review']) {
+  for (const skill of referenceSkills) {
     const root = new URL('../skills/' + skill + '/', import.meta.url);
     assert.equal(readFileSync(new URL('scripts/assets.mjs', root), 'utf8'), source);
     const index = JSON.parse(readFileSync(new URL('references/quick/index.json', root), 'utf8'));
@@ -437,7 +441,6 @@ test('zero results carry a hint; compact items hide paths unless --paths', () =>
   assert.throws(() => queryAssets(root, ['show', '--id', 'a', '--paths']), /unknown/);
 });
 
-// Natural PRD wording against the real generated Pages index: expected id in the top 5.
 const recallTable = [
   ['指标', 'wb-metric-card'],
   ['KPI', 'wb-metric-card'],
@@ -453,8 +456,8 @@ const recallTable = [
   ['上传', 'wb-upload'],
   ['聊天', 'chat-panel'],
 ];
-test('recall table: natural queries find the expected asset in the top 5 of the real Pages index', () => {
-  const skill = fileURLToPath(new URL('../skills/partner-ui-pages/', import.meta.url));
+test('natural queries find the expected asset in the top 5 of the Vue index', () => {
+  const skill = fileURLToPath(new URL('../skills/partner-ui-vue3/', import.meta.url));
   const misses = [];
   for (const [query, id] of recallTable) {
     const result = JSON.parse(queryAssets(skill, ['search', '--query', query, '--limit', '5']));
@@ -470,7 +473,7 @@ test('recall table: natural queries find the expected asset in the top 5 of the 
   const nonsense = JSON.parse(queryAssets(skill, ['search', '--query', 'qzxv-nonexistent']));
   assert.equal(nonsense.total, 0);
   assert.ok(nonsense.hint);
-  const show = queryAssets(skill, ['show', '--id', 'wb-table']);
+  const show = queryAssets(skill, ['show', '--id', 'wb-table', '--view', 'quick']);
   assert.match(show, /requiredFields/);
   assert.match(show, /direction/);
 });
@@ -508,7 +511,7 @@ test('the isolated Vue CLI returns task views explicitly and leaves old show out
   const unsupported = invoke('wb-form', 'task');
   assert.equal(unsupported.status, 1);
   assert.equal(unsupported.stdout, '');
-  assert.match(unsupported.stderr, /use --view quick or --view full/);
+  assert.match(unsupported.stderr, /use --view full or --view quick/);
   for (const name of ['partner-ui-pages', 'partner-ui-review']) {
     const other = fileURLToPath(new URL(`../skills/${name}/`, import.meta.url));
     assert.throws(
@@ -568,7 +571,7 @@ test('standalone template discovery routes natural list prompts to the generator
   assert.match(invalid.stderr, /expected --query/);
 });
 
-test('all three Skills ship the same compact signature derived from the locked public declarations', () => {
+test('active consumers ship identical signatures from the locked public declarations', () => {
   const reference = readFileSync(new URL('../shared/references/component-contracts.json', import.meta.url), 'utf8');
   const contracts = JSON.parse(reference);
   assert.equal(contracts.schemaVersion, 1);
@@ -578,11 +581,12 @@ test('all three Skills ship the same compact signature derived from the locked p
     assert.ok(Object.keys(c.props).every(name => !/^(key|class|style|ref|ref_for|ref_key|on[A-Z].*)$/.test(name)));
   }
   const signatures = [];
-  for (const name of ['partner-ui-pages', 'partner-ui-vue3', 'partner-ui-review']) {
+  for (const name of referenceSkills) {
     const skill = new URL('../skills/' + name + '/', import.meta.url);
     assert.equal(readFileSync(new URL('references/component-contracts.json', skill), 'utf8'), reference);
     const run = spawnSync(process.execPath, [fileURLToPath(new URL('scripts/assets.mjs', skill)),
-      'show', '--id', 'WorkbenchTabs', '--view', 'sig'], { cwd: tmpdir(), encoding: 'utf8' });
+      'show', '--id', 'WorkbenchTabs', '--package', '@workbench/ui-vue3', '--view', 'sig'],
+      { cwd: tmpdir(), encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
     signatures.push(run.stdout);
     assert.equal(run.stdout.trimEnd().split('\n').length, 3);
@@ -595,4 +599,17 @@ test('all three Skills ship the same compact signature derived from the locked p
   const { root } = fixture([entry('no-contract')]);
   assert.throws(() => queryAssets(root, ['show', '--id', 'no-contract', '--view', 'sig']),
     /no sig view for this asset; use --view quick/);
+});
+
+test('batch show preserves order, removes duplicate IDs and defaults to full', () => {
+  const root = fileURLToPath(new URL('../skills/partner-ui-vue3/', import.meta.url));
+  const batch = ['show', '--ids', 'wb-table, wb-drawer,wb-table'];
+  for (const view of ['sig', 'quick', 'full']) {
+    const one = (id) => queryAssets(root, ['show', '--id', id, '--view', view]);
+    const expected = [one('wb-table'), one('wb-drawer')].join('\n---\n\n');
+    assert.equal(queryAssets(root, [...batch, '--view', view]), expected);
+    if (view === 'full') assert.equal(queryAssets(root, batch), expected);
+  }
+  assert.throws(() => queryAssets(root, [...batch, '--id', 'wb-table']), /not both/);
+  assert.throws(() => queryAssets(root, ['show', '--ids', ' , ']), /at least one id/);
 });

@@ -10,8 +10,6 @@ dist/
 trials/*/.work/
 trials/*/skill/
 trials/*/host/dist/
-!skills/partner-ui-vue3/scripts/preview-toolchain/declarations/**/dist/
-!skills/partner-ui-vue3/scripts/preview-toolchain/declarations/**/dist/**
 trials/*/host/test-results/
 trials/*/host/playwright-report/
 trials/*/vendor/

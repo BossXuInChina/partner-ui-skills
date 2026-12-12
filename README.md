@@ -9,9 +9,7 @@
 - *已冻结归档*：旧 JS 原型版 `partner-ui-pages` 已移出正式消费发版清单（历史归档保留在 `delivery/`）。
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm verify:lock
-pnpm build
+node build-skills.mjs  # 冻结安装、校验锁定包、构建并检查分发目录和 ZIP
 pnpm test:canvas   # design-requirement-canvas：Python 单测 + DOM + 浏览器回归
 ```
 
@@ -44,19 +42,18 @@ node scripts/new_feature.mjs portal-learning-demo --template portal-role-learnin
 
 Vue 验证工程位于打包后的 `dist/partner-ui-vue3/assets/harness`。`pnpm verify:harness` 使用它自己的冻结依赖，执行类型、Lint、格式、规则、组件与组合逻辑测试、生产构建、预览及六路双视口 smoke，并实际验证 mock 拒绝路径。QA 网络桩只在独立 Node 测试进程注入，生产导入图不含 mocks；公司的真实 API 仍未验证。普通参考/原型测试不重复安装此工程。
 
-## 上下文速查候选 · 独立分支评估
+## 按需查询组件
 
-Pages、Vue3、Review 新增同源生成的消费速查和轻量查询，不改组件来源锁、运行时或旧完整参考。消费包的 Skill 根目录内运行（无 npm 安装、无联网、无需加载原型 runtime）：
+在标准版 Vue、OctoAgent 或 Review 的独立 Skill 根目录运行，无需安装或联网。已知 ID 可跳过 `search`，按任务选一种视图。
 
 ```sh
 node scripts/assets.mjs search --query "数值" --kind block --limit 5
-node scripts/assets.mjs show --id wb-metric-card
-node scripts/assets.mjs show --id wb-metric-card --view full
+node scripts/assets.mjs show --ids wb-table,wb-drawer --view sig  # 接口签名
+node scripts/assets.mjs show --id wb-metric-card --view quick    # 用法与规则
+node scripts/assets.mjs show --id wb-metric-card                  # 默认 full，完整契约与示例
 ```
 
-查询不证明宿主版本、项目锁或运行时已验证。速查保留公开契约、规则和缺口，完整资料保留 Studio 案例与其余示例。旧 Pages `catalog.mjs` 原样保留。Canvas 本轮不改，也不因此增加兄弟 Skill 依赖。
-
-GitHub **Download ZIP 是维护源码**，不是独立消费包。按上方命令构建后，客户端应分别加载 `dist/<skill>/`（直接含 `SKILL.md` 的一层），不要把仓库根当作一个 Skill。仅分支候选，未提升发布版本、未创建 Release。评估方法及验证边界见 [复评说明](review/context-quick-reference.md)。
+查询只读随包参考资料。宿主版本、项目锁和运行时需单独验证。GitHub 的 Download ZIP 包含维护源码，构建后分别加载 `dist/<skill>/`（直接含 `SKILL.md` 的一层）。历史评估与验证边界见 [复评说明](review/context-quick-reference.md)。
 
 ## 多 JS 离线项目 · Pages 0.3.0
 

@@ -1,6 +1,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { inside, json, sha256 } from './verify-lock.mjs';
+import { referenceSkills } from './skill-manifest.mjs';
 
 const manifestPath = 'build/generated-files.json';
 const valid = (name) =>
@@ -47,15 +48,10 @@ export function checkGenerated(root, files) {
   for (const prefix of [
     'shared/references',
     'shared/gallery',
-    'skills/partner-ui-vue3/references/quick',
+    ...referenceSkills.flatMap((skill) =>
+      ['quick', 'workbench', 'ai-ui', 'portal'].map((dir) => `skills/${skill}/references/${dir}`),
+    ),
     'skills/partner-ui-vue3/references/task',
-    'skills/partner-ui-review/references/quick',
-    'skills/partner-ui-vue3/references/workbench',
-    'skills/partner-ui-vue3/references/ai-ui',
-    'skills/partner-ui-review/references/workbench',
-    'skills/partner-ui-review/references/ai-ui',
-    'skills/partner-ui-vue3/references/portal',
-    'skills/partner-ui-review/references/portal',
     'skills/partner-ui-vue3/assets/preview-runtime',
     'skills/partner-ui-vue3/scripts/preview-toolchain',
   ]) {
