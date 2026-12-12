@@ -12,9 +12,9 @@ export function usePage(api: MultipageWorkspaceApi) {
   const { state, filteredOrders, pendingOrders, selectedOrder } = createMultipageStore();
 
   const navTabs = [
-    { key: 'overview', label: '经营总览' },
-    { key: 'orders', label: '激励申报清单' },
-    { key: 'approvals', label: '待我审批' },
+    { value: 'overview', label: '经营总览' },
+    { value: 'orders', label: '激励申报清单' },
+    { value: 'approvals', label: '待我审批' },
   ];
 
   function syncScreenFromRoute() {
