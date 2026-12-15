@@ -43,9 +43,11 @@ function portableSkill(parent) {
   );
   cpSync(resolve(skill, 'skill.json'), resolve(portable, 'skill.json'));
   mkdirSync(resolve(portable, 'scripts'));
+  for (const asset of ['scripts/preview/component-inventory.mjs', 'scripts/preview-toolchain/compiler-sfc.cjs', 'references/component-contracts.json'])
+    cpSync(resolve(skill, asset), resolve(portable, asset));
   for (const name of ['new_feature.mjs', 'find_icon.mjs'])
     cpSync(resolve(skill, 'scripts', name), resolve(portable, 'scripts', name));
-  mkdirSync(resolve(portable, 'references'));
+  mkdirSync(resolve(portable, 'references'), { recursive: true });
   cpSync(resolve(skill, 'references/icons.json'), resolve(portable, 'references/icons.json'));
   cpSync(resolve(root, 'source.lock.json'), resolve(portable, 'source.lock.json'));
   cpSync(resolve(root, 'vendor'), resolve(portable, 'vendor'), {

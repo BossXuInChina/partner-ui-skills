@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { syncInventory } from './preview/component-inventory.mjs';
 import {
   copyFileSync,
   cpSync,
@@ -186,7 +187,7 @@ Windows PowerShell 中，先运行 \`$env:VITE_ENABLE_MOCKS = 'true'\`，再运�
 运行验证或生产构建前，清除此环境变量。Vitest 在 test 模式通过 .env.test 显式启用测试 mock。
 
 Lint 错误会使验证失败，已有模板警告仍会显示。格式检查覆盖 starter 文件，
-复制的 src/feature/ 保留原始内容。
+src/feature/ 中的业务源码保持原样，delivery.json 与 DELIVERY.md 的组件清单在导出时更新。
 
 ${vendorMode === 'copy' ? '随工程分发时，请保留 vendor/ 和 pnpm-workspace.yaml。' : '当前工程通过相对路径引用原 Skill 的 tarball。请保留两者的相对位置，或使用 copy 模式重新导出以独立分发。'}
 
@@ -232,6 +233,7 @@ function populateProject({
       return true;
     },
   });
+  syncInventory(resolve(stage, 'src/feature'));
   mkdirSync(resolve(stage, 'build'));
   for (const file of [
     'eslint.config.mjs',

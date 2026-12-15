@@ -213,6 +213,10 @@ test('packaged CLI uses only Node and its shipped assets to create an interactiv
   cpSync(resolve(skill, 'scripts/preview'), resolve(packaged, 'scripts/preview'), {
     recursive: true,
   });
+  cpSync(
+    resolve(skill, 'references/component-contracts.json'),
+    resolve(packaged, 'references/component-contracts.json'),
+  );
   cpSync(resolve(skill, cli), resolve(packaged, cli));
   cpSync(resolve(skill, 'scripts/check_vue.mjs'), resolve(packaged, 'scripts/check_vue.mjs'));
   cpSync(resolve(skill, 'scripts/tooling.mjs'), resolve(packaged, 'scripts/tooling.mjs'));
@@ -700,4 +704,36 @@ test('Portal floor sources pass consumer rules and run together in one offline H
     await welcome.getByRole('button', { name: '了解合作方向' }).click();
     await visible(welcome.getByRole('button', { name: '收起合作方向' }));
   });
+});
+
+test('local and single HTML previews resync the same feature manifest without changing SFCs', async () => {
+  const directory = resolve(scratch, 'sync-preview');
+  createFeature({ name: 'sync-preview', template: 'blank', directory });
+  const page = 'pages/blank/Page.vue';
+  const doc = resolve(directory, 'DELIVERY.md');
+  const manifest = resolve(directory, 'delivery.json');
+  const read = () => JSON.parse(readFileSync(manifest, 'utf8'));
+  const source = `<script setup>
+    import { WorkbenchButton } from '@workbench/ui-vue3';
+    import Card from './LocalCard.vue';
+  </script><template><Card/><WorkbenchButton/></template>`;
+  put(directory, page, source);
+  put(directory, 'pages/blank/LocalCard.vue', '<template><article>Card</article></template>');
+  await buildOfflinePreview({ directory, tools });
+  assert.deepEqual(read().pages[0].components, ['WorkbenchButton']);
+  assert.deepEqual(
+    read().customComponents.map((c) => c.file),
+    ['pages/blank/LocalCard.vue'],
+  );
+  assert.equal(readFileSync(resolve(directory, page), 'utf8'), source);
+  const before = readFileSync(manifest);
+  await buildOfflinePreview({ directory, tools, single: true });
+  assert.deepEqual(readFileSync(manifest), before);
+  put(directory, page, '<template><main>Done</main></template>');
+  await buildOfflinePreview({ directory, tools, single: true });
+  assert.deepEqual(read().pages[0].components, []);
+  assert.deepEqual(read().customComponents, []);
+  const text = readFileSync(doc, 'utf8');
+  assert.equal(text.match(/## 组件清单/g)?.length, 1);
+  assert.doesNotMatch(text, /LocalCard|WorkbenchButton/);
 });

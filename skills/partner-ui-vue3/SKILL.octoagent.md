@@ -9,6 +9,8 @@ description: 公司内部 OctoAgent 专版：用伙伴工作台正式消费包�
 
 以 Vue 3 + TypeScript SFC 为源码，默认零安装编译单 HTML。组件来源见 [source.lock.json](source.lock.json)，Skill 版本见 [skill.json](skill.json)。
 
+使用 `new_feature.mjs` 创建的功能目录，预览和导出会自动同步 [组件清单](references/delivery.md)。交接时查看 `delivery.json` 和 `DELIVERY.md`，在 `customComponents` 补充业务用途。导出工程仍使用 `src/feature/`。
+
 ## 默认交付流程
 
 1. **按需选模板和查组件**

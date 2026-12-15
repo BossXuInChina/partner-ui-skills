@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { inventory, componentSummary } from './preview/component-inventory.mjs';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import {
@@ -346,35 +347,10 @@ function sourceTarget(root, path) {
   }
   throw new Error('FEATURE_SCAFFOLD_MODULE_MISSING:' + path);
 }
-function publicBindings(text) {
-  const names = new Set();
-  for (const match of text.matchAll(
-    /\bimport\s*{([^}]+)}\s*from\s*['"](?:@workbench\/ui-vue3|huawei-partner-ai-ui|huawei-partner-portal-ui(?:\/demo)?)['"]/g,
-  ))
-    for (const part of match[1].split(',')) {
-      const binding = part.trim();
-      if (!binding.startsWith('type ') && /^[A-Z]\w*(?:\s+as\s+\w+)?$/.test(binding))
-        names.add(binding.split(/\s+/)[0]);
-    }
-  for (const match of text.matchAll(
-    /import\(\s*['"]huawei-partner-ai-ui['"]\s*\)\.then\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*\1\.([A-Z]\w*)/g,
-  ))
-    names.add(match[2]);
-  return [...names];
-}
 function draftDelivery(name, template, identity, files, skillVersion, standalone) {
   const page = `pages/${template}/Page.vue`;
-  const components = [...new Set([...files.values()].filter((value) => typeof value === 'string').flatMap(publicBindings))].sort();
   const route = standalone ? '/' : '/' + name;
-  const customComponents = [...files.keys()]
-    .filter((file) => file.endsWith('.vue') && file !== page)
-    .map((file) => ({
-      name: basename(file, '.vue'),
-      file,
-      reason:
-        'Selected template/scaffold composition using public package APIs; adapt its feature-owned behavior to the product requirements.',
-      suggestedPackageComponent: null,
-    }));
+  const customComponents = [];
   if (template === 'workbench-dashboard')
     customComponents.push({
       name: 'DashboardTrendChart',
@@ -403,7 +379,7 @@ function draftDelivery(name, template, identity, files, skillVersion, standalone
       resolved: null,
       singleInstance: null,
     },
-    pages: [{ route, file: page, components }],
+    pages: [{ route, file: page, components: [] }],
     customComponents,
     api: FEATURE_TEMPLATES[template].operations.map((operation) => ({
       name: `${FEATURE_TEMPLATES[template].api}.${operation}`,
@@ -456,7 +432,7 @@ function draftDelivery(name, template, identity, files, skillVersion, standalone
   };
 }
 export function renderFeatureDelivery(manifest) {
-  return `# ${manifest.feature} 交付草稿\n\n由 delivery.json 生成；当前是功能源码起点。\n\n- 模板：${manifest.template}\n- 页面：${manifest.pages.map((page) => `${page.route} → ${page.file}`).join('; ')}\n- Skill 版本：${manifest.skillVersion ?? '未声明（null）'}\n- API：${manifest.api.length} 项，全部 assumed，method/path 未确认\n- 检查：${manifest.checks.map((check) => `${check.name}=${check.result}`).join('; ')}\n- 体积：未构建、未测量\n\n## 包来源\n\n${manifest.packages.map((entry) => `- ${entry.name}@${entry.version}; source commit ${entry.sourceCommit}; SHA-256 ${entry.source.sha256}; status ${JSON.stringify(entry.status)}`).join('\n')}\n\n## 未解决事项\n\n${manifest.knownLimits.map((limit) => '- ' + limit).join('\n')}\n`;
+  return `# ${manifest.feature} 交付草稿\n\n由 delivery.json 生成；当前是功能源码起点。\n\n- 模板：${manifest.template}\n- 页面：${manifest.pages.map((page) => `${page.route} → ${page.file}`).join('; ')}\n- Skill 版本：${manifest.skillVersion ?? '未声明（null）'}\n- API：${manifest.api.length} 项，全部 assumed，method/path 未确认\n- 检查：${manifest.checks.map((check) => `${check.name}=${check.result}`).join('; ')}\n- 体积：未构建、未测量\n\n${componentSummary(manifest)}\n\n## 包来源\n\n${manifest.packages.map((entry) => `- ${entry.name}@${entry.version}; source commit ${entry.sourceCommit}; SHA-256 ${entry.source.sha256}; status ${JSON.stringify(entry.status)}`).join('\n')}\n\n## 未解决事项\n\n${manifest.knownLimits.map((limit) => '- ' + limit).join('\n')}\n`;
 }
 function integrationNotes(name, template, identity, standalone) {
   if (template === portalTemplate) {
@@ -637,6 +613,7 @@ app.mount('#app');
     );
   }
   const manifest = draftDelivery(name, template, identity, files, skillVersion, demo);
+  inventory(manifest, (file) => files.get(file));
   files.set('delivery.json', JSON.stringify(manifest, null, 2) + '\n');
   files.set('DELIVERY.md', renderFeatureDelivery(manifest));
   files.set('INTEGRATION.md', integrationNotes(name, template, identity, demo));

@@ -524,7 +524,7 @@ test('the isolated Vue CLI returns task views explicitly and leaves old show out
 test('standalone template discovery routes natural list prompts to the generator and the host options', () => {
   const source = new URL('../skills/partner-ui-vue3/scripts/', import.meta.url);
   const root = fixture([]).root;
-  for (const script of ['templates.mjs', 'new_feature.mjs'])
+  for (const script of ['templates.mjs', 'new_feature.mjs', 'preview/component-inventory.mjs'])
     cpSync(new URL(script, source), resolve(root, 'scripts', script));
   const run = (...args) =>
     spawnSync(process.execPath, [resolve(root, 'scripts/templates.mjs'), ...args], {

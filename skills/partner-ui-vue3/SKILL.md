@@ -9,6 +9,8 @@ description: 用伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huaw
 
 多页原型和单页业务统一使用 Vue 3 + TypeScript SFC。组件来源见 [source.lock.json](source.lock.json)，Skill 版本见 [skill.json](skill.json)。
 
+使用 `new_feature.mjs` 创建的功能目录，预览和导出会自动同步 [组件清单](references/delivery.md)。交接时查看 `delivery.json` 和 `DELIVERY.md`，在 `customComponents` 补充业务用途。导出工程仍使用 `src/feature/`。
+
 ## 默认预览与执行路线
 
 | 场景 | 默认执行路线 |

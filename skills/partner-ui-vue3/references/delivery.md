@@ -3,7 +3,7 @@
 用于交付可维护 Vue 代码；在已有产品仓库中，沿用其目录、路由、HTTP 客户端、状态管理、文案和测试约定。以下是新功能的默认结构，按实际需求取用，不能为填满目录新增无用代码。
 
 ```text
-src/features/<feature>/
+src/feature/
   index.ts                    功能公开入口
   routes.ts                   懒加载页面、AI target 到路由的有限映射
   pages/<Page>.vue            script setup + TypeScript，组合与布局
@@ -19,7 +19,15 @@ src/features/<feature>/
   DELIVERY.md                从机器清单导出的人读摘要
 ```
 
-复制模板时保留 `Page.vue`、`usePage.ts`、`api.ts`、`types.ts` 等相邻模块也可以。`assets/templates/` 的六份模板都要求宿主注入 API；`assets/scaffold/` 是可复制的产品辅助代码，不是组件库源码。共享状态、公共入口和 alias 由宿主接入，见 [integration.md](integration.md)。
+复制模板时保留 `Page.vue`、`usePage.ts`、`api.ts`、`types.ts` 等相邻模块也可以。`assets/templates/` 的九份模板都要求宿主注入 API；`assets/scaffold/` 是可复制的产品辅助代码，不是组件库源码。共享状态、公共入口和 alias 由宿主接入，见 [integration.md](integration.md)。
+
+## 自动更新组件清单
+
+标准版与 OctoAgent 版使用同一份扫描逻辑。创建功能、通过 `serve_sfc.mjs` 本地预览或热更新、通过 `preview_sfc.mjs` 生成 HTML 时，工具会在功能目录更新 `delivery.json` 和已有 `DELIVERY.md` 的组件清单段。导出 Vite 工程时会再次扫描，只更新导出副本 `src/feature/`。直接运行宿主 Vite 或打开已经生成的 HTML 不会触发扫描。
+
+- `pages[].components` 按页面记录三库公开组件的导出名。`pages[].componentPackages` 记录这些组件对应的消费包和版本。顶层 `packages` 继续用于核对锁定包的来源与哈希。
+- `customComponents` 记录页面引用的本地 Vue 文件，路径相对于功能目录。同一路径已填写的用途与替代建议会保留。取消引用后，即使文件仍在磁盘上也会从清单移除。
+- 扫描从每个已声明页面出发，跟随相对路径、具名导入和常见懒加载写法。类型、注释、测试、模拟数据、预览入口和无引用文件不计入。条件分支按源码引用计入。运行时拼接路径、全局注册和宿主自定义别名需要人工核对。
 
 ## delivery.json 契约
 

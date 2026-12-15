@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { syncInventory } from './preview/component-inventory.mjs';
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -173,6 +174,7 @@ export async function buildOfflinePreview({
       throw new Error('OUTPUT_EXISTS: choose another --out to preserve ' + file);
     }
   }
+  syncInventory(root);
   for (const [file, value] of output) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, value);
