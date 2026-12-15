@@ -1,6 +1,6 @@
 # 走马灯 Carousel · `PortalCarousel`
 
-来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/workbench.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/workbench.d.ts`。
 
 `import { PortalCarousel } from 'huawei-partner-portal-ui'`
 

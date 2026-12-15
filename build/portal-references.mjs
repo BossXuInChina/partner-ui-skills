@@ -1,4 +1,5 @@
 import { posix } from 'node:path';
+import { addSampleReferences } from './portal-samples.mjs';
 import ts from 'typescript';
 
 const name = 'huawei-partner-portal-ui';
@@ -6,6 +7,12 @@ const titles = {
   PortalSiteLayout: '官网页面壳',
   PortalSiteFooter: '官网页脚',
   PortalFloor: '官网楼层',
+  PortalFloorTabs: '楼层页签',
+  PortalTierCards: '等级卡片',
+  PortalTextAction: '文字操作',
+  PortalSearchField: '搜索输入框',
+  vPortalCardGlow: '重点卡片流光',
+  focusPortalSection: '楼层定位',
   PortalHero: '主视觉横幅',
   PortalQuickLinks: '快捷入口',
   PortalDateStrip: '活动周历',
@@ -98,7 +105,22 @@ function componentApi(source, variableName) {
   const args = declaration.type.typeArguments ?? [];
   const first = args[0];
   const runtime = first && typeName(first) === 'ExtractPropTypes';
-  const propMembers = members(runtime ? first.typeArguments?.[0] : first);
+  // Vue's typed defineProps and defineModel may be merged via local aliases.
+  const aliases = new Map(source.statements.filter(ts.isTypeAliasDeclaration)
+    .map((node) => [node.name.text, node.type]));
+  function propsOf(type, seen = new Set()) {
+    if (!type) return [];
+    if (ts.isParenthesizedTypeNode(type)) return propsOf(type.type, seen);
+    if (ts.isIntersectionTypeNode(type))
+      return type.types.flatMap((part) => propsOf(part, seen));
+    const name = typeName(type);
+    if (name && aliases.has(name)) {
+      if (seen.has(name)) throw new Error('PORTAL_CIRCULAR_PROP_TYPE: ' + source.fileName);
+      return propsOf(aliases.get(name), new Set([...seen, name]));
+    }
+    return members(type);
+  }
+  const propMembers = propsOf(runtime ? first.typeArguments?.[0] : first);
   const props = runtime
     ? Object.fromEntries(
       propMembers.filter(ts.isPropertySignature).map((member) => [member.name.text, runtimeProp(member)]),
@@ -290,5 +312,6 @@ export function generatePortalReferences(portal, workbench) {
     ...assets.map((asset) => `| \`${asset.moduleName}\` | [${asset.label} · ${asset.exportName}](./${asset.id}.md) | ${asset.category} |`),
     '',
   ].join('\n'));
+  addSampleReferences(portal, files, entries);
   return { files, entries };
 }

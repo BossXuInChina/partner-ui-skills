@@ -665,3 +665,39 @@ const LazyLocal = defineAsyncComponent(() => import('./LocalCard.vue'));
       );
   });
 });
+
+test('Portal floor sources pass consumer rules and run together in one offline HTML', async (t) => {
+  const directory = resolve(scratch, 'portal-samples');
+  const output = resolve(scratch, 'portal-single');
+  const index = JSON.parse(readFileSync(resolve(skill, 'references/quick/index.json'), 'utf8'));
+  const samples = index.entries.filter((entry) =>
+    entry.package === 'huawei-partner-portal-ui' && entry.kind === 'recipe');
+  assert.equal(samples.length, 15);
+  for (const { name, reference } of samples) {
+    const guide = readFileSync(resolve(skill, 'references', reference), 'utf8');
+    const source = guide.match(/```vue\n([\s\S]*?)\n```/);
+    assert.ok(source, reference);
+    put(directory, name + '.vue', source[1]);
+  }
+  put(directory, 'App.vue', [
+    '<script setup lang="ts">',
+    ...samples.map(({ name }) => `import ${name} from './${name}.vue';`),
+    '</script>',
+    '<template><main>',
+    ...samples.map(({ name }) => `<section id="${name}"><${name} /></section>`),
+    '</main></template>',
+  ].join('\n'));
+  const result = run(skill, ['--dir', directory, '--entry', 'App.vue', '--out', output,
+    '--types', '--single', '--mode', 'share']);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /CHECK: OK/);
+  assert.deepEqual(readdirSync(output), [htmlName]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  await filePage(browser, resolve(output, htmlName), async (page) => {
+    for (const { name } of samples) await visible(page.locator('#' + name));
+    const welcome = page.locator('#WelcomeHero');
+    await welcome.getByRole('button', { name: '了解合作方向' }).click();
+    await visible(welcome.getByRole('button', { name: '收起合作方向' }));
+  });
+});

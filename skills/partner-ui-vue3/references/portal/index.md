@@ -1,9 +1,10 @@
 # Portal 公开组件、楼层与 API
 
-取自消费锁的 `huawei-partner-portal-ui@0.3.0` 公开声明。共享别名的 API 取自同一消费锁的 Workbench 类型。默认值栏记录声明类型。
+取自消费锁的 `huawei-partner-portal-ui@0.4.0` 公开声明。共享别名的 API 取自同一消费锁的 Workbench 类型。默认值栏记录声明类型。
 
 | 公开入口 | 资产 | 类别 |
 | --- | --- | --- |
+| `huawei-partner-portal-ui` | [楼层定位 · focusPortalSection](./focus-portal-section.md) | helper |
 | `huawei-partner-portal-ui` | [提示条 Alert · PortalAlert](./portal-alert.md) | alias |
 | `huawei-partner-portal-ui` | [头像 Avatar · PortalAvatar](./portal-avatar.md) | alias |
 | `huawei-partner-portal-ui` | [PortalAvatarGroup · PortalAvatarGroup](./portal-avatar-group.md) | alias |
@@ -42,6 +43,7 @@
 | `huawei-partner-portal-ui` | [筛选楼层 · PortalFilterPanel](./portal-filter-panel.md) | floor |
 | `huawei-partner-portal-ui` | [悬浮按钮 FloatingButton · PortalFloatingButton](./portal-floating-button.md) | alias |
 | `huawei-partner-portal-ui` | [官网楼层 · PortalFloor](./portal-floor.md) | floor |
+| `huawei-partner-portal-ui` | [楼层页签 · PortalFloorTabs](./portal-floor-tabs.md) | floor |
 | `huawei-partner-portal-ui` | [流程节点 · PortalFlowRow](./portal-flow-row.md) | floor |
 | `huawei-partner-portal-ui` | [新增遗留任务行 · PortalFollowupRows](./portal-followup-rows.md) | alias |
 | `huawei-partner-portal-ui` | [页脚 Footer · PortalFooter](./portal-footer.md) | alias |
@@ -85,6 +87,7 @@
 | `huawei-partner-portal-ui` | [滚动条 Scrollbar · PortalScrollbar](./portal-scrollbar.md) | alias |
 | `huawei-partner-portal-ui` | [搜索 Search · PortalSearch](./portal-search.md) | alias |
 | `huawei-partner-portal-ui` | [搜索横幅 · PortalSearchBanner](./portal-search-banner.md) | floor |
+| `huawei-partner-portal-ui` | [搜索输入框 · PortalSearchField](./portal-search-field.md) | floor |
 | `huawei-partner-portal-ui` | [交易分区编辑 · PortalSectionedEditor](./portal-sectioned-editor.md) | alias |
 | `huawei-partner-portal-ui` | [选择器 Select · PortalSelect](./portal-select.md) | alias |
 | `huawei-partner-portal-ui` | [侧边导航 Side Navigation · PortalSideNavigation](./portal-side-navigation.md) | alias |
@@ -105,6 +108,8 @@
 | `huawei-partner-portal-ui` | [页签 Tabs · PortalTabs](./portal-tabs.md) | alias |
 | `huawei-partner-portal-ui` | [页签头 TabsHeader Block · PortalTabsHeader](./portal-tabs-header.md) | alias |
 | `huawei-partner-portal-ui` | [标签 Tag · PortalTag](./portal-tag.md) | alias |
+| `huawei-partner-portal-ui` | [文字操作 · PortalTextAction](./portal-text-action.md) | floor |
+| `huawei-partner-portal-ui` | [等级卡片 · PortalTierCards](./portal-tier-cards.md) | floor |
 | `huawei-partner-portal-ui` | [时间选择 TimePicker · PortalTimePicker](./portal-time-picker.md) | alias |
 | `huawei-partner-portal-ui` | [时间轴 Timeline · PortalTimeline](./portal-timeline.md) | alias |
 | `huawei-partner-portal-ui` | [文字提示 Tooltip · PortalTooltip](./portal-tooltip.md) | alias |
@@ -117,3 +122,4 @@
 | `huawei-partner-portal-ui` | [PortalUploadFileItem · PortalUploadFileItem](./portal-upload-file-item.md) | alias |
 | `huawei-partner-portal-ui` | [PortalUploadFileList · PortalUploadFileList](./portal-upload-file-list.md) | alias |
 | `huawei-partner-portal-ui` | [Portal 取值切换 · usePortalValues](./use-portal-values.md) | helper |
+| `huawei-partner-portal-ui` | [重点卡片流光 · vPortalCardGlow](./v-portal-card-glow.md) | helper |

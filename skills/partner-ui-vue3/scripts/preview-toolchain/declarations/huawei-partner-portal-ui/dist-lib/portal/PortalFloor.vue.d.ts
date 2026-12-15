@@ -1,14 +1,30 @@
-declare var __VLS_8: {};
+declare var __VLS_1: {}, __VLS_3: {}, __VLS_12: {}, __VLS_14: {};
 type __VLS_Slots = {} & {
-    default?: (props: typeof __VLS_8) => any;
+    'title-prefix'?: (props: typeof __VLS_1) => any;
+} & {
+    'heading-extra'?: (props: typeof __VLS_3) => any;
+} & {
+    default?: (props: typeof __VLS_12) => any;
+} & {
+    actions?: (props: typeof __VLS_14) => any;
 };
 declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
     title: {
         type: StringConstructor;
         default: string;
     };
+    description: {
+        type: StringConstructor;
+        default: string;
+    };
+    align: {
+        type: () => "start" | "center";
+        default: string;
+    };
+    display: BooleanConstructor;
+    compact: BooleanConstructor;
     tone: {
-        type: () => "page" | "floor";
+        type: () => "page" | "floor" | "transparent";
         default: string;
     };
     tabs: {
@@ -32,13 +48,24 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
     };
 }>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     "update:modelValue": (value: string) => any;
+    more: (event: MouseEvent) => any;
 }, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
     title: {
         type: StringConstructor;
         default: string;
     };
+    description: {
+        type: StringConstructor;
+        default: string;
+    };
+    align: {
+        type: () => "start" | "center";
+        default: string;
+    };
+    display: BooleanConstructor;
+    compact: BooleanConstructor;
     tone: {
-        type: () => "page" | "floor";
+        type: () => "page" | "floor" | "transparent";
         default: string;
     };
     tabs: {
@@ -62,14 +89,19 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
     };
 }>> & Readonly<{
     "onUpdate:modelValue"?: ((value: string) => any) | undefined;
+    onMore?: ((event: MouseEvent) => any) | undefined;
 }>, {
     title: string;
     tabs: {
         value: string;
         label: string;
     }[];
-    tone: "page" | "floor";
     modelValue: string;
+    align: "center" | "start";
+    description: string;
+    display: boolean;
+    compact: boolean;
+    tone: "page" | "floor" | "transparent";
     moreLabel: string;
     moreHref: string;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;

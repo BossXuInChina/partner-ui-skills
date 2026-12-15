@@ -1,3 +1,4 @@
+import './banner.css';
 declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
     items: {
         type: () => {

@@ -1,6 +1,6 @@
 # 数字计数器 NumberCount · `PortalNumberCount`
 
-来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/workbench.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/workbench.d.ts`。
 
 `import { PortalNumberCount } from 'huawei-partner-portal-ui'`
 

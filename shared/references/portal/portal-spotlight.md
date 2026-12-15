@@ -1,6 +1,6 @@
 # 推荐内容 · `PortalSpotlight`
 
-来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/portal/PortalSpotlight.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalSpotlight.vue.d.ts`。
 
 `import { PortalSpotlight } from 'huawei-partner-portal-ui'`
 
@@ -16,5 +16,9 @@
 | `linkLabel` | `string` | 否 | string |
 | `href` | `string` | 否 | string |
 | `overlay` | `boolean` | 否 | boolean |
+
+## 插槽
+
+- `link-icon` · `(props: typeof __VLS_18) => any`
 
 [Portal 页面规则](../portal.md)

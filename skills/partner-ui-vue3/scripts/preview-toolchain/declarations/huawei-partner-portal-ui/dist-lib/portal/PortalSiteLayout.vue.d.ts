@@ -59,11 +59,14 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
         type: () => PortalSiteFooterApp[];
         default: () => never[];
     };
-}>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+}>, {
+    readonly viewport: HTMLElement | null | undefined;
+}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     search: () => any;
     "select-user-action": (value: string) => any;
     navigate: (entry: unknown) => any;
-    "select-language": () => any;
+    "select-language": (value: string) => any;
+    "footer-action": (label: string) => any;
     login: () => any;
     register: () => any;
 }, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
@@ -126,7 +129,8 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
     onSearch?: (() => any) | undefined;
     "onSelect-user-action"?: ((value: string) => any) | undefined;
     onNavigate?: ((entry: unknown) => any) | undefined;
-    "onSelect-language"?: (() => any) | undefined;
+    "onSelect-language"?: ((value: string) => any) | undefined;
+    "onFooter-action"?: ((label: string) => any) | undefined;
     onLogin?: (() => any) | undefined;
     onRegister?: (() => any) | undefined;
 }>, {

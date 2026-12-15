@@ -1,6 +1,6 @@
 # 官网页面壳 · `PortalSiteLayout`
 
-来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/portal/PortalSiteLayout.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalSiteLayout.vue.d.ts`。
 
 `import { PortalSiteLayout } from 'huawei-partner-portal-ui'`
 
@@ -26,7 +26,8 @@
 - `search` · `() => any`
 - `select-user-action` · `(value: string) => any`
 - `navigate` · `(entry: unknown) => any`
-- `select-language` · `() => any`
+- `select-language` · `(value: string) => any`
+- `footer-action` · `(label: string) => any`
 - `login` · `() => any`
 - `register` · `() => any`
 

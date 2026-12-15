@@ -7,6 +7,7 @@ const maxWidth = 1920;
 const defaultState = { id: 'default', label: '默认', props: {} };
 
 export const slotTextDefaults = {
+  'portal-text-action': '了解详情',
   'wb-button': '创建申请',
   'wb-link': '查看伙伴协议',
   'wb-popover': '服务支持时间为工作日 09:00–18:00。',
@@ -184,7 +185,7 @@ export function readConfig(url) {
     valueProfile: ['portal', 'workbench'].includes(query.get('valueProfile'))
       ? query.get('valueProfile') : (packageOf(asset).id === 'portal' ? 'portal' : 'workbench'),
     width: width >= minWidth && width <= maxWidth ? Math.round(width) : null,
-    view: views.find((item) => item.id === query.get('view'))?.id ?? 'preview',
+    view: asset.sample && query.get('view') === 'variants' ? 'preview' : views.find((item) => item.id === query.get('view'))?.id ?? 'preview',
   };
 }
 

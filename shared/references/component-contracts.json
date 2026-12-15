@@ -13,8 +13,8 @@
     },
     {
       "name": "huawei-partner-portal-ui",
-      "version": "0.3.0",
-      "sourceCommit": "abb1f8c3b4173f3a05f9a80065a550c146e595cc"
+      "version": "0.4.0",
+      "sourceCommit": "e72225c4a43bb95d65a010b2acb3a3a1e6f3ad65"
     }
   ],
   "components": {
@@ -2017,6 +2017,14 @@
         "unit": {
           "required": false,
           "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "default",
+            "schedule"
+          ]
         }
       },
       "emits": [
@@ -2515,6 +2523,10 @@
           "required": true,
           "kind": "object"
         },
+        "plain": {
+          "required": false,
+          "kind": "boolean"
+        },
         "rows": {
           "required": true,
           "kind": "array"
@@ -2581,6 +2593,26 @@
       "id": "PortalFloor",
       "exportName": "PortalFloor",
       "props": {
+        "align": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "start",
+            "center"
+          ]
+        },
+        "compact": {
+          "required": false,
+          "kind": "boolean"
+        },
+        "description": {
+          "required": false,
+          "kind": "string"
+        },
+        "display": {
+          "required": false,
+          "kind": "boolean"
+        },
         "modelValue": {
           "required": false,
           "kind": "string"
@@ -2606,16 +2638,61 @@
           "kind": "enum",
           "literals": [
             "page",
-            "floor"
+            "floor",
+            "transparent"
+          ]
+        }
+      },
+      "emits": [
+        "more",
+        "update:modelValue"
+      ],
+      "slots": [
+        "actions",
+        "default",
+        "heading-extra",
+        "title-prefix"
+      ],
+      "dynamicSlots": []
+    },
+    "PortalFloorTabs": {
+      "package": "huawei-partner-portal-ui",
+      "id": "PortalFloorTabs",
+      "exportName": "PortalFloorTabs",
+      "props": {
+        "align": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "start",
+            "center"
+          ]
+        },
+        "ariaLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        },
+        "modelValue": {
+          "required": true,
+          "kind": "string"
+        },
+        "size": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "small",
+            "large"
           ]
         }
       },
       "emits": [
         "update:modelValue"
       ],
-      "slots": [
-        "default"
-      ],
+      "slots": [],
       "dynamicSlots": []
     },
     "PortalFlowRow": {
@@ -2627,13 +2704,23 @@
           "required": false,
           "kind": "string"
         },
+        "iconSize": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            80,
+            16
+          ]
+        },
         "nodes": {
           "required": true,
           "kind": "array"
         }
       },
       "emits": [],
-      "slots": [],
+      "slots": [
+        "icon"
+      ],
       "dynamicSlots": []
     },
     "PortalFollowupRows": {
@@ -2885,6 +2972,10 @@
           "required": false,
           "kind": "string"
         },
+        "image": {
+          "required": false,
+          "kind": "string"
+        },
         "subtitle": {
           "required": false,
           "kind": "string"
@@ -2892,10 +2983,25 @@
         "title": {
           "required": true,
           "kind": "string"
+        },
+        "variant": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "default",
+            "welcome",
+            "partner",
+            "panorama",
+            "editorial"
+          ]
         }
       },
-      "emits": [],
+      "emits": [
+        "action"
+      ],
       "slots": [
+        "actions",
+        "breadcrumb",
         "default",
         "media"
       ],
@@ -3311,13 +3417,19 @@
           "required": false,
           "kind": "boolean"
         },
+        "hrefFor": {
+          "required": false,
+          "kind": "function"
+        },
         "sections": {
           "required": true,
           "kind": "array"
         }
       },
       "emits": [],
-      "slots": [],
+      "slots": [
+        "item"
+      ],
       "dynamicSlots": []
     },
     "PortalLoading": {
@@ -4742,6 +4854,10 @@
           "required": false,
           "kind": "string"
         },
+        "illustration": {
+          "required": false,
+          "kind": "string"
+        },
         "image": {
           "required": false,
           "kind": "string"
@@ -4768,6 +4884,46 @@
         }
       },
       "emits": [
+        "search",
+        "select",
+        "update:modelValue"
+      ],
+      "slots": [],
+      "dynamicSlots": []
+    },
+    "PortalSearchField": {
+      "package": "huawei-partner-portal-ui",
+      "id": "PortalSearchField",
+      "exportName": "PortalSearchField",
+      "props": {
+        "appearance": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "global",
+            "standard"
+          ]
+        },
+        "modelValue": {
+          "required": false,
+          "kind": "string"
+        },
+        "placeholder": {
+          "required": false,
+          "kind": "string"
+        },
+        "searchIconPosition": {
+          "required": false,
+          "kind": "enum",
+          "literals": [
+            "right",
+            "left"
+          ]
+        }
+      },
+      "emits": [
+        "clear",
+        "search",
         "update:modelValue"
       ],
       "slots": [],
@@ -4939,7 +5095,9 @@
           "kind": "array"
         }
       },
-      "emits": [],
+      "emits": [
+        "select"
+      ],
       "slots": [],
       "dynamicSlots": []
     },
@@ -5007,6 +5165,7 @@
         }
       },
       "emits": [
+        "footer-action",
         "login",
         "navigate",
         "register",
@@ -5221,7 +5380,9 @@
         }
       },
       "emits": [],
-      "slots": [],
+      "slots": [
+        "link-icon"
+      ],
       "dynamicSlots": []
     },
     "PortalStaticFields": {
@@ -5855,6 +6016,58 @@
       ],
       "slots": [
         "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "PortalTextAction": {
+      "package": "huawei-partner-portal-ui",
+      "id": "PortalTextAction",
+      "exportName": "PortalTextAction",
+      "props": {
+        "download": {
+          "required": false,
+          "kind": "string"
+        },
+        "href": {
+          "required": true,
+          "kind": "string"
+        },
+        "inverse": {
+          "required": false,
+          "kind": "boolean"
+        }
+      },
+      "emits": [],
+      "slots": [
+        "default",
+        "icon"
+      ],
+      "dynamicSlots": []
+    },
+    "PortalTierCards": {
+      "package": "huawei-partner-portal-ui",
+      "id": "PortalTierCards",
+      "exportName": "PortalTierCards",
+      "props": {
+        "actionLabel": {
+          "required": false,
+          "kind": "string"
+        },
+        "currentId": {
+          "required": false,
+          "kind": "string"
+        },
+        "items": {
+          "required": true,
+          "kind": "array"
+        }
+      },
+      "emits": [
+        "select"
+      ],
+      "slots": [
+        "action",
+        "emblem"
       ],
       "dynamicSlots": []
     },

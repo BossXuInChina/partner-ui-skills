@@ -90,6 +90,16 @@ test('Portal references follow the locked public declarations and Workbench alia
   assert.equal(asset('portal-site-layout').api.props.tabs.required, true);
   assert.ok(asset('portal-floor').api.events.some(({ name }) => name === 'update:modelValue'));
   assert.ok(asset('portal-hero').api.slots.some(({ name }) => name === 'media'));
+  assert.equal(asset('portal-text-action').api.props.href.required, true);
+  assert.ok(asset('portal-search-field').api.props.modelValue);
+  assert.ok(asset('portal-link-sections').api.props.sections);
+  const samples = entries.filter((entry) => entry.kind === 'recipe');
+  assert.equal(samples.length, 15);
+  for (const sample of samples) {
+    assert.ok(!asset(sample.id));
+    assert.match(files.get(sample.reference), /from 'huawei-partner-portal-ui'/);
+    assert.doesNotMatch(files.get(sample.reference), /from '\.\./);
+  }
   assert.equal(asset('portal-button').workbenchAsset, 'wb-button');
   assert.equal(asset('portal-avatar-group').api.props.items.type, 'AvatarGroupItem[]');
   assert.equal(asset('portal-demo-site').moduleName, portal.name + '/demo');
@@ -103,7 +113,7 @@ test('Portal references follow the locked public declarations and Workbench alia
         catalog.assets.filter((item) => item.category === category).length,
       ]),
     ),
-    { layout: 2, floor: 13, alias: 96, demo: 1, helper: 1 },
+    { layout: 2, floor: 17, alias: 96, demo: 1, helper: 3 },
   );
 });
 

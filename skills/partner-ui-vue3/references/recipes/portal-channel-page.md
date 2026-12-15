@@ -1,6 +1,6 @@
-# 整页配方 3：伙伴官网 Portal 楼层与岗位学习页（`huawei-partner-portal-ui@0.3.0`）
+# 整页配方 3：伙伴官网 Portal 楼层与岗位学习页（`huawei-partner-portal-ui@0.4.0`）
 
-`huawei-partner-portal-ui@0.3.0` 基于 `@workbench/ui-vue3@0.6.0` 构建，提供官网标准页头、Hero 楼层、内容楼层、页脚及 104 个 Portal 命名别名。
+`huawei-partner-portal-ui@0.4.0` 基于 `@workbench/ui-vue3@0.6.0` 构建，提供官网标准页头、Hero 楼层、内容楼层、页脚及 96 个 Portal 运行时别名。组合楼层时先查[样板目录](../portal/samples.md)与[使用规则](../portal.md)。
 
 ## 快速脚手架
 

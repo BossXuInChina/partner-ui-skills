@@ -18,6 +18,14 @@ node scripts/assets.mjs search --package huawei-partner-portal-ui --query "updat
 node scripts/assets.mjs show --id portal-site-layout
 ```
 
+## 从样板开始
+
+进入消费版 Studio 的「官网 → 资产 → 楼层样板」，或查阅[楼层样板目录](portal/samples.md)。用 `node scripts/assets.mjs search --query 楼层样板` 查找组合实例，用 `node scripts/assets.mjs show --id sample-tier-comparison` 读取单个案例。样板名称对应可复制的 Vue 文件，项目只从消费包导入源码列出的公开依赖。将示例数据、图片和跳转替换成目标项目的内容。
+
+- 完整楼层用 `PortalFloor` 统管版心和标题。标题与说明居中。桌面顶部留 72 px，标题区到内容留 48 px，有页签时上下各留 32 px。窄屏让 `PortalFloorTabs` 独立滚动。
+- 横幅按场景选择。桌面搜索和学习栏目高 350 px（搜索区 272 px，贯穿入口 78 px），资料子页及供应链方案高 400 px，经销商与开放平台主视觉高 440 px。文案整体垂直居中，窄屏允许内容撑高。
+- 业务片段放入现有楼层，避免重复套版心。重点卡片可用 `vPortalCardGlow`。操作跳转用 `PortalTextAction`，14 px 文字配 10 px 箭头，16 px 配 12 px，悬停不加下划线。卡片只有一个主要入口，独立收藏操作保留。
+
 ## 公开组件、取值和宿主
 
 - 适用时使用 Portal 公开别名和 Workbench 共享组件。按钮通过公开的 `large` / `medium` / `small` 档位选择。颜色、排版、圆角、页面版心和楼层间距以实际 Workbench 包的 `profiles/portal.json`、`profiles/portal.css` 和基础 Token 为准。保留其中的 `confirmed`、`proposed` 状态。

@@ -27,6 +27,7 @@
   padding: var(--wb-spacing-component-lg);
   background: var(--wb-color-surface-container);
 }
+.renderer-stage--sample,
 .renderer-stage--page-preview,
 .renderer-stage--standalone:not(.renderer-stage--ai) {
   padding: 0;

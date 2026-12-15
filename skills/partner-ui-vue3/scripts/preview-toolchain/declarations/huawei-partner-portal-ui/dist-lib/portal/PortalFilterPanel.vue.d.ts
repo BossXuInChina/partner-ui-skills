@@ -7,6 +7,7 @@ export interface PortalFilterRow {
     }[];
 }
 declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
+    plain: BooleanConstructor;
     rows: {
         type: () => PortalFilterRow[];
         required: true;
@@ -18,6 +19,7 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
 }>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
     "update:modelValue": (value: Record<string, string>) => any;
 }, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
+    plain: BooleanConstructor;
     rows: {
         type: () => PortalFilterRow[];
         required: true;
@@ -28,6 +30,8 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
     };
 }>> & Readonly<{
     "onUpdate:modelValue"?: ((value: Record<string, string>) => any) | undefined;
-}>, {}, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;
+}>, {
+    plain: boolean;
+}, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;
 declare const _default: typeof __VLS_export;
 export default _default;

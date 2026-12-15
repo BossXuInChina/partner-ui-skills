@@ -17,6 +17,10 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
         type: StringConstructor;
         default: string;
     };
+    variant: {
+        type: () => "default" | "schedule";
+        default: string;
+    };
     previousLabel: {
         type: StringConstructor;
         default: string;
@@ -42,6 +46,10 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
         type: StringConstructor;
         default: string;
     };
+    variant: {
+        type: () => "default" | "schedule";
+        default: string;
+    };
     previousLabel: {
         type: StringConstructor;
         default: string;
@@ -56,6 +64,7 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
     onNext?: (() => any) | undefined;
 }>, {
     modelValue: string;
+    variant: "default" | "schedule";
     unit: string;
     previousLabel: string;
     nextLabel: string;

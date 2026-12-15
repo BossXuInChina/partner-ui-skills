@@ -1,31 +1,27 @@
-declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
-    sections: {
-        type: () => {
-            title: string;
-            items: string[];
-        }[];
-        required: true;
-    };
-    /** Adds a trailing chevron to every link. */
-    arrow: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-}>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
-    sections: {
-        type: () => {
-            title: string;
-            items: string[];
-        }[];
-        required: true;
-    };
-    /** Adds a trailing chevron to every link. */
-    arrow: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-}>> & Readonly<{}>, {
-    arrow: boolean;
-}, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;
+interface Section {
+    title: string;
+    items: string[];
+}
+type __VLS_Props = {
+    sections: Section[];
+    /** Supply destinations for ordinary links or use #item to render a custom action. */
+    hrefFor?: (item: string, section: Section) => string | undefined;
+    arrow?: boolean;
+};
+declare var __VLS_1: {
+    item: string;
+    section: Section;
+    index: number;
+};
+type __VLS_Slots = {} & {
+    item?: (props: typeof __VLS_1) => any;
+};
+declare const __VLS_base: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<__VLS_Props> & Readonly<{}>, {}, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
+declare const __VLS_export: __VLS_WithSlots<typeof __VLS_base, __VLS_Slots>;
 declare const _default: typeof __VLS_export;
 export default _default;
+type __VLS_WithSlots<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};

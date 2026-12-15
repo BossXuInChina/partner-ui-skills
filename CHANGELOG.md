@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-15 · Vue3 与 OctoAgent 0.4.0、Review 0.3.0
+
+- 升级 Portal 0.4.0，保留 Workbench 0.6.0 与 AI UI 0.4.0。两种 Studio 从同一锁包编译 15 个楼层样板，提供可操作预览、组合说明和原始 SFC。
+- 补齐页签、等级卡片、文字操作及搜索框预览。公开类型索引支持别名和交叉类型，样板可在 Vue3 和 Review 中检索。
+
+
 ## 并入设计需求画布 · 2026-11-08
 
 - `design-requirement-canvas` 1.1.0 以 git subtree 并入 `skills/design-requirement-canvas`，保留原仓库提交历史；原仓库归档。

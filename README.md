@@ -1,6 +1,6 @@
 # Partner UI Skills
 
-独立的伙伴工作台正式消费与复查仓库（基于 `@workbench/ui-vue3@0.6.0`、`huawei-partner-ai-ui@0.4.0` 二期 GenUI 适配版与 `huawei-partner-portal-ui@0.3.0` 正式消费包）：
+独立的伙伴工作台正式消费与复查仓库（基于 `@workbench/ui-vue3@0.6.0`、`huawei-partner-ai-ui@0.4.0` 二期 GenUI 适配版与 `huawei-partner-portal-ui@0.4.0` 正式消费包）：
 
 - **`partner-ui-vue3`（标准版 · 默认本地服务器）**：面向本地 IDE / CLI Agent 与产品工程仓库，唯一页面生产入口，提供 9 套 Vue 3 + TypeScript SFC 模板（含 `workbench-multipage` 多页联动模板、`portal-role-learning` 与 `ai-workspace-chat`）、零安装本地热刷新服务 `serve_sfc.mjs` 与消费级三库 Studio `serve_studio.mjs`。
 - **`partner-ui-vue3-octoagent`（OctoAgent 侧边栏专版）**：与标准版同仓单源维护，免触发词默认调用 `preview_sfc.mjs --single --check --types --verify` 产出带 `data-vue-source` 源码锚点的离线单 HTML，并输出 `<artifact type="text/link">` 在 OctoAgent 侧边栏直开；支持点选回改 `.vue` 源码、一键 `export_project.mjs` 导出完整 Vite 工程，并随附单文件 Studio（`assets/studio/studio-standalone.html`）。
@@ -111,7 +111,7 @@ Studio 沿用 Workbench Preview Studio `4dbf0b7d` 的四栏布局。最左栏上
 
 基础规范从锁定发布包读取。Workbench 使用 `tokens.json` 和 `icons.json`，AI UI 使用样式变量和 40 个独立 SVG，Portal 使用官网样式、Portal Profile 与实际引用的 Workbench Token 和图标。选择条目后可在检查器查看来源、复制变量名或图标名称，并核对浅色和深色取值。
 
-资产库包含 77 个 Workbench 资产、22 个 AI UI 二期与 GenUI 资产、15 个 Portal 楼层。右栏先显示预设和组件属性，画布宽度通过属性下方的下拉选择。浮层挂载在画布 iframe 内，整页预览继承编辑值、主题、取值方案和预设。离线文件复用同一份样式与脚本负载，在页内展开整页舞台。
+资产库包含 77 个 Workbench 资产、22 个 AI UI 二期与 GenUI 资产、19 个 Portal 组件与布局、15 个楼层样板。选择「官网 → 资产 → 楼层样板」，可以操作实例、查看组装与验收说明、复制原始 Vue 源码。右栏先显示预设和组件属性，画布宽度通过属性下方的下拉选择。浮层挂载在画布 iframe 内，整页预览继承编辑值、主题、取值方案和预设。离线文件复用同一份样式与脚本负载，在页内展开整页舞台。
 
 HarmonyOS Sans 使用 Workbench Studio 随附的原始字体。授权文本随 `assets/studio/FONT-LICENSE.txt` 和离线 HTML 一并分发。
 

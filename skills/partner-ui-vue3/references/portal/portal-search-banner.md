@@ -1,6 +1,6 @@
 # 搜索横幅 · `PortalSearchBanner`
 
-来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/portal/PortalSearchBanner.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalSearchBanner.vue.d.ts`。
 
 `import { PortalSearchBanner } from 'huawei-partner-portal-ui'`
 
@@ -14,11 +14,14 @@
 | `keywords` | `string[]` | 否 | () => never[] |
 | `keywordsLabel` | `string` | 否 | string |
 | `image` | `string` | 否 | string |
-| `entries` | `{ label: string; href?: string; }[]` | 否 | () => never[] |
+| `illustration` | `string` | 否 | string |
+| `entries` | `PortalSearchEntry[]` | 否 | () => never[] |
 | `modelValue` | `string` | 否 | string |
 
 ## 事件
 
+- `select` · `(label: string) => any`
+- `search` · `(value: string) => any`
 - `update:modelValue` · `(value: string) => any`
 
 [Portal 页面规则](../portal.md)

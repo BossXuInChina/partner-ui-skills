@@ -1,9 +1,11 @@
 ---
 name: partner-ui-vue3
-description: 用伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huawei-partner-ai-ui@0.4.0、huawei-partner-portal-ui@0.3.0）将 PRD、需求画布交接、设计稿或已有业务页面实现为标准 Vue 3 + TypeScript SFC 源码项目与功能模块。标准版默认启动本地开发/预览服务器实时预览（已有 Vite 工程走宿主 dev server，独立目录使用随包零安装本地服务 serve_sfc.mjs）；需外发分享时也可按需导出单 HTML。
+description: 用伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huawei-partner-ai-ui@0.4.0、huawei-partner-portal-ui@0.4.0）将 PRD、需求画布交接、设计稿或已有业务页面实现为标准 Vue 3 + TypeScript SFC 源码项目与功能模块。标准版默认启动本地开发/预览服务器实时预览（已有 Vite 工程走宿主 dev server，独立目录使用随包零安装本地服务 serve_sfc.mjs）；需外发分享时也可按需导出单 HTML。
 ---
 
 # 伙伴工作台 Vue 3（标准版 · 默认本地服务器）
+
+涉及官网楼层时，先查[楼层样板](references/portal/samples.md)和[复用规则](references/portal.md)。在 Studio 的「官网 → 资产 → 楼层样板」中操作实例，或用 `node scripts/assets.mjs search --kind recipe --query 楼层样板 --limit 20` 检索。样板提供可复制的 Vue 源码，仅从包中导入实际公开的组件。
 
 多页原型和单页业务统一使用 Vue 3 + TypeScript SFC。组件来源见 [source.lock.json](source.lock.json)，Skill 版本见 [skill.json](skill.json)。
 

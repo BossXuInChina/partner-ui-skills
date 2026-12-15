@@ -1,3 +1,4 @@
+import { portalSamples } from './portal-samples.mjs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'fflate';
 import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -17,6 +18,10 @@ const filesIn = (dir) =>
   );
 
 const PORTAL_FLOORS = [
+  ['portal-floor-tabs', 'PortalFloorTabs', '楼层页签', '切换业务栏目，窄屏时在页签条内滚动。'],
+  ['portal-tier-cards', 'PortalTierCards', '等级卡片', '并列展示各等级标准，按需联动权益对比。'],
+  ['portal-text-action', 'PortalTextAction', '文字操作', '用于卡片详情或资料下载，保留链接语义。'],
+  ['portal-search-field', 'PortalSearchField', '搜索输入框', '适用于官网全站或局部搜索。'],
   ['portal-hero', 'PortalHero', '官网主视觉横幅', '官网首屏主视觉横幅与行动入口楼层。'],
   ['portal-page-banner', 'PortalPageBanner', '官网栏目横幅', '二级频道页顶部标题、描述与视觉横幅。'],
   ['portal-sub-banner', 'PortalSubBanner', '官网子页横幅', '详情页或子栏目顶部紧凑横幅。'],
@@ -195,7 +200,7 @@ const pagesFontDir = 'skills/partner-ui-pages/assets/fonts';
 
 // The SFC shell is a local port of Workbench Studio. Compile it with the same Vue
 // compiler already used for the release's portable examples.
-function studioSources(root, fontLoader) {
+function studioSources(root, fontLoader, samples) {
   return {
     name: 'studio-sources',
     setup(builder) {
@@ -211,15 +216,26 @@ function studioSources(root, fontLoader) {
         path: path.slice('studio-sfc-css:'.length),
         namespace: 'studio-sfc-css',
       }));
+      // Only the renderer imports artwork. Both delivery formats compile the packaged SFC.
+      builder.onResolve({ filter: /^gallery:samples$/ }, () => ({ path: 'samples', namespace: 'portal' }));
+      builder.onLoad({ filter: /^samples$/, namespace: 'portal' }, () => ({
+        contents: samples.map(({ sample }) => `import ${sample} from "sample:${sample}.vue";`).join('\n') +
+          'export default {' + samples.map(({ id, sample, props }) =>
+            `"${id}":{component:${sample},props:${JSON.stringify(props)}}`).join(',') + '}',
+        resolveDir: root,
+      }));
+      const sources = new Map(samples.map(({ sample, source }) => [sample + '.vue', source]));
+      builder.onResolve({ filter: /^sample:/ }, ({ path }) => ({ path: path.slice(7), namespace: 'portal' }));
       const styles = new Map();
       builder.onLoad({ filter: /.*/, namespace: 'studio-sfc-css' }, ({ path }) => ({
         contents: styles.get(path),
         loader: 'css',
       }));
-      builder.onLoad({ filter: /\.vue$/ }, ({ path }) => {
-        const filename = relative(root, path).replaceAll('\\', '/');
+      builder.onLoad({ filter: /\.vue$/ }, ({ path, namespace }) => {
+        const sample = namespace === 'portal';
+        const filename = sample ? 'samples/' + path : relative(root, path).replaceAll('\\', '/');
         const id = 'data-v-' + hash(filename).slice(0, 8);
-        const { descriptor, errors } = parse(readFileSync(path, 'utf8'), { filename });
+        const { descriptor, errors } = parse(sample ? sources.get(path) : readFileSync(path, 'utf8'), { filename });
         if (errors.length) throw new Error(filename + ' ' + errors.join(' '));
         const script = compileScript(descriptor, {
           id,
@@ -242,9 +258,9 @@ function studioSources(root, fontLoader) {
             scoped ? `studioComponent.__scopeId = "${id}";` : '',
             'export default studioComponent;',
           ].join('\n'),
-          loader: 'js',
-          resolveDir: dirname(path),
-          watchFiles: [path],
+          loader: sample ? 'ts' : 'js',
+          resolveDir: sample ? root : dirname(path),
+          watchFiles: sample ? [] : [path],
         };
       });
     },
@@ -261,6 +277,7 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
 
   const contracts = (componentContracts ?? buildComponentContracts(root, packages)).components;
   const foundation = buildFoundation(actual.packages);
+  const samples = portalSamples(actual.packages.find((pkg) => pkg.name === 'huawei-partner-portal-ui'));
   const catalog = [];
   const examples = new Map();
 
@@ -297,6 +314,15 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
           previewTitle: label,
           previewBoundary: 'Portal 消费级楼层实时渲染',
           exampleCode: null,
+        });
+      }
+      for (const { id, sample, title, group, kind, imports, description, preview, guide, check, source } of samples) {
+        catalog.push({
+          id, source: pkg.name, version: pkg.version, commit: pkg.sourceCommit, buildDate: lock.buildDate,
+          label: title, kind: 'recipe', sample, group, sampleKind: kind, imports, summary: description,
+          props: {}, cases: [], preview: true, exampleCode: source,
+          useWhen: [guide], rules: [preview, check, '宿主先加载 @workbench/ui-vue3/styles.css。示例图片可由宿主提供。'],
+          avoidWhen: [],
         });
       }
       continue;
@@ -457,7 +483,7 @@ export async function buildGallery({ root, lock, packages, componentContracts, o
       __VUE_PROD_DEVTOOLS__: 'false',
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
     },
-    plugins: [studioSources(root, fontLoader), createVirtualPlugin(eager), singleTinyRobot(robot), installedAssets(root, aiRoot)],
+    plugins: [studioSources(root, fontLoader, samples), createVirtualPlugin(eager), singleTinyRobot(robot), installedAssets(root, aiRoot)],
     loader: {
       '.png': 'dataurl',
       '.ttf': fontLoader,

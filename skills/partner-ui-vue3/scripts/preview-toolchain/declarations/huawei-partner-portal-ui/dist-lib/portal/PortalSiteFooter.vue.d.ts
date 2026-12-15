@@ -20,7 +20,9 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
         type: () => PortalSiteFooterApp[];
         default: () => never[];
     };
-}>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
+}>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+    select: (label: string) => any;
+}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
     columns: {
         type: () => PortalSiteFooterColumn[];
         default: () => never[];
@@ -29,7 +31,9 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
         type: () => PortalSiteFooterApp[];
         default: () => never[];
     };
-}>> & Readonly<{}>, {
+}>> & Readonly<{
+    onSelect?: ((label: string) => any) | undefined;
+}>, {
     columns: PortalSiteFooterColumn[];
     apps: PortalSiteFooterApp[];
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;

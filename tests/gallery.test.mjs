@@ -14,7 +14,7 @@ const root = resolve(import.meta.dirname, '..');
 const books = [
   ['工作台', '0.6.0', 'wb-button', 77, 'W'],
   ['AI', '0.4.0', 'ai-summary-card', 22, 'A'],
-  ['官网', '0.3.0', 'portal-hero', 15, 'P'],
+  ['官网', '0.4.0', 'portal-hero', 34, 'P'],
 ];
 const control = (page, name) => page.locator('#asset-inspector #control-' + name);
 const packageRadio = (page, name) => page.getByRole('radiogroup', { name: '切换消费包' })
@@ -203,7 +203,7 @@ async function checkFoundation(page, address, http) {
   await page.locator('.rail-tools').getByRole('button', { name: /切换到浅色主题/ }).click();
 
   await packageRadio(page, '官网').click();
-  await checkPackageRail(page, '官网', '0.3.0', 'P');
+  await checkPackageRail(page, '官网', '0.4.0', 'P');
   await foundationEntry(page, '--wb-color-brand').click();
   assert.equal(await source.textContent(), '@workbench/ui-vue3/tokens.json');
   await foundationCategory(page, /间距/).click();
@@ -214,7 +214,7 @@ async function checkFoundation(page, address, http) {
   assert.equal(await source.textContent(), 'huawei-partner-portal-ui/styles.css');
   assert.ok((await inspector.locator('.runtime-value dd').allTextContents()).includes('16px'));
   await foundationCategory(page, /图标/).click();
-  assert.equal(await icons.count(), 4);
+  assert.equal(await icons.count(), 6);
   for (const icon of await icons.all()) await icon.locator('svg').waitFor();
   await icons.first().click();
   assert.equal(await source.textContent(), '@workbench/ui-vue3/icons.json');
@@ -521,6 +521,16 @@ async function checkAi(page) {
   await frame.getByRole('button', { name: '重试示例', exact: true }).click();
   await chat.locator('.ai-summary-card').waitFor();
   await control(page, 'viewport-width').selectOption('390');
+  await page.getByText('目标画布 390px').waitFor();
+  await frame.locator('html').evaluate(() => new Promise((resolve, reject) => {
+    const start = performance.now();
+    function check() {
+      if (window.innerWidth === 390) resolve();
+      else if (performance.now() - start > 3000) reject(new Error('Unexpected viewport ' + window.innerWidth));
+      else requestAnimationFrame(check);
+    }
+    check();
+  }));
   assert.ok((await sidebar.boundingBox()).width < 390);
 
   await selectAsset(page, 'agreement-assistant-panel');
@@ -620,6 +630,20 @@ async function checkPortal(page) {
   await control(page, 'items').fill(JSON.stringify([{ label: '实训日历', href: '#calendar' }]));
   await frame.getByRole('link', { name: '实训日历' }).waitFor();
   await selectAsset(page, 'portal-hero');
+  const samples = page.getByRole('button', { name: /楼层样板/ });
+  await samples.click();
+  assert.equal(await page.locator('.asset-row').count(), 15);
+  await selectAsset(page, 'sample-tier-comparison');
+  await frame.getByRole('button', { name: /查看权益.*银牌/ }).click();
+  await frame.getByText('未列明').waitFor();
+  await page.getByRole('tab', { name: '组装与验收' }).click();
+  await page.getByText('样板依赖').waitFor();
+  await page.getByRole('tab', { name: '可移植代码' }).click();
+  assert.match(await page.locator('.consumer-code').innerText(), /PortalTierCards/);
+  await page.getByRole('tab', { name: '样板预览' }).click();
+  await frame.getByText('未列明').waitFor();
+  await page.locator('.category-row').first().click();
+  await selectAsset(page, 'portal-hero');
   await control(page, 'title').fill('伙伴联合赋能计划');
   await page.locator('.rail-tools').getByRole('button', { name: '切换到深色主题' }).click();
   await frame.locator('[data-wb-theme=dark]').waitFor();
@@ -667,7 +691,7 @@ async function sweepAssets(page) {
     assert.deepEqual(await page.locator('.asset-state-tag').first().getAttribute('data-published-version'), version);
     assert.ok(await page.locator(`[data-asset-id="${id}"]`).count());
   }
-  assert.equal(checked, 114);
+  assert.equal(checked, 133);
 }
 
 test('locked Consumer Studio builds an HTTP renderer and one self-contained offline entry', async (t) => {
@@ -677,13 +701,13 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
     /GALLERY_LOCK_IDENTITY_MISMATCH/);
   const { entries, previews, initialBytes, dynamicBytes, totalBytes, runtime, foundation } =
     JSON.parse(readFileSync(resolve(outDir, 'metrics.json'), 'utf8'));
-  assert.equal(entries, 114);
+  assert.equal(entries, 133);
   assert.equal(previews, entries);
   assert.equal(initialBytes + dynamicBytes, totalBytes);
   assert.deepEqual(runtime, { version: '3.5.42', vueCopies: 1, coreCopies: 1, domCopies: 1 });
   assert.deepEqual(foundation['@workbench/ui-vue3'], { tokens: 169, icons: 1205 });
   assert.deepEqual(foundation['huawei-partner-ai-ui'], { tokens: 434, icons: 40 });
-  assert.deepEqual(foundation['huawei-partner-portal-ui'], { tokens: 101, icons: 4 });
+  assert.deepEqual(foundation['huawei-partner-portal-ui'], { tokens: 107, icons: 6 });
   const file = resolve(outDir, 'studio-standalone.html');
   const standalone = readFileSync(file, 'utf8');
   assert.equal([...standalone.matchAll(/"H4sI[A-Za-z0-9+/=]+"/g)].length, 5);
@@ -761,7 +785,7 @@ test('locked Consumer Studio builds an HTTP renderer and one self-contained offl
           const full = page.frameLocator('.consumer-fullscreen iframe');
           await full.locator('.pt-hero').getByText('伙伴联合赋能计划').waitFor();
           assert.equal(await full.locator('html').getAttribute('data-wb-profile'), 'portal');
-          await full.getByRole('link', { name: '探索岗位学习' }).focus();
+          await full.getByRole('button', { name: '探索岗位学习' }).focus();
           await page.keyboard.press('Escape');
           await page.locator('.consumer-fullscreen').waitFor({ state: 'hidden' });
           assert.equal(await control(page, 'title').inputValue(), '伙伴联合赋能计划');

@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 const fail = (message) => { throw new Error('ASSET_QUERY: ' + message); };
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-const kinds = ['component', 'block', 'pattern'];
-const help = `node scripts/assets.mjs search --query <text> [--kind component|block|pattern] [--package <name>] [--limit 10] [--offset 0] [--paths]
+const kinds = ['component', 'block', 'pattern', 'recipe'];
+const help = `node scripts/assets.mjs search --query <text> [--kind component|block|pattern|recipe] [--package <name>] [--limit 10] [--offset 0] [--paths]
 node scripts/assets.mjs show --id <id> [--package <name>] [--view full|quick|task|sig]
 node scripts/assets.mjs show --ids <id1,id2,...> [--package <name>] [--view full|quick|sig]
 Space-separated terms must all match. Default show view is full (complete Props/Events/Slots/examples).

@@ -31,8 +31,10 @@ function defaultValue(name) {
         <ul><li v-for="item in items" :key="item">{{ typeof item === 'string' ? item : item.text ?? JSON.stringify(item) }}</li></ul>
       </section>
       <section class="consumer-document-section">
-        <h2>公开导入</h2>
-        <pre class="consumer-code"><code>import { {{ asset.publicImport.exportName }} } from '{{ asset.publicImport.moduleName }}'</code></pre>
+        <h2 v-if="asset.sample">样板依赖</h2>
+        <h2 v-else>公开导入</h2>
+        <p v-if="asset.sample">{{ asset.imports.join('、') }}</p>
+        <pre v-else class="consumer-code"><code>import { {{ asset.publicImport.exportName }} } from '{{ asset.publicImport.moduleName }}'</code></pre>
       </section>
       <section v-if="spec" class="consumer-document-section">
         <h2>组件 API</h2>

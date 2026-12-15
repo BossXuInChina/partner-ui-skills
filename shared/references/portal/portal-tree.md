@@ -1,6 +1,6 @@
 # 结构树 Tree · `PortalTree`
 
-来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/workbench.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/workbench.d.ts`。
 
 `import { PortalTree } from 'huawei-partner-portal-ui'`
 

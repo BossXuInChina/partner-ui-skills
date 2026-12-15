@@ -2,11 +2,21 @@
   "schemaVersion": 1,
   "package": {
     "name": "huawei-partner-portal-ui",
-    "version": "0.3.0",
-    "sourceCommit": "abb1f8c3b4173f3a05f9a80065a550c146e595cc",
-    "sha256": "591935aa705415b98d9fb0603e46cccd8af4d46ede57bdb15c86d202f7061a74"
+    "version": "0.4.0",
+    "sourceCommit": "e72225c4a43bb95d65a010b2acb3a3a1e6f3ad65",
+    "sha256": "afd59dcd8f624a7cab0d919e5c9c1c20eb5351f5ce7d65005d2cc9f12ad5fe1b"
   },
   "assets": [
+    {
+      "id": "focus-portal-section",
+      "exportName": "focusPortalSection",
+      "label": "楼层定位",
+      "kind": null,
+      "category": "helper",
+      "moduleName": "huawei-partner-portal-ui",
+      "declaration": "package/dist-lib/portal/focusPortalSection.d.ts",
+      "signature": "/** Give a programmatically reached section the next Tab stop, without framing a whole floor as a control. */\nexport declare function focusPortalSection(target: HTMLElement, behavior?: ScrollBehavior): void;"
+    },
     {
       "id": "portal-alert",
       "exportName": "PortalAlert",
@@ -2066,6 +2076,11 @@
             "required": false,
             "declaredDefaultType": "string"
           },
+          "variant": {
+            "type": "\"default\" | \"schedule\"",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
           "previousLabel": {
             "type": "string",
             "required": false,
@@ -2948,6 +2963,11 @@
       "declaration": "package/dist-lib/portal/PortalFilterPanel.vue.d.ts",
       "api": {
         "props": {
+          "plain": {
+            "type": null,
+            "required": false,
+            "declaredDefaultType": null
+          },
           "rows": {
             "type": "PortalFilterRow[]",
             "required": true,
@@ -3091,8 +3111,28 @@
             "required": false,
             "declaredDefaultType": "string"
           },
+          "description": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
+          "align": {
+            "type": "\"start\" | \"center\"",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
+          "display": {
+            "type": null,
+            "required": false,
+            "declaredDefaultType": null
+          },
+          "compact": {
+            "type": null,
+            "required": false,
+            "declaredDefaultType": null
+          },
           "tone": {
-            "type": "\"page\" | \"floor\"",
+            "type": "\"page\" | \"floor\" | \"transparent\"",
             "required": false,
             "declaredDefaultType": "string"
           },
@@ -3121,14 +3161,75 @@
           {
             "name": "update:modelValue",
             "signature": "(value: string) => any"
+          },
+          {
+            "name": "more",
+            "signature": "(event: MouseEvent) => any"
           }
         ],
         "slots": [
           {
+            "name": "title-prefix",
+            "signature": "(props: typeof __VLS_1) => any"
+          },
+          {
+            "name": "heading-extra",
+            "signature": "(props: typeof __VLS_3) => any"
+          },
+          {
             "name": "default",
-            "signature": "(props: typeof __VLS_8) => any"
+            "signature": "(props: typeof __VLS_12) => any"
+          },
+          {
+            "name": "actions",
+            "signature": "(props: typeof __VLS_14) => any"
           }
         ]
+      }
+    },
+    {
+      "id": "portal-floor-tabs",
+      "exportName": "PortalFloorTabs",
+      "label": "楼层页签",
+      "kind": "block",
+      "category": "floor",
+      "moduleName": "huawei-partner-portal-ui",
+      "declaration": "package/dist-lib/portal/PortalFloorTabs.vue.d.ts",
+      "api": {
+        "props": {
+          "items": {
+            "type": "{\n            value: string;\n            label: string;\n            disabled?: boolean;\n        }[]",
+            "required": true,
+            "declaredDefaultType": null
+          },
+          "modelValue": {
+            "type": "string",
+            "required": true,
+            "declaredDefaultType": null
+          },
+          "ariaLabel": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
+          "size": {
+            "type": "\"small\" | \"large\"",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
+          "align": {
+            "type": "\"center\" | \"start\"",
+            "required": false,
+            "declaredDefaultType": "string"
+          }
+        },
+        "events": [
+          {
+            "name": "update:modelValue",
+            "signature": "(value: string) => any"
+          }
+        ],
+        "slots": []
       }
     },
     {
@@ -3150,10 +3251,20 @@
             "type": "string",
             "required": false,
             "declaredDefaultType": "string"
+          },
+          "iconSize": {
+            "type": "16 | 80",
+            "required": false,
+            "declaredDefaultType": "number"
           }
         },
         "events": [],
-        "slots": []
+        "slots": [
+          {
+            "name": "icon",
+            "signature": "(props: typeof __VLS_1) => any"
+          }
+        ]
       }
     },
     {
@@ -3535,6 +3646,16 @@
             "required": false,
             "declaredDefaultType": "string"
           },
+          "variant": {
+            "type": "PortalHeroVariant",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
+          "image": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
           "actionLabel": {
             "type": "string",
             "required": false,
@@ -3546,15 +3667,28 @@
             "declaredDefaultType": "string"
           }
         },
-        "events": [],
+        "events": [
+          {
+            "name": "action",
+            "signature": "(event: MouseEvent) => any"
+          }
+        ],
         "slots": [
           {
+            "name": "breadcrumb",
+            "signature": "(props: typeof __VLS_1) => any"
+          },
+          {
+            "name": "actions",
+            "signature": "(props: typeof __VLS_3) => any"
+          },
+          {
             "name": "media",
-            "signature": "(props: typeof __VLS_7) => any"
+            "signature": "(props: typeof __VLS_13) => any"
           },
           {
             "name": "default",
-            "signature": "(props: typeof __VLS_9) => any"
+            "signature": "(props: typeof __VLS_15) => any"
           }
         ]
       }
@@ -4313,18 +4447,28 @@
       "api": {
         "props": {
           "sections": {
-            "type": "{\n            title: string;\n            items: string[];\n        }[]",
+            "type": "Section[]",
             "required": true,
+            "declaredDefaultType": null
+          },
+          "hrefFor": {
+            "type": "(item: string, section: Section) => string | undefined",
+            "required": false,
             "declaredDefaultType": null
           },
           "arrow": {
             "type": "boolean",
             "required": false,
-            "declaredDefaultType": "boolean"
+            "declaredDefaultType": null
           }
         },
         "events": [],
-        "slots": []
+        "slots": [
+          {
+            "name": "item",
+            "signature": "(props: typeof __VLS_1) => any"
+          }
+        ]
       }
     },
     {
@@ -6633,8 +6777,13 @@
             "required": false,
             "declaredDefaultType": "string"
           },
+          "illustration": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
           "entries": {
-            "type": "{\n            label: string;\n            href?: string;\n        }[]",
+            "type": "PortalSearchEntry[]",
             "required": false,
             "declaredDefaultType": "() => never[]"
           },
@@ -6646,8 +6795,64 @@
         },
         "events": [
           {
+            "name": "select",
+            "signature": "(label: string) => any"
+          },
+          {
+            "name": "search",
+            "signature": "(value: string) => any"
+          },
+          {
             "name": "update:modelValue",
             "signature": "(value: string) => any"
+          }
+        ],
+        "slots": []
+      }
+    },
+    {
+      "id": "portal-search-field",
+      "exportName": "PortalSearchField",
+      "label": "搜索输入框",
+      "kind": "block",
+      "category": "floor",
+      "moduleName": "huawei-partner-portal-ui",
+      "declaration": "package/dist-lib/portal/PortalSearchField.vue.d.ts",
+      "api": {
+        "props": {
+          "placeholder": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": null
+          },
+          "appearance": {
+            "type": "'standard' | 'global'",
+            "required": false,
+            "declaredDefaultType": null
+          },
+          "searchIconPosition": {
+            "type": "'left' | 'right'",
+            "required": false,
+            "declaredDefaultType": null
+          },
+          "modelValue": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": null
+          }
+        },
+        "events": [
+          {
+            "name": "search",
+            "signature": "(value: string) => any"
+          },
+          {
+            "name": "update:modelValue",
+            "signature": "(value: string) => any"
+          },
+          {
+            "name": "clear",
+            "signature": "() => any"
           }
         ],
         "slots": []
@@ -6926,7 +7131,12 @@
             "declaredDefaultType": "() => never[]"
           }
         },
-        "events": [],
+        "events": [
+          {
+            "name": "select",
+            "signature": "(label: string) => any"
+          }
+        ],
         "slots": []
       }
     },
@@ -7016,7 +7226,11 @@
           },
           {
             "name": "select-language",
-            "signature": "() => any"
+            "signature": "(value: string) => any"
+          },
+          {
+            "name": "footer-action",
+            "signature": "(label: string) => any"
           },
           {
             "name": "login",
@@ -7303,7 +7517,12 @@
           }
         },
         "events": [],
-        "slots": []
+        "slots": [
+          {
+            "name": "link-icon",
+            "signature": "(props: typeof __VLS_18) => any"
+          }
+        ]
       }
     },
     {
@@ -8459,6 +8678,89 @@
           {
             "name": "icon",
             "signature": "(scope: Record<string, unknown>) => VNode[]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portal-text-action",
+      "exportName": "PortalTextAction",
+      "label": "文字操作",
+      "kind": "block",
+      "category": "floor",
+      "moduleName": "huawei-partner-portal-ui",
+      "declaration": "package/dist-lib/portal/PortalTextAction.vue.d.ts",
+      "api": {
+        "props": {
+          "href": {
+            "type": "string",
+            "required": true,
+            "declaredDefaultType": null
+          },
+          "inverse": {
+            "type": "boolean",
+            "required": false,
+            "declaredDefaultType": null
+          },
+          "download": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": null
+          }
+        },
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "signature": "(props: typeof __VLS_6) => any"
+          },
+          {
+            "name": "icon",
+            "signature": "(props: typeof __VLS_8) => any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portal-tier-cards",
+      "exportName": "PortalTierCards",
+      "label": "等级卡片",
+      "kind": "block",
+      "category": "floor",
+      "moduleName": "huawei-partner-portal-ui",
+      "declaration": "package/dist-lib/portal/PortalTierCards.vue.d.ts",
+      "api": {
+        "props": {
+          "items": {
+            "type": "PortalTierItem[]",
+            "required": true,
+            "declaredDefaultType": null
+          },
+          "actionLabel": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
+          },
+          "currentId": {
+            "type": "string",
+            "required": false,
+            "declaredDefaultType": "string"
+          }
+        },
+        "events": [
+          {
+            "name": "select",
+            "signature": "(id: string) => any"
+          }
+        ],
+        "slots": [
+          {
+            "name": "emblem",
+            "signature": "(props: typeof __VLS_8) => any"
+          },
+          {
+            "name": "action",
+            "signature": "(props: typeof __VLS_11) => any"
           }
         ]
       }
@@ -9910,6 +10212,16 @@
       "moduleName": "huawei-partner-portal-ui",
       "declaration": "package/dist-lib/portal/usePortalValues.d.ts",
       "signature": "export declare function usePortalValues(): void;"
+    },
+    {
+      "id": "v-portal-card-glow",
+      "exportName": "vPortalCardGlow",
+      "label": "重点卡片流光",
+      "kind": null,
+      "category": "helper",
+      "moduleName": "huawei-partner-portal-ui",
+      "declaration": "package/dist-lib/portal/cardGlow.d.ts",
+      "signature": "import type { ObjectDirective } from 'vue';\nimport './cardGlow.css';\nexport declare const vPortalCardGlow: ObjectDirective<HTMLElement>;"
     }
   ]
 }

@@ -2,6 +2,8 @@ import type { Component, DefineComponent } from 'vue';
 
 export interface DemoRoute {
   path: string;
+  examplePath?: string;
+  shell?: 'workbench';
   nav: string;
   title: string;
   footer?: 'full' | 'compact';

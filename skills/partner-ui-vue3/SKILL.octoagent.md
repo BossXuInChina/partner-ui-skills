@@ -1,9 +1,11 @@
 ---
 name: partner-ui-vue3-octoagent
-description: 公司内部 OctoAgent 专版：用伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huawei-partner-ai-ui@0.4.0、huawei-partner-portal-ui@0.3.0）编写标准 Vue 3 + TypeScript SFC 源码，并免触发词默认编译为带源码锚点的离线单 HTML，直接通过 <artifact type="text/link"> 在 OctoAgent 侧边栏打开渲染；支持点选回改 .vue 源码及一键导出完整 Vite 研发工程。
+description: 公司内部 OctoAgent 专版：用伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huawei-partner-ai-ui@0.4.0、huawei-partner-portal-ui@0.4.0）编写标准 Vue 3 + TypeScript SFC 源码，并免触发词默认编译为带源码锚点的离线单 HTML，直接通过 <artifact type="text/link"> 在 OctoAgent 侧边栏打开渲染；支持点选回改 .vue 源码及一键导出完整 Vite 研发工程。
 ---
 
 # 伙伴工作台 Vue 3（OctoAgent 侧边栏直开专版）
+
+涉及官网楼层时，先查[楼层样板](references/portal/samples.md)和[复用规则](references/portal.md)。在 Studio 的「官网 → 资产 → 楼层样板」中操作实例，或用 `node scripts/assets.mjs search --kind recipe --query 楼层样板 --limit 20` 检索。样板提供可复制的 Vue 源码，仅从包中导入实际公开的组件。
 
 以 Vue 3 + TypeScript SFC 为源码，默认零安装编译单 HTML。组件来源见 [source.lock.json](source.lock.json)，Skill 版本见 [skill.json](skill.json)。
 
@@ -35,7 +37,7 @@ description: 公司内部 OctoAgent 专版：用伙伴工作台正式消费包�
   ```sh
   node scripts/export_project.mjs --feature <源码目录> --out <独立Vite工程目录>
   ```
-- **在侧边栏浏览三库组件预览（消费级 Studio）**：当用户想查看 Workbench `0.6.0` / AI UI `0.4.0` / Portal `0.3.0` 组件效果与属性调参时，直接向侧边栏输出随包离线单文件 Studio 路径：
+- **在侧边栏浏览三库组件预览（消费级 Studio）**：当用户想查看 Workbench `0.6.0` / AI UI `0.4.0` / Portal `0.4.0` 组件效果与属性调参时，直接向侧边栏输出随包离线单文件 Studio 路径：
   `<artifact type="text/link"><Skill绝对路径>/assets/studio/studio-standalone.html</artifact>`（支持三栏调参、Card/Drawer/Modal 边界框、视口切换及侧边栏页内「整页舞台展开」）。
 
 ## 资产与视觉红线
