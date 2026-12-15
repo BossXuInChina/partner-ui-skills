@@ -8,7 +8,9 @@ export const standaloneSkills = ['design-requirement-canvas'];
 export const skillTargets = [
   ...vue3Profiles.map((config) => ({ name: config.name, source: vue3, config })),
   { name: 'partner-ui-review', source: 'partner-ui-review' },
-  ...standaloneSkills.map((name) => ({ name, source: name, standalone: true })),
+  // Standalone archives do not consume the UI lock. Preserve their original ZIP epoch
+  // across kit updates so unchanged installers retain their published checksums.
+  ...standaloneSkills.map((name) => ({ name, source: name, standalone: true, archiveEpoch: '2026-12-07' })),
 ];
 export const distributedSkills = skillTargets.map(({ name }) => name);
 export const referenceSkills = [

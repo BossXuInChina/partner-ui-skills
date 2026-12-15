@@ -442,6 +442,11 @@ test('self-contained archives keep source and lockfiles while excluding installe
     }
     assert.deepEqual(members('studio'), ['studio/assets/app.js', 'studio/index.html']);
     assert.deepEqual(members('design-requirement-canvas').sort(), canvasMembers);
+    const canvasZip = resolve(lite, 'design-requirement-canvas.zip');
+    const canvasHash = sha256(readFileSync(canvasZip));
+    packageSkills(root, { ...fixtureLock, buildDate: '2030-01-01' }, { lite: true, studio });
+    assert.equal(sha256(readFileSync(canvasZip)), canvasHash);
+    packageSkills(root, fixtureLock, { lite: true, studio });
     const review = members('partner-ui-review');
     for (const file of [
       'compiler-sfc.cjs',
