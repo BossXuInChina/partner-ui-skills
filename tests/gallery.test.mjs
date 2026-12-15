@@ -607,6 +607,32 @@ async function checkAi(page) {
   ]);
 }
 
+async function checkSegmentInsets(frame, labels) {
+  const track = frame.locator('.wb-tabs--segment > .wb-tabs__list');
+  for (const label of labels) {
+    await track.getByRole('tab', { name: label, exact: true }).click();
+    const geometry = await track.evaluate(async (list) => {
+      const highlight = list.querySelector('.wb-tabs__segment-highlight');
+      await document.fonts.ready;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.allSettled(highlight.getAnimations().map((animation) => animation.finished));
+      const tab = list.querySelector('[aria-selected="true"]');
+      const outer = list.getBoundingClientRect();
+      const inner = highlight.getBoundingClientRect();
+      const selected = tab.getBoundingClientRect();
+      return {
+        label: tab.textContent.trim(),
+        height: outer.height,
+        top: inner.top - outer.top,
+        bottom: outer.bottom - inner.bottom,
+        offset: selected.top - inner.top,
+        heightDelta: selected.height - inner.height,
+      };
+    });
+    assert.deepEqual(geometry, { label, height: 32, top: 2, bottom: 2, offset: 0, heightDelta: 0 });
+  }
+}
+
 async function checkPortal(page) {
   const frame = frameOf(page);
   await page.getByRole('searchbox', { name: '搜索设计资产' }).fill('不存在的资源');
@@ -633,6 +659,11 @@ async function checkPortal(page) {
   const samples = page.getByRole('button', { name: /楼层样板/ });
   await samples.click();
   assert.equal(await page.locator('.asset-row').count(), 15);
+  await selectAsset(page, 'sample-role-learning');
+  await checkSegmentInsets(frame, ['初级', '进阶']);
+  await frame.getByText('联合方案报价').waitFor();
+  await selectAsset(page, 'sample-supply-flow');
+  await checkSegmentInsets(frame, ['发货', '退货']);
   await selectAsset(page, 'sample-tier-comparison');
   await frame.getByRole('button', { name: /查看权益.*银牌/ }).click();
   await frame.getByText('未列明').waitFor();
