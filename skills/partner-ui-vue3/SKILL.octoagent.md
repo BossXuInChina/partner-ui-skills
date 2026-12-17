@@ -1,9 +1,9 @@
 ---
 name: partner-ui-vue3-octoagent
-description: 公司内部 OctoAgent 专版：用伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huawei-partner-ai-ui@0.4.0、huawei-partner-portal-ui@0.4.0）编写标准 Vue 3 + TypeScript SFC 源码，并免触发词默认编译为带源码锚点的离线单 HTML，直接通过 <artifact type="text/link"> 在 OctoAgent 侧边栏打开渲染；支持点选回改 .vue 源码及一键导出完整 Vite 研发工程。
+description: 公司内部 OctoAgent 专版：用PWP伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huawei-partner-ai-ui@0.4.0、huawei-partner-portal-ui@0.4.0）编写标准 Vue 3 + TypeScript SFC 源码，并免触发词默认编译为带源码锚点的离线单 HTML，直接通过 <artifact type="text/link"> 在 OctoAgent 侧边栏打开渲染；支持点选回改 .vue 源码及一键导出完整 Vite 研发工程。
 ---
 
-# 伙伴工作台 Vue 3（OctoAgent 侧边栏直开专版）
+# PWP伙伴工作台 Vue 3（OctoAgent 侧边栏直开专版）
 
 ## 只用公共 UI
 

@@ -7,12 +7,13 @@ defineEmits<{ (event: 'update:activeTab', value: string): void }>();
 <template>
   <div class="feature-page" data-workbench-shell :data-template-ready="ready === false ? 'false' : 'true'">
     <WorkbenchTopNav
+      brand-title="PWP伙伴工作台"
       :tabs="tabs"
       :active-tab="activeTab"
       @update:active-tab="$emit('update:activeTab', String($event))"
     />
     <main class="feature-container feature-section shell-content">
-      <WorkbenchBreadcrumb :items="[{ id: 'home', label: '伙伴工作台' }, { id: activeTab, label: title }]" />
+      <WorkbenchBreadcrumb :items="[{ id: 'home', label: 'PWP伙伴工作台' }, { id: activeTab, label: title }]" />
       <div class="feature-row feature-between">
         <h1>{{ title }}</h1>
         <slot name="actions" />

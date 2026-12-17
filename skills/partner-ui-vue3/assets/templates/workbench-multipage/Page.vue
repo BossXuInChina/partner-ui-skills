@@ -84,6 +84,7 @@ async function submitDecision(status: OrderStatus) {
     :data-template-ready="state.loading ? 'false' : 'true'"
   >
     <WorkbenchTopNav
+      brand-title="PWP伙伴工作台"
       :tabs="navTabs"
       :active-tab="state.screen"
       @update:active-tab="onTopNavChange"
@@ -92,7 +93,7 @@ async function submitDecision(status: OrderStatus) {
     <main class="feature-container mp-main">
       <WorkbenchBreadcrumb
         :items="[
-          { id: 'workbench', label: '伙伴工作台' },
+          { id: 'workbench', label: 'PWP伙伴工作台' },
           {
             id: state.screen,
             label: navTabs.find((tab) => tab.value === state.screen)?.label ?? '经营总览',

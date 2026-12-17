@@ -101,7 +101,7 @@ export const dashboardSeed: DashboardData = {
   notices: [
     { id: 'n1', time: '10-29', title: '2027 年伙伴计划发布', description: '新增云服务专项激励' },
     { id: 'n2', time: '10-21', title: '第四季度返利政策调整说明' },
-    { id: 'n3', time: '10-15', title: '伙伴工作台 11 月例行维护通知' },
+    { id: 'n3', time: '10-15', title: 'PWP伙伴工作台 11 月例行维护通知' },
   ],
 };
 export function createMockDashboardApi(

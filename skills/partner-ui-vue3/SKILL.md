@@ -1,9 +1,9 @@
 ---
 name: partner-ui-vue3
-description: 用伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huawei-partner-ai-ui@0.4.0、huawei-partner-portal-ui@0.4.0）将 PRD、需求画布交接、设计稿或已有业务页面实现为标准 Vue 3 + TypeScript SFC 源码项目与功能模块。标准版默认启动本地开发/预览服务器实时预览（已有 Vite 工程走宿主 dev server，独立目录使用随包零安装本地服务 serve_sfc.mjs）；需外发分享时也可按需导出单 HTML。
+description: 用PWP伙伴工作台正式消费包（@workbench/ui-vue3@0.6.0、huawei-partner-ai-ui@0.4.0、huawei-partner-portal-ui@0.4.0）将 PRD、需求画布交接、设计稿或已有业务页面实现为标准 Vue 3 + TypeScript SFC 源码项目与功能模块。标准版默认启动本地开发/预览服务器实时预览（已有 Vite 工程走宿主 dev server，独立目录使用随包零安装本地服务 serve_sfc.mjs）；需外发分享时也可按需导出单 HTML。
 ---
 
-# 伙伴工作台 Vue 3（标准版 · 默认本地服务器）
+# PWP伙伴工作台 Vue 3（标准版 · 默认本地服务器）
 
 ## 只用公共 UI
 
