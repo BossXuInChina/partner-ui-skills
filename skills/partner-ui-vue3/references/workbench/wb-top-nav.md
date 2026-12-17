@@ -1,4 +1,4 @@
-<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.2 (7725661326146f9c7b7e674ad6e79d0703af8544) — do not edit. -->
 
 # 顶部导航 Top Navigation — `WorkbenchTopNav`
 
@@ -14,9 +14,9 @@ Portal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 
 
 资产：`wb-top-nav` · 类型：`component` · 资产合同版本：`1.0.3`
 
-包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
+包：`@workbench/ui-vue3@0.6.2` · commit：`7725661326146f9c7b7e674ad6e79d0703af8544` · dirty：false
 
-资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 ## 组件预览
 
@@ -77,7 +77,7 @@ unsupported：CUSTOM_VARIANT_GALLERY：A custom gallery or indirect scenario fac
         },
         {
           "value": "workbench-authenticated",
-          "label": "伙伴工作台 · 已登录"
+          "label": "PWP伙伴工作台 · 已登录"
         }
       ]
     },
@@ -159,7 +159,7 @@ unsupported：CUSTOM_VARIANT_GALLERY：A custom gallery or indirect scenario fac
         },
         {
           "value": "workbench",
-          "label": "伙伴工作台入口"
+          "label": "PWP伙伴工作台入口"
         }
       ]
     },
@@ -252,7 +252,7 @@ unsupported：CUSTOM_VARIANT_GALLERY：A custom gallery or indirect scenario fac
         },
         {
           "value": "workbench-authenticated",
-          "label": "伙伴工作台 · 已登录"
+          "label": "PWP伙伴工作台 · 已登录"
         }
       ],
       "intent": "context"
@@ -267,7 +267,7 @@ unsupported：CUSTOM_VARIANT_GALLERY：A custom gallery or indirect scenario fac
       "id": "brandTitle",
       "label": "工作台品牌标题",
       "type": "text",
-      "default": "伙伴工作台",
+      "default": "PWP伙伴工作台",
       "when": {
         "navState": [
           "workbench-authenticated"
@@ -346,7 +346,7 @@ unsupported：CUSTOM_VARIANT_GALLERY：A custom gallery or indirect scenario fac
         },
         {
           "value": "workbench",
-          "label": "伙伴工作台入口"
+          "label": "PWP伙伴工作台入口"
         }
       ]
     },
@@ -423,7 +423,7 @@ unsupported：CUSTOM_VARIANT_GALLERY：A custom gallery or indirect scenario fac
     },
     {
       "id": "navState-workbench-authenticated",
-      "label": "导航状态 · 伙伴工作台 · 已登录",
+      "label": "导航状态 · PWP伙伴工作台 · 已登录",
       "controls": {
         "navState": "workbench-authenticated",
         "alignment": "centered"
@@ -543,7 +543,7 @@ unsupported：CUSTOM_VARIANT_GALLERY：A custom gallery or indirect scenario fac
     },
     {
       "id": "actionPreset-workbench",
-      "label": "右侧操作配置 · 伙伴工作台入口",
+      "label": "右侧操作配置 · PWP伙伴工作台入口",
       "controls": {
         "actionPreset": "workbench"
       }
@@ -674,11 +674,11 @@ function selectSite(value) { currentSite.value = value }
 
 | 名称 | 类型 | 默认 | 可选值 | 说明 |
 | --- | --- | --- | --- | --- |
-| actions | Array | null |  | 自定义顶部操作项。type=workbench 渲染“伙伴工作台”主按钮入口（可用 label 改文案，带 href 时触发 navigate），用于官网登录后进入工作台。 |
+| actions | Array | null |  | 自定义顶部操作项。type=workbench 渲染“PWP伙伴工作台”主按钮入口（可用 label 改文案，带 href 时触发 navigate），用于官网登录后进入工作台。 |
 | activeTab | String | home |  | 受控当前业务页签。 |
 | alignment | String | centered | edges / centered | centered 默认沿用响应式版心；edges 两侧留 32px。 |
-| brandTitle | String | 伙伴工作台 |  | 工作台模式的品牌标题，默认“伙伴工作台”；空白值回退为默认标题，portal 模式使用默认标题。 |
-| compactMode | String | auto | auto / mobile / desktop |  |
+| brandTitle | String | PWP伙伴工作台 |  | 工作台模式的品牌标题，默认“PWP伙伴工作台”；空白值回退为默认标题，portal 模式使用默认标题。 |
+| compactMode | String | auto | auto / mobile / desktop | 默认 auto 根据视口宽度切换操作区。工作台在 1024px 及以下使用紧凑布局，门户在低于 1024px 时使用。mobile 固定为紧凑布局，desktop 固定为桌面布局。 |
 | currentLanguage | String | zh-CN |  | 受控当前语言value。 |
 | currentSite | String | partner |  | 受控当前站点value。 |
 | languages | Array | {"kind":"function"} |  | 语言菜单项。 |

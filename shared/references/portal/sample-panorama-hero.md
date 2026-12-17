@@ -1,6 +1,6 @@
 # 全幅主视觉
 
-开放平台 · 横幅 · huawei-partner-portal-ui@0.4.0
+开放平台 · 横幅 · huawei-partner-portal-ui@0.4.2
 
 保留整幅背景和左侧文字空间，适配宽屏与手机。
 

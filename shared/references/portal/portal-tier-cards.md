@@ -1,6 +1,6 @@
 # 等级卡片 · `PortalTierCards`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalTierCards.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/portal/PortalTierCards.vue.d.ts`。
 
 `import { PortalTierCards } from 'huawei-partner-portal-ui'`
 

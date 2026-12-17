@@ -84,7 +84,7 @@ function sidebarFrame(theme, { windowMode = 'sidebar', fullscreen } = {}, childr
 
 function workspaceNav() {
   return h(WorkbenchTopNav, {
-    brandTitle: '伙伴工作台', alignment: 'edges', showSiteSwitcher: false, activeTab: 'agreements',
+    brandTitle: 'PWP伙伴工作台', alignment: 'edges', showSiteSwitcher: false, activeTab: 'agreements',
     tabs: [{ value: 'home', label: '首页' }, { value: 'agreements', label: '伙伴协议' }],
   });
 }
@@ -168,7 +168,7 @@ function overlayPage(asset, Component, bound, change, draft, updateDraft, feedba
   ];
   const page = h('div', { class: 'specimen-business-page', ref: region }, [
     h(WorkbenchTopNav, {
-      brandTitle: '伙伴工作台', alignment: 'edges', showSiteSwitcher: false,
+      brandTitle: 'PWP伙伴工作台', alignment: 'edges', showSiteSwitcher: false,
       activeTab: 'agreements', tabs: [{ value: 'agreements', label: '伙伴协议' }],
     }),
     h('main', { class: 'specimen-business-body' }, [

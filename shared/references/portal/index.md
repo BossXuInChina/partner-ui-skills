@@ -1,6 +1,6 @@
 # Portal 公开组件、楼层与 API
 
-取自消费锁的 `huawei-partner-portal-ui@0.4.0` 公开声明。共享别名的 API 取自同一消费锁的 Workbench 类型。默认值栏记录声明类型。
+取自消费锁的 `huawei-partner-portal-ui@0.4.2` 公开声明。共享别名的 API 取自同一消费锁的 Workbench 类型。默认值栏记录声明类型。
 
 | 公开入口 | 资产 | 类别 |
 | --- | --- | --- |

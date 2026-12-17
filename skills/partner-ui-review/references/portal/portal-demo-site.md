@@ -1,6 +1,6 @@
 # 官网演示页面 · `PortalDemoSite`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/demo/index.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/demo/index.d.ts`。
 
 `import { PortalDemoSite } from 'huawei-partner-portal-ui/demo'`
 

@@ -1,4 +1,4 @@
-<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.2 (7725661326146f9c7b7e674ad6e79d0703af8544) — do not edit. -->
 
 # 顶部导航 Top Navigation — `WorkbenchTopNav`
 
@@ -12,9 +12,9 @@
 
 Portal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 <1024px 切换，紧凑 Logo 设为 22.5px。
 
-包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
+包：`@workbench/ui-vue3@0.6.2` · commit：`7725661326146f9c7b7e674ad6e79d0703af8544` · dirty：false
 
-资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 完整资料：[`wb-top-nav`](<../../workbench/wb-top-nav.md>)。本页省略 Studio controls/cases，不省略已声明的公开 API；预览配置不是 props。
 
@@ -54,7 +54,7 @@ Portal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 
     "userState": {"type":"String","default":"authenticated","enum":["guest","authenticated"]},
     "alignment": {"type":"String","default":"centered","enum":["edges","centered"]},
     "compactMode": {"type":"String","default":"auto","enum":["auto","mobile","desktop"]},
-    "brandTitle": {"type":"String","default":"伙伴工作台"},
+    "brandTitle": {"type":"String","default":"PWP伙伴工作台"},
     "activeTab": {"type":"String","default":"home"},
     "currentSite": {"type":"String","default":"partner"},
     "showSiteSwitcher": {"type":"Boolean","default":true},
@@ -68,8 +68,9 @@ Portal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 
   },
   "events": ["update:activeTab","select-site","select-language","select-user-action","select-tab-entry","navigate","search","notification","login","register","action"],
   "propNotes": {
+    "compactMode": "默认 auto 根据视口宽度切换操作区。工作台在 1024px 及以下使用紧凑布局，门户在低于 1024px 时使用。mobile 固定为紧凑布局，desktop 固定为桌面布局。",
     "mode": "workbench或portal导航模式。",
-    "brandTitle": "工作台模式的品牌标题，默认“伙伴工作台”；空白值回退为默认标题，portal 模式使用默认标题。",
+    "brandTitle": "工作台模式的品牌标题，默认“PWP伙伴工作台”；空白值回退为默认标题，portal 模式使用默认标题。",
     "alignment": "centered 默认沿用响应式版心；edges 两侧留 32px。",
     "userState": "authenticated或guest账户呈现状态。",
     "activeTab": "受控当前业务页签。",
@@ -81,7 +82,7 @@ Portal 的 `compactMode` 支持 `auto`、`mobile`、`desktop`。自动模式在 
     "languages": "语言菜单项。",
     "tabMenus": "按tab value映射的分组入口菜单。",
     "userMenuItems": "账户菜单动作项。",
-    "actions": "自定义顶部操作项。type=workbench 渲染“伙伴工作台”主按钮入口（可用 label 改文案，带 href 时触发 navigate），用于官网登录后进入工作台。"
+    "actions": "自定义顶部操作项。type=workbench 渲染“PWP伙伴工作台”主按钮入口（可用 label 改文案，带 href 时触发 navigate），用于官网登录后进入工作台。"
   },
   "eventNotes": {
     "update:activeTab": {"payload":"新的页签value。","timing":"用户选择业务页签后发出。"},

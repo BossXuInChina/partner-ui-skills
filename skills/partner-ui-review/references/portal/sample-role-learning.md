@@ -1,6 +1,6 @@
 # 岗位学习路径
 
-能力发展 · 业务片段 · huawei-partner-portal-ui@0.4.0
+能力发展 · 业务片段 · huawei-partner-portal-ui@0.4.2
 
 切换岗位、专业化领域和等级，查看课程与认证目标。
 

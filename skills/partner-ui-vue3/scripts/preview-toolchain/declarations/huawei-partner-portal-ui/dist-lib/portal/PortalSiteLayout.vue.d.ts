@@ -41,12 +41,12 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
         type: () => Record<string, unknown>[];
         default: () => never[];
     };
-    /** TopNav actions; by default search, the 伙伴工作台 entry (signed in, when workbenchHref is set) and the account. */
+    /** TopNav actions; by default search, the PWP伙伴工作台 entry (signed in, when workbenchHref is set) and the account. */
     actions: {
         type: () => Record<string, unknown>[];
         default: undefined;
     };
-    /** Where the 伙伴工作台 button goes. Empty hides the button. */
+    /** Where the PWP伙伴工作台 button goes. Empty hides the button. */
     workbenchHref: {
         type: StringConstructor;
         default: string;
@@ -107,12 +107,12 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
         type: () => Record<string, unknown>[];
         default: () => never[];
     };
-    /** TopNav actions; by default search, the 伙伴工作台 entry (signed in, when workbenchHref is set) and the account. */
+    /** TopNav actions; by default search, the PWP伙伴工作台 entry (signed in, when workbenchHref is set) and the account. */
     actions: {
         type: () => Record<string, unknown>[];
         default: undefined;
     };
-    /** Where the 伙伴工作台 button goes. Empty hides the button. */
+    /** Where the PWP伙伴工作台 button goes. Empty hides the button. */
     workbenchHref: {
         type: StringConstructor;
         default: string;

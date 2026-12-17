@@ -1,6 +1,6 @@
 # 主视觉横幅 · `PortalHero`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalHero.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/portal/PortalHero.vue.d.ts`。
 
 `import { PortalHero } from 'huawei-partner-portal-ui'`
 

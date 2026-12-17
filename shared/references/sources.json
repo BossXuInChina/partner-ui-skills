@@ -1,5 +1,5 @@
 {
-  "_generated": "Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e); huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit.",
+  "_generated": "Generated from @workbench/ui-vue3@0.6.2 (7725661326146f9c7b7e674ad6e79d0703af8544); huawei-partner-ai-ui@0.4.0 (0d072531307fbc82c9b37efc847d88ad752e722a) — do not edit.",
   "schemaVersion": "1.0",
   "studioBaseURLs": {
     "@workbench/ui-vue3": "http://localhost:4173",
@@ -8,9 +8,9 @@
   "packages": [
     {
       "name": "@workbench/ui-vue3",
-      "version": "0.6.0",
-      "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e",
-      "sha256": "65374899c2aa0b8d0036847dc983a2cf6cd072fcab2381033c477120c9613a99",
+      "version": "0.6.2",
+      "sourceCommit": "7725661326146f9c7b7e674ad6e79d0703af8544",
+      "sha256": "65bcc42303b8c70b493da0b9a9d7f264eb098d59f96caf228d765479c6ba77d2",
       "metadata": [
         "components",
         "icons",
@@ -21,12 +21,12 @@
       "qualification": {
         "schemaVersion": "1.0",
         "packageName": "@workbench/ui-vue3",
-        "version": "0.6.0",
-        "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e",
+        "version": "0.6.2",
+        "sourceCommit": "7725661326146f9c7b7e674ad6e79d0703af8544",
         "sourceHasLocalChanges": false,
-        "channel": "stable",
+        "channel": "development",
         "developmentEligible": true,
-        "stableEligible": true,
+        "stableEligible": false,
         "targetProductionEligible": false,
         "assetIds": [
           "wb-alert",

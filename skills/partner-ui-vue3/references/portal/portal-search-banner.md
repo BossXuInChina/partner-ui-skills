@@ -1,6 +1,6 @@
 # 搜索横幅 · `PortalSearchBanner`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalSearchBanner.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/portal/PortalSearchBanner.vue.d.ts`。
 
 `import { PortalSearchBanner } from 'huawei-partner-portal-ui'`
 

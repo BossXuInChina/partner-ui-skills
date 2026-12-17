@@ -1,4 +1,4 @@
-<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.2 (7725661326146f9c7b7e674ad6e79d0703af8544) — do not edit. -->
 
 # 页脚 Footer — `WorkbenchFooter`
 
@@ -12,9 +12,9 @@
 
 资产：`wb-footer` · 类型：`component` · 资产合同版本：`1.0.0`
 
-包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
+包：`@workbench/ui-vue3@0.6.2` · commit：`7725661326146f9c7b7e674ad6e79d0703af8544` · dirty：false
 
-资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 ## 组件预览
 
@@ -257,7 +257,7 @@ function onSelect(item) { window.alert(item.label) }
 
 | 名称 | 类型 | 默认 | 可选值 | 说明 |
 | --- | --- | --- | --- | --- |
-| alignment | String | centered | edges / centered |  |
+| alignment | String | centered | edges / centered | 默认 centered 让内容在版心内居中排列。edges 保留左右页边距，内容区不受版心最大宽度限制。 |
 | copyright | String | {"kind":"reference","name":"footerCopyright"} |  | 版权文本；不传时采用组件默认值。 |
 | disabled | Boolean | false |  | 整体禁用可操作入口，但保留静态版权与备案信息。 |
 | links | Array | {"kind":"function"} |  | 入口数组；条目含id、label及可选href、target、rel、disabled。 |

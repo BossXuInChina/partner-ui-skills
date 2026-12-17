@@ -1,6 +1,6 @@
 # 产品支持目录
 
-资料与工具 · 横幅 · huawei-partner-portal-ui@0.4.0
+资料与工具 · 横幅 · huawei-partner-portal-ui@0.4.2
 
 按主题分组浏览，点选条目查看资料说明与下载选项。
 

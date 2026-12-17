@@ -1,6 +1,6 @@
 # 赋能日历
 
-能力发展 · 业务片段 · huawei-partner-portal-ui@0.4.0
+能力发展 · 业务片段 · huawei-partner-portal-ui@0.4.2
 
 按日期和报名状态查看场次，选择具体活动进入详情。
 

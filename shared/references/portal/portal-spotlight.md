@@ -1,6 +1,6 @@
 # 推荐内容 · `PortalSpotlight`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalSpotlight.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/portal/PortalSpotlight.vue.d.ts`。
 
 `import { PortalSpotlight } from 'huawei-partner-portal-ui'`
 

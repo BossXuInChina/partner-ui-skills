@@ -1,6 +1,6 @@
 # 认证标准与权益对比
 
-首页与合作 · 业务片段 · huawei-partner-portal-ui@0.4.0
+首页与合作 · 业务片段 · huawei-partner-portal-ui@0.4.2
 
 对照四档标准，查看分组权益，带着所选等级进入申请。
 

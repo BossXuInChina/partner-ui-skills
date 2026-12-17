@@ -3,8 +3,8 @@
   "sources": [
     {
       "name": "@workbench/ui-vue3",
-      "version": "0.6.0",
-      "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e"
+      "version": "0.6.2",
+      "sourceCommit": "7725661326146f9c7b7e674ad6e79d0703af8544"
     },
     {
       "name": "huawei-partner-ai-ui",
@@ -13,8 +13,8 @@
     },
     {
       "name": "huawei-partner-portal-ui",
-      "version": "0.4.0",
-      "sourceCommit": "e72225c4a43bb95d65a010b2acb3a3a1e6f3ad65"
+      "version": "0.4.2",
+      "sourceCommit": "f0b1b1a817f86bf7da32a70faabca9a533d3a427"
     }
   ],
   "components": {

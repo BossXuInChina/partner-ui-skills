@@ -1,6 +1,6 @@
 # 工具筛选与收藏
 
-资料与工具 · 业务片段 · huawei-partner-portal-ui@0.4.0
+资料与工具 · 业务片段 · huawei-partner-portal-ui@0.4.2
 
 组合产品和类型筛选，切换排序，查看已收藏的工具。
 
