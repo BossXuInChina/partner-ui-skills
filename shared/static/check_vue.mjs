@@ -41,13 +41,15 @@ const excluded = new Set([
   "coverage",
 ]);
 const publicEntries = new Set([
+  "huawei-partner-portal-ui",
+  "huawei-partner-portal-ui/styles.css",
   "@workbench/ui-vue3",
   "@workbench/ui-vue3/styles.css",
   "huawei-partner-ai-ui",
   "huawei-partner-ai-ui/styles.css",
 ]);
 const packagePath =
-  /(?:^|[/\\])(?:@workbench[/\\]ui-vue3|huawei-partner-ai-ui|packages[/\\]ui-vue3)(?:[/\\]|$)/;
+  /(?:^|[/\\])(?:@workbench[/\\]ui-vue3|huawei-partner-(?:ai|portal)-ui|packages[/\\]ui-vue3)(?:[/\\]|$)/;
 const sourceExtension = /\.(?:vue|[cm]?[jt]sx?|css)$/;
 const testFile = /(?:^|[/\\])[^/\\]*\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const developmentEntry =
@@ -92,7 +94,98 @@ const nativeEvents = new Set(("click dblclick auxclick contextmenu keydown keyup
   "pointerdown pointerup pointermove pointerenter pointerleave pointerover pointerout pointercancel touchstart " +
   "touchmove touchend touchcancel drag dragstart dragenter dragover dragleave dragend drop load error paste copy cut " +
   "compositionstart compositionupdate compositionend animationstart animationend transitionstart transitionend").split(" "));
-const nativeAlternatives = new Map([["textarea", "WorkbenchTextarea or ChatPanel"], ["select", "WorkbenchSelect"], ["table", "WorkbenchTable"]]);
+// Inspect consumer templates, not the DOM rendered inside the public libraries.
+const nativeAlternatives = new Map([
+  ["button", "Button"], ["select", "Select"], ["table", "Table"],
+  ["textarea", "Textarea"], ["input", "Input"], ["dialog", "Modal"],
+]);
+const roleControls = new Map([
+  ["button", "Button"], ["checkbox", "Checkbox"], ["radio", "Radio"],
+  ["combobox", "Select"], ["textbox", "Input"], ["dialog", "Modal"],
+  ["switch", "Switch"], ["tab", "Tabs"], ["table", "Table"],
+]);
+const inputControls = new Map([
+  ["date", "DatePicker"], ["checkbox", "Checkbox"], ["radio", "Radio"],
+  ["submit", "Button"], ["reset", "Button"], ["button", "Button"], ["file", "Upload"],
+]);
+function checkPublicUi(node, attr, portal, imported, add) {
+  const line = node.loc.start.line;
+  const gap = node.props.find(p => p.name === "data-pui-gap" || p.arg?.content === "data-pui-gap");
+  if (!gap && /^(?:Workbench|Portal)EmptyState$/.test(imported) && attr("type") === "coming-soon")
+    add("UI_GAP_INVALID", "公共组件占位请用 data-pui-gap 写明待确认能力。", line);
+  if (gap) {
+    const detail = gap.type === 6 && gap.value?.content.trim();
+    if (!imported || !detail)
+      add("UI_GAP_INVALID", "在已导入的公共占位组件上用静态 data-pui-gap 写明缺少的能力。", line);
+    else add("UI_GAP", imported + " 占位，待用户确认：" + detail, line, "warning");
+  }
+  const controlName = imported ?? componentName(node.tag);
+  if (controlName === "WorkbenchButton" && /^(取消|Cancel|\{\{\s*[\w$.]+\.cancel\s*\}\})$/i.test(node.children.map(c => c.loc.source).join("").trim()) &&
+      (attr("appearance") !== "secondary" || attr("variant") === "dashed") &&
+      !node.props.some(p => p.arg?.content === "appearance" && attr("appearance") === undefined))
+    add("UI_CANCEL_BUTTON", "独立取消按钮用 appearance=\"secondary\" 默认实线描边。", line);
+  if (controlName === "ChatPanel" && typeof attr("error") === "string" && attr("error").trim())
+    add("UI_CHAT_ERROR", "ChatPanel 不得常驻错误提示，仅失败当条设置 replyError。", line);
+  if (controlName === "WorkbenchCardGrid" && node.props.some(p =>
+    ["show-grid","showGrid"].includes(p.arg?.content ?? p.name) &&
+    !(p.name === "bind" && p.exp?.content.trim() === "false")))
+    add("UI_DEBUG_GRID", "业务交付移除 show-grid，设计辅助线只用于调试。", line);
+  if (controlName === "PortalHero") {
+    const handler = node.props.find(p=>p.name==="on" && p.arg?.content==="action");
+    const condition = node.props.find(p => p.name === "if")?.exp?.content ?? "";
+    const when = condition.match(/^\s*([\w$.]+)\s*===?\s*(['"])([^'"]+)\2\s*$/);
+    const assignment = handler?.exp?.content.match(/^\s*([\w$.]+)\s*=\s*(['"])([^'"]+)\2\s*;?\s*$/);
+    if (when && assignment && when[1] === assignment[1] && when[3] === assignment[3])
+      add("UI_HERO_ACTION", "横幅操作仅重复当前状态，请切换目标内容或移除按钮。", line);
+    if (handler && /^(?:(?:async\s*)?\([^)]*\)\s*=>\s*(?:\{\s*\}|undefined|void\s+0)|(?:window\.)?document\.)/.test(handler.exp?.content.trim() ?? ""))
+      add("UI_HERO_ACTION", "横幅操作请绑定 script 中的有效函数或移除按钮，模板不可直调 document。", line);
+  }
+  if (/^(?:Portal|Workbench)(?:Input|SearchField|Search)$/.test(controlName)) {
+    const model = node.props.find(p => p.name === "model" ||
+      (p.name === "bind" && ["modelValue","model-value"].includes(p.arg?.content)))?.exp?.content ?? "";
+    const hint = [attr("placeholder"), attr("aria-label"), attr("ariaLabel")].filter(Boolean).join(" ");
+    const family = controlName.startsWith("Portal") ? "Portal" : "Workbench";
+    const query = /搜索|查询|查找|检索|关键字|关键词|search|query/i.test(hint);
+    if (!query && controlName.endsWith("Input") &&
+        (attr("type") === "date" || /(?:^|\.)(?:date|\w+Date)(?:\.value)?$/.test(model) ||
+         /日期|YYYY[-/]MM[-/]DD/i.test(hint)))
+      add("UI_FIELD_ROLE", "日期录入使用 " + family + "DatePicker，不能要求用户手填日期格式。", line);
+    if (!query && !controlName.endsWith("Input") &&
+        (/(?:^|\.)(?:email|\w+Email)(?:\.value)?$/.test(model) || /(?:输入|填写).*(?:邮箱|电子邮件|e-?mail)/i.test(hint)))
+      add("UI_FIELD_ROLE", "邮箱录入使用 " + family + "Input，Search 仅用于检索。", line);
+  }
+  const tag = node.tag === "component" ? attr("is") : node.tag;
+  if (portal && node.tagType === 0 && /^(div|article|section|header)$/.test(tag)) {
+    const classes = String(attr("class") ?? "").split(/\s+/);
+    const markup = node.loc.source;
+    if (classes.some(c=>/(^|[-_])hero$/i.test(c)) && /<h[12]\b/i.test(markup) && !/<PortalHero\b/.test(markup))
+      add("PORTAL_BLOCK", "官网主视觉用 PortalHero，标题、说明、媒体与操作通过公开属性或插槽组合。", line);
+    if (tag === "article" && node.props.some(p=>p.name==="for") &&
+        /<h[2-5]\b/.test(markup) && /<(Portal|Workbench)Button\b/.test(markup) &&
+        !/<Portal(?:Media|Information)?Card\b/.test(markup))
+      add("PORTAL_BLOCK", "重复图文操作卡用 PortalMediaCard、PortalInformationCard 或 PortalCard 组合。", line);
+  }
+  if (tag === "svg" && node.children.some(n => n.type === 1 && ["path","polyline","rect","g","circle"].includes(n.tag)))
+    add("UI_CUSTOM", "不要手绘控件、图表或图标。先查公开图表和图标，内容插图用已提供的素材。", line);
+  if (node.tagType === 0 && /(?:^|\s)pui-custom(?:\s|$)/.test(attr("class") ?? ""))
+    add("UI_CUSTOM", "不能以 pui-custom 声明代替组件复用。用公共组件组合或占位。", line);
+  if (!tag || !/^[a-z]+$/.test(tag)) return;
+  const type = attr("type");
+  if (tag === "input" && type === "hidden") return;
+  let control = tag === "input" ? inputControls.get(type) ?? "Input" : nativeAlternatives.get(tag);
+  if (!control && node.tagType === 0) {
+    control = roleControls.get(attr("role"));
+    if (!control && ["div","span","a","i"].includes(tag) && !attr("href") &&
+        node.props.some(p => p.name === "on" && p.arg?.content === "click" && p.exp?.content.trim()))
+      control = "Button";
+  }
+  if (!control) return;
+  const target = control === "Textarea" ? "WorkbenchInput 多行模式或 ChatPanel" :
+    (portal ? "Portal" : "Workbench") + control;
+  add("NATIVE_SUBSTITUTE", "<" + tag + "> 请先查 " + target +
+    "，不满足时组合公共组件。仍缺能力用公共组件占位并标 data-pui-gap，禁止自制控件。", line);
+}
+
 const iconGlyph = /[✦★✕✖⚠➔➜]/u;
 const shellComponents = new Set(["WorkbenchTopNav", "WorkbenchScrollbar", "WorkbenchFooter", "WorkbenchHostShell"]);
 
@@ -257,6 +350,17 @@ export function checkSource(
     mockFilename.test(relativeFile) ||
     testFile.test(file) ||
     developmentEntry.test(file);
+  // Limit composition rules to business SFCs, never to mock data or the preview shell.
+  const portalPage = /(?:^|\/)portal[^/]*\//.test(relativeFile) || /huawei-partner-portal-ui/.test(source);
+  const workbenchPage = sfc && !mockContext &&
+    !/(?:^|\/)(?:preview-entry|portal[^/]*|ai-[^/]*)\//.test(relativeFile) &&
+    !/from\s*['"]huawei-partner-(?:portal|ai)-ui/.test(source) &&
+    (/(?:^|\/)workbench-[^/]+\//.test(relativeFile) || /<Workbench[A-Z]|@workbench\/ui-vue3/.test(source));
+  const storyCopy = /当前体验角色|本演示不可|模拟身份切换|演示(?:中可直接|说明|路线|视角|范围|日期|控制台|步骤|工作台)|重置演示|重置样例|样例重置|故事控制|本地演示|多屏原型|演示状态已同步/;
+  function checkStoryCopy(value, node) {
+    if (workbenchPage && typeof value === "string" && storyCopy.test(value))
+      add("WB_STORY_COPY", "演示说明、路线、模拟身份和重置请移到 preview-entry 故事控制面板（--story）或 README。", node.loc.start.line);
+  }
   const childScope = (parent, kind = "block") => ({
     parent,
     kind,
@@ -770,7 +874,28 @@ export function checkSource(
               .join(""),
         )
         .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "");
+      // Match a named, skinned widget, never a plain layout wrapper or a modifier alone.
+      if (sfc && !mockContext && !relativeFile.startsWith("preview-entry/") &&
+          /\.(?:[\w-]+-)?(?:card|modal|dialog|drawer|btn|button|hero|chat-panel|assistant-panel|metric|kpi)$/.test(selector.trim())) {
+        const props = new Set(rule.nodes.filter(n => n.type === "decl").map(n => n.prop));
+        if (!portalPage && /(?:^|[.-])(?:metric|kpi)(?:-card)?$/i.test(selector.trim()) &&
+            props.has("padding") && props.has("border-radius") &&
+            rule.nodes.some(n => n.prop === "border" && !/^(none|0)$/.test(n.value)))
+          add("UI_METRIC_CARD", "指标卡请用 WorkbenchMetricCard，外层只负责布局。", offset + rule.source.start.line);
+        else if ((props.has("background") || props.has("background-color")) &&
+            (props.has("border-radius") || props.has("box-shadow")) && props.has("padding"))
+          add("UI_CUSTOM", "自绘外观 " + selector + " 请改用公共卡片、按钮、弹层或助手组件组合。", offset + rule.source.start.line);
+      }
       // CSS has already been parsed; inspect class tokens and combinators, not arbitrary file text.
+      if (workbenchPage) {
+        const declarations = new Map(rule.nodes.filter((item) => item.type === "decl").map((item) => [item.prop, item.value]));
+        if (/\.([\w-]+-)?hero\b/i.test(selector) && /gradient\(/.test(declarations.get("background") ?? declarations.get("background-image") ?? ""))
+          add("WB_CUSTOM_HERO", "工作台默认使用页面标题与业务操作，复核渐变 Hero 的业务依据。", offset + rule.source.start.line, "warning");
+        if (/var\(--wb-color-brand/.test(declarations.get("border-left") ?? "") ||
+            (/::before/.test(selector) && declarations.get("height") === "100%" && declarations.get("left") === "0" &&
+             /var\(--wb-color-brand/.test(declarations.get("background") ?? "")))
+          add("WB_ACCENT_STRIPE", "复核自绘品牌色侧条，状态提示优先用公共组件。", offset + rule.source.start.line, "warning");
+      }
       const internal = /\.(?:wb|tr)-[\w-]*/.test(selector);
       const descendant =
         /\.partner-ai(?:[\w.#:[\]=()-]*)(?:\s+(?![,)])|\s*[>+~])/.test(
@@ -940,9 +1065,30 @@ export function checkSource(
       iconComponents.test(origin.member)
     );
   }
-  function visitTemplate(node, parentContract) {
+  function visitTemplate(node, parentContract, insideCard = false) {
     const scope = templateScopes.get(node) ?? moduleScope;
     let contract;
+    if (workbenchPage) {
+      if (node.type === 2) checkStoryCopy(node.content, node);
+      if (node.type === 5) checkStoryCopy(staticValue(expression(node.content.content, scope)), node);
+      if (node.type === 1) {
+        for (const prop of node.props) {
+          if (prop.type === 6 && ["title", "label", "placeholder", "aria-label", "description"].includes(prop.name))
+            checkStoryCopy(prop.value?.content, prop);
+          if (prop.type === 7 && prop.name === "bind" && prop.exp && ["title", "label", "placeholder", "aria-label", "description"].includes(prop.arg?.content))
+            checkStoryCopy(staticValue(expression(prop.exp.content, scope)), prop);
+        }
+        const tag = componentName(node.tag);
+        if (tag === "WorkbenchCard") {
+          if (insideCard) add("WB_NESTED_CARD", "卡片内优先用列表、分隔线和字段组，复核嵌套依据。", node.loc.start.line, "warning");
+          insideCard = true;
+        }
+        if (tag !== "WorkbenchCardGrid" && node.children.some((child) => child.type === 1 &&
+          /^Workbench(?:Metric)?Card$/.test(componentName(child.tag)) &&
+          child.props.some((prop) => prop.name === "for")))
+          add("WB_CARD_GRID", "重复排列卡片优先使用 WorkbenchCardGrid。", node.loc.start.line, "warning");
+      }
+    }
     if (!mockContext && node.type === 2 && iconGlyph.test(node.content))
       add("ICON_UNICODE", "Look up the icon with find_icon.mjs and use WorkbenchIcon or AiIcon.", node.loc.start.line, "warning");
     if (node.type === 1) {
@@ -958,8 +1104,15 @@ export function checkSource(
         if (usage && !binding && node.tagType === 1) usage.names.add(local);
         if (usage && origin?.member === "default" && /(?:^|\/)WorkbenchHostShell\.vue$/.test(origin.module))
           usage.names.add("WorkbenchHostShell");
-        if (nativeAlternatives.has(node.tag))
-          add("NATIVE_SUBSTITUTE", "Use the public " + nativeAlternatives.get(node.tag) + " for <" + node.tag + ">.", node.loc.start.line, "warning");
+        if (!/(?:^|\/)preview-entry\//.test(relativeFile)) {
+          const attr = key => {
+            const prop = node.props.find(p => p.name === key ||
+              (p.name === "bind" && p.arg?.content === key));
+            return prop?.type === 6 ? prop.value?.content :
+              prop?.exp ? staticValue(expression(prop.exp.content, scope)) : undefined;
+          };
+          checkPublicUi(node, attr, portalPage, contract && origin?.member, add);
+        }
         validateElement(node, contract, parentContract, attr => staticValue(expression(attr.exp?.content ?? "", scope)), add);
       }
       for (const prop of node.props) {
@@ -1010,9 +1163,58 @@ export function checkSource(
     }
     if (templateAsts.has(node))
       jsScan(templateAsts.get(node), node.loc.start.line - 1);
-    for (const child of node.children ?? []) visitTemplate(child, contract);
+    for (const child of node.children ?? []) visitTemplate(child, contract, insideCard);
+  }
+  // Check the public component's role as well as its origin. A repeated row
+  // belongs to the list, but a dialog has its own action group.
+  function checkActionGroups(parent, repeated = false) {
+    let primary = false;
+    for (const child of parent.children ?? []) {
+      if (child.type !== 1) continue;
+      const scope = templateScopes.get(child) ?? moduleScope;
+      const local = componentName(child.tag);
+      const binding = lookup(local, scope);
+      const name = binding ? importOrigin(expression(local, scope))?.member : local;
+      const directive = key => child.props.find(p => p.type === 7 && p.name === key);
+      const attr = key => child.props.find(p => p.type === 6 && p.name === key ||
+        p.name === "bind" && p.arg?.content === key);
+      const loop = repeated || !!directive("for");
+      if (name === "PortalButton" || name === "WorkbenchButton") {
+        const appearance = attr("appearance");
+        const expr = appearance?.exp?.content ?? "";
+        const value = appearance?.type === 6 ? appearance.value?.content :
+          expr ? staticValue(expression(expr, scope)) : undefined;
+        const click = child.props.find(p => p.name === "on" && p.arg?.content === "click")?.exp?.content ?? "";
+        const filterAction = /\b(?:setFilter\w*|filterBy\w*|selectFilter\w*)\s*\(|\b(?:filters?\.\w+|\w*Filter|filter|category|direction|level|mode)(?:\.value)?\s*=(?!=)/.test(click);
+        const selected = expr.includes("?") && /(?:===?|!==?)|\.includes\s*\(/.test(expr);
+        // aria-pressed alone also represents save/follow on repeated cards.
+        const options = directive("for")?.exp?.content ?? "";
+        const filterOptions = /全部|不限|filters?|categories|directions|levels|modes|options/i.test(options);
+        if (portalPage && ((loop && filterAction) || (options && (selected || (filterOptions && attr("aria-pressed")))) ||
+            (filterAction && (selected || attr("aria-pressed") || /^(?:setFilter|filterBy|selectFilter)/.test(click)))))
+          add("PORTAL_BUTTON_FILTER", "筛选项使用 PortalFilterChips 或 PortalFilterPanel，按钮只用于执行动作。", child.loc.start.line);
+        // A data-* spread does not change the default appearance. For unknown
+        // objects defer to the rendered check instead of guessing the value.
+        const maySupplyAppearance = child.props.some(p => {
+          if (p.name !== "bind" || p.arg) return false;
+          const obj = resolveConstant(expression(p.exp?.content ?? "", scope));
+          return !obj || !ts.isObjectLiteralExpression(obj) || obj.properties.some(field =>
+            !field.name || ts.isComputedPropertyName(field.name) || field.name.text === "appearance");
+        });
+        const implicit = !appearance && !maySupplyAppearance;
+        if (implicit || value === "primary") {
+          const conditional = ["if", "else-if", "else", "show"].some(directive);
+          if (loop || primary && !conditional)
+            add(portalPage ? "PORTAL_PRIMARY_GROUP" : "UI_PRIMARY_GROUP", "同一操作区默认只留一个强调填充按钮，省略 appearance 也是 primary。重复操作用 secondary 或 text。", child.loc.start.line);
+          if (!conditional) primary = true;
+        }
+      }
+      checkActionGroups(child, /^(Portal|Workbench)(Modal|Drawer|Dialog)$/.test(name) ? false : loop);
+    }
   }
   if (template) prepareTemplate(template);
+  if (template && !mockContext && !/(?:^|\/)preview-entry\//.test(relativeFile))
+    checkActionGroups(template);
   if (template) visitTemplate(template);
   return findings.sort(
     (a, b) => a.line - b.line || a.rule.localeCompare(b.rule),
@@ -1150,6 +1352,7 @@ export function checkVueDirectory(
   const usage = { names: new Set(), host: false };
   const delivery = resolve(root, "delivery.json");
   const skeleton = existsSync(delivery) ? JSON.parse(readFileSync(delivery, "utf8")).skeleton : undefined;
+  let guideSource = "", multipageSource = "";
   const testDirs = [];
   const business = [];
   let files = 0;
@@ -1175,8 +1378,11 @@ export function checkVueDirectory(
         !entry.name.endsWith(".d.ts")
       ) {
         files++;
+        const source = readFileSync(path, "utf8");
+        if (path === resolve(root, "preview-entry/dev-entry.ts")) guideSource = source;
+        if (path === resolve(root, "pages/workbench-multipage/Page.vue")) multipageSource = source;
         findings.push(
-          ...checkSource(readFileSync(path, "utf8"), {
+          ...checkSource(source, {
             file: relative(root, path).replaceAll("\\", "/"),
             iconNames, contracts, usage: Array.isArray(skeleton?.required) ? usage : undefined,
           }),
@@ -1185,6 +1391,10 @@ export function checkVueDirectory(
     }
   }
   scan(root);
+  if (multipageSource && guideSource.includes("伙伴激励申报与审批") &&
+      !multipageSource.includes("伙伴激励"))
+    findings.push({ file: "preview-entry/dev-entry.ts", line: 1, rule: "WB_STORY_TEMPLATE", severity: "error",
+      message: "故事控制仍在讲解默认伙伴激励场景，请替换为当前业务的说明和路线。" });
   if (Array.isArray(skeleton?.required)) {
     const waived = new Set((skeleton.waived ?? []).filter(w => typeof w?.reason === "string" && w.reason.trim()).map(w => w.name));
     for (const name of new Set(skeleton.required))
@@ -1202,6 +1412,19 @@ export function checkVueDirectory(
       .length,
     findings,
   };
+}
+
+export function publicUiFindings(directory) {
+  return checkVueDirectory(directory).findings.filter(f =>
+    ["UI_CANCEL_BUTTON", "UI_CHAT_ERROR", "UI_METRIC_CARD", "UI_DEBUG_GRID", "UI_HERO_ACTION", "UI_PRIMARY_GROUP", "PORTAL_BLOCK", "UI_FIELD_ROLE", "PORTAL_BUTTON_FILTER", "PORTAL_PRIMARY_GROUP", "NATIVE_SUBSTITUTE", "UI_CUSTOM", "UI_GAP", "UI_GAP_INVALID", "SKELETON_REQUIRED"].includes(f.rule));
+}
+
+export function requirePublicUi(directory) {
+  const findings = publicUiFindings(directory);
+  // An unfinished page can be previewed with a partial shell. Full checks still require it.
+  const errors = findings.filter(f => f.severity === "error" && f.rule !== "SKELETON_REQUIRED");
+  if (errors.length) throw new Error(errors.map(f => f.file + ":" + f.line + " " + f.rule + " " + f.message).join("\n"));
+  return findings.filter(f => f.rule === "UI_GAP");
 }
 
 function main(args) {

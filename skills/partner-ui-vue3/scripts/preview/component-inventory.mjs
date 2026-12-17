@@ -202,11 +202,12 @@ export function componentSummary(manifest) {
           .join('、') || '无'),
     ]),
     ...manifest.customComponents.map(({ name, file }) => '- ' + name + ' 位于 `' + file + '`'),
+    ...(manifest.componentGaps ?? []).map(g => '- 待确认 ' + g.file + ':' + g.line + ' ' + g.message),
     end,
   ].join('\n');
 }
 
-export function syncInventory(root) {
+export function syncInventory(root, gaps) {
   const filename = resolve(root, 'delivery.json');
   if (!lstatSync(filename, { throwIfNoEntry: false })?.isFile()) return;
   const original = readFileSync(filename, 'utf8');
@@ -236,6 +237,8 @@ export function syncInventory(root) {
     return sources.get(file);
   };
   inventory(manifest, read);
+  if (gaps && !gaps.length) delete manifest.componentGaps;
+  if (gaps?.length) manifest.componentGaps = gaps.map(({ file, line, message }) => ({ file, line, message }));
   const json = JSON.stringify(manifest, null, 2) + '\n';
   if (json !== original) writeFileSync(filename, json);
   const doc = resolve(root, 'DELIVERY.md');

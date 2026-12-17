@@ -1,5 +1,7 @@
 # 整页配方 4：多页联动原型与故事线演示（`workbench-multipage`）
 
+需要演示说明、路线、模拟身份或重置时，创建命令加 `--story`，只在 `preview-entry/` 配置左侧故事控制面板。正式业务页只放业务信息与操作。详见 Skill 内 `references/recipes/workbench-story-control.md`。
+
 本配方全面替代已归档的旧版 JS 原型（`partner-ui-pages`），用标准 Vue 3 + TypeScript SFC 直接交付可交互多屏原型，后续交接研发零重写成本。
 
 ## 生成起点

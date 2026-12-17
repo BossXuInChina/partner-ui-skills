@@ -70,9 +70,9 @@ export function createMultipageMockApi(): MultipageWorkspaceApi {
       const pending = rows.filter((item) => item.status === 'pending').length;
       const approved = rows.filter((item) => item.status === 'approved').length;
       return [
-        { id: 'total', label: '本季申报单数', value: String(rows.length), delta: '演示数据' },
+        { id: 'total', label: '本季申报单数', value: String(rows.length), delta: '含全部审批状态' },
         { id: 'pending', label: '待审批事项', value: String(pending), delta: '需优先处理' },
-        { id: 'approved', label: '已通过核销', value: String(approved), delta: '跨页实时联动' },
+        { id: 'approved', label: '已通过核销', value: String(approved), delta: '审批已完成' },
       ];
     },
   };

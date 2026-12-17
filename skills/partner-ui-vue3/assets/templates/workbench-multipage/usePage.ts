@@ -35,18 +35,21 @@ export function usePage(api: MultipageWorkspaceApi) {
       state.orders = orders;
       state.metrics = metrics;
     } catch (error) {
-      state.error = error instanceof Error ? error.message : '加载多页演示数据失败';
+      state.error = error instanceof Error ? error.message : '加载申报数据失败';
     } finally {
       state.loading = false;
     }
   }
 
   function openDetail(id: string) {
+    state.error = '';
+    state.notice = '';
     state.selectedId = id;
     state.drawerOpen = true;
   }
 
   function closeDetail() {
+    state.error = '';
     state.drawerOpen = false;
   }
 
@@ -55,8 +58,8 @@ export function usePage(api: MultipageWorkspaceApi) {
     try {
       await api.updateStatus(id, status, note);
       await loadAll();
-      state.notice =
-        status === 'approved' ? `已批准 ${id}（演示状态已同步到全部页面）` : `已退回 ${id}`;
+      if (state.error) return;
+      state.notice = status === 'approved' ? `已批准 ${id}` : `已退回 ${id}`;
       state.drawerOpen = false;
     } catch (error) {
       state.error = error instanceof Error ? error.message : '更新状态失败';

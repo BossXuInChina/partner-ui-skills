@@ -6,6 +6,7 @@ import {
   WorkbenchButton,
   WorkbenchButtonRadioGroup,
   WorkbenchCard,
+  WorkbenchChart,
   WorkbenchEmptyState,
   WorkbenchFooter,
   WorkbenchMetricCard,
@@ -151,15 +152,6 @@ import { copy } from './locale/zh-CN';
                 :data-feature-name="copy.text19"
               >
                 <div class="trend-head">
-                  <div class="legend feature-text-s">
-                    <span
-                      ><i style="background: var(--wb-color-info-primary)"></i
-                      >{{ copy.text33 }}</span
-                    >
-                    <span
-                      ><i style="background: var(--wb-color-success)"></i>{{ copy.text34 }}</span
-                    >
-                  </div>
                   <WorkbenchButtonRadioGroup
                     :model-value="range"
                     :items="[
@@ -171,50 +163,19 @@ import { copy } from './locale/zh-CN';
                   />
                 </div>
                 <WorkbenchEmptyState
-                  v-if="!chart.bars.length"
+                  v-if="!chart.categories.length"
                   type="no-data"
                   level="local"
                 />
-                <svg
+                <WorkbenchChart
                   v-else
-                  :viewBox="`0 0 ${chart.w} ${chart.h}`"
-                  role="img"
-                  :aria-label="copy.text23"
-                >
-                  <line
-                    class="axis"
-                    :x1="0"
-                    :x2="chart.w"
-                    :y1="chart.h - 24"
-                    :y2="chart.h - 24"
-                  />
-                  <g
-                    v-for="(b, i) in chart.bars"
-                    :key="b.m"
-                  >
-                    <rect
-                      class="bar"
-                      :class="{ 'is-last': i === chart.bars.length - 1 }"
-                      :x="b.x"
-                      :y="b.y"
-                      :width="b.bw"
-                      :height="b.bh"
-                      rx="2"
-                    />
-                    <text
-                      class="label"
-                      :x="b.x + b.bw / 2"
-                      :y="chart.h - 6"
-                      text-anchor="middle"
-                    >
-                      {{ b.m }}
-                    </text>
-                  </g>
-                  <polyline
-                    class="line"
-                    :points="chart.line"
-                  />
-                </svg>
+                  type="bar"
+                  :categories="chart.categories"
+                  :series="chart.series"
+                  unit-right="%"
+                  :max-right="100"
+                  :height="240"
+                />
               </div>
             </WorkbenchCard>
 
@@ -343,43 +304,8 @@ import { copy } from './locale/zh-CN';
 .trend-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--wb-spacing-component-md);
-}
-.trend svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.trend .axis {
-  stroke: var(--wb-color-border-separator);
-  stroke-width: 1;
-}
-.trend .label {
-  fill: var(--wb-color-text-secondary);
-  font-size: var(--wb-font-caption-m-font-size);
-}
-.trend .bar {
-  fill: var(--wb-color-info-primary);
-}
-.trend .bar.is-last {
-  fill: var(--wb-color-brand);
-}
-.trend .line {
-  fill: none;
-  stroke: var(--wb-color-success);
-  stroke-width: 2;
-}
-.legend {
-  display: flex;
-  gap: var(--wb-spacing-component-lg);
-}
-.legend i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--wb-radius-full);
-  margin-inline-end: var(--wb-spacing-component-xs);
 }
 .todo-item {
   display: flex;

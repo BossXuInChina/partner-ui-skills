@@ -5,6 +5,7 @@ import {
   WorkbenchBreadcrumb,
   WorkbenchButton,
   WorkbenchCard,
+  WorkbenchCardGrid,
   WorkbenchDrawer,
   WorkbenchEmptyState,
   WorkbenchFooter,
@@ -64,13 +65,16 @@ function onTopNavChange(key: unknown) {
 }
 
 function onDrawerChange(open: unknown) {
-  if (open === false) closeDetail();
+  if (open === false) {
+    closeDetail();
+    approvalNote.value = '';
+  }
 }
 
 async function submitDecision(status: OrderStatus) {
   if (!selectedOrder.value) return;
   await decide(selectedOrder.value.id, status, approvalNote.value);
-  approvalNote.value = '';
+  if (!state.error) approvalNote.value = '';
 }
 </script>
 
@@ -97,7 +101,7 @@ async function submitDecision(status: OrderStatus) {
       />
 
       <WorkbenchAlert
-        v-if="state.error"
+        v-if="state.error && !state.drawerOpen"
         type="error"
         :message="state.error"
         :show-close="false"
@@ -117,10 +121,7 @@ async function submitDecision(status: OrderStatus) {
       >
         <div class="mp-header">
           <div>
-            <h1 class="mp-title">伙伴激励多页演示工作台</h1>
-            <p class="mp-subtitle">
-              基于 Vue 3 + Hash 路由的多屏原型，所有状态与审批变更在多页之间实时联动。
-            </p>
+            <h1 class="mp-title">伙伴激励</h1>
           </div>
           <div class="mp-actions">
             <WorkbenchButton
@@ -138,14 +139,12 @@ async function submitDecision(status: OrderStatus) {
           </div>
         </div>
 
-        <div class="mp-metrics">
+        <WorkbenchCardGrid>
           <WorkbenchMetricCard
-            v-for="metric in state.metrics"
-            :key="metric.id"
-            :items="[metric]"
-            :footer="{ kind: 'metadata', text: metric.delta }"
+            :items="state.metrics"
+            layout="row"
           />
-        </div>
+        </WorkbenchCardGrid>
 
         <WorkbenchCard>
           <template #header><h2 class="feature-title-m">近期申报动态</h2></template>
@@ -182,7 +181,6 @@ async function submitDecision(status: OrderStatus) {
         <div class="mp-header">
           <div>
             <h1 class="mp-title">激励申报清单</h1>
-            <p class="mp-subtitle">支持关键词检索与状态切换，点击行操作打开右侧抽屉核验。</p>
           </div>
           <div class="mp-toolbar">
             <WorkbenchInput
@@ -238,7 +236,6 @@ async function submitDecision(status: OrderStatus) {
         <div class="mp-header">
           <div>
             <h1 class="mp-title">待我审批（{{ pendingOrders.length }}）</h1>
-            <p class="mp-subtitle">审批通过或退回后，总览指标与清单状态自动同步。</p>
           </div>
           <WorkbenchButton
             appearance="secondary"
@@ -290,6 +287,11 @@ async function submitDecision(status: OrderStatus) {
         v-if="selectedOrder"
         class="mp-drawer-body"
       >
+        <WorkbenchAlert
+          v-if="state.error"
+          type="error"
+          :message="state.error"
+        />
         <p><strong>伙伴名称：</strong>{{ selectedOrder.partnerName }}</p>
         <p><strong>归属区域：</strong>{{ selectedOrder.region }}</p>
         <p><strong>申报金额：</strong>{{ selectedOrder.amount }}</p>
@@ -301,7 +303,12 @@ async function submitDecision(status: OrderStatus) {
             placeholder="输入审批备注（可选）"
           />
         </div>
-        <div class="mp-actions">
+      </div>
+      <template #footer>
+        <div
+          v-if="selectedOrder"
+          class="mp-actions"
+        >
           <WorkbenchButton
             appearance="primary"
             @click="submitDecision('approved')"
@@ -315,7 +322,7 @@ async function submitDecision(status: OrderStatus) {
             退回补正
           </WorkbenchButton>
         </div>
-      </div>
+      </template>
     </WorkbenchDrawer>
 
     <WorkbenchFooter />
@@ -347,22 +354,12 @@ async function submitDecision(status: OrderStatus) {
   font-weight: 600;
   color: var(--wb-color-text-primary);
 }
-.mp-subtitle {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: var(--wb-color-text-secondary);
-}
 .mp-actions,
 .mp-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-.mp-metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
 }
 .mp-drawer-body {
   display: flex;

@@ -83,6 +83,9 @@ for (const template of ['ai-workspace-chat', 'workbench-list']) {
       assert.equal(pkg.dependencies[name], 'file:./' + tarball);
       assert.equal(sha256(resolve(out, tarball)), expected);
     }
+    const frozen = read(out, 'pnpm-lock.yaml');
+    assert.ok(frozen.includes('specifier: file:./vendor/'));
+    assert.ok(!frozen.includes('file:../../vendor/'));
     assert.equal(read(out, 'pnpm-workspace.yaml'), read(harness, 'pnpm-workspace.yaml'));
     assert.equal(read(out, 'eslint.config.mjs'), read(harness, 'eslint.config.mjs'));
     assert.equal(read(out, 'index.html'), read(harness, 'index.html'));
@@ -129,6 +132,7 @@ for (const template of ['ai-workspace-chat', 'workbench-list']) {
         '@opentiny/tiny-robot/dist/style.css',
         'huawei-partner-ai-ui/styles.css',
         './styles.css',
+        './drawer-motion.css',
       ],
     );
     for (const command of ['pnpm install', 'VITE_ENABLE_MOCKS=true pnpm dev', 'pnpm verify']) {
@@ -151,6 +155,7 @@ test('relative mode runs from an isolated Skill and needs no local installation'
   const standalone = resolve(scratch, 'isolated-skill');
   mkdirSync(resolve(standalone, 'scripts'), { recursive: true });
   for (const asset of [
+    'references/icons.json', 'scripts/check_vue.mjs', 'scripts/tooling.mjs', 'scripts/preview-toolchain/typescript.cjs',
     'scripts/preview/component-inventory.mjs',
     'scripts/preview-toolchain/compiler-sfc.cjs',
     'references/component-contracts.json',
@@ -323,4 +328,39 @@ test('export inventories reachable components from the edited page and preserves
   assert.deepEqual(replaced.customComponents, []);
   assert.deepEqual(replaced.pages[0].components, ['WorkbenchAlert']);
   assert.deepEqual(Object.keys(replaced.pages[0].componentPackages), ['@workbench/ui-vue3']);
+});
+
+test('renamed feature exports use the preview factory and router API, with isolated test storage', () => {
+  const feature = resolve(scratch, 'changed-contract');
+  const out = resolve(scratch, 'changed-starter');
+  createFeature({ name: 'changed', template: 'workbench-multipage', directory: feature });
+  for (const file of files(feature).filter(file => file.endsWith('.ts'))) {
+    const source = read(feature, file).replaceAll('MultipageWorkspaceApi', 'ClaimsApi')
+      .replaceAll('createMultipageMockApi', 'createClaimsMockApi');
+    writeFileSync(resolve(feature, file), source);
+  }
+  exportFeatureProject({ feature, out });
+  const adapter = read(out, 'src/dev-api.ts');
+  assert.match(adapter, /createClaimsMockApi\(\)/);
+  assert.match(adapter, /Parameters<typeof createFeatureRoutes>/);
+  assert.doesNotMatch(adapter, /MultipageWorkspaceApi|createMultipageMockApi/);
+  assert.match(read(out, 'vite.config.ts'), /setupFiles: .*test-storage/);
+  assert.match(read(out, 'build/test-storage.ts'), /beforeEach/);
+  assert.ok(read(out, 'src/main.ts').includes("import './drawer-motion.css';"));
+  assert.doesNotMatch(read(out, 'src/main.ts'), /mountStory/);
+});
+
+test('changing a contract while keeping the same factory does not emit stale API operations', () => {
+  for (const template of ['workbench-multipage', 'ai-workspace-chat']) {
+    const feature = resolve(scratch, 'contract-'+template);
+    createFeature({name:'changed',template,directory:feature});
+    const path=resolve(feature,'pages',template,'api.ts');
+    writeFileSync(path,readFileSync(path,'utf8').replace('loadMetrics(', 'loadBalances(').replace('executeAction(', 'saveDraft('));
+    const out=feature+'-export';
+    exportFeatureProject({feature,out});
+    const text=read(out,'src/dev-api.ts');
+    assert.match(text,/Parameters<typeof createFeatureRoutes>/);
+    assert.doesNotMatch(text,/unconfiguredApi|loadMetrics:|executeAction:/);
+    assert.match(text,/import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS/);
+  }
 });

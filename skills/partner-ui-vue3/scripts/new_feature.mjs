@@ -66,6 +66,7 @@ export const FEATURE_TEMPLATES = Object.freeze({
     skeletonRequired: [
       'WorkbenchTopNav',
       'WorkbenchMetricCard',
+      'WorkbenchChart',
       'WorkspaceSmartCard',
       'WorkbenchFooter',
     ],
@@ -351,13 +352,6 @@ function draftDelivery(name, template, identity, files, skillVersion, standalone
   const page = `pages/${template}/Page.vue`;
   const route = standalone ? '/' : '/' + name;
   const customComponents = [];
-  if (template === 'workbench-dashboard')
-    customComponents.push({
-      name: 'DashboardTrendChart',
-      file: page,
-      reason: 'Feature-owned token-based SVG trend chart; no product chart library is integrated.',
-      suggestedPackageComponent: null,
-    });
   return {
     feature: name,
     skillVersion: skillVersion.version,
@@ -396,7 +390,7 @@ function draftDelivery(name, template, identity, files, skillVersion, standalone
         status: 'to-confirm',
       },
     ],
-    checks: ['typecheck', 'lint', 'check:rules', 'unit', 'build', 'smoke', 'visual-parity'].map(
+    checks: ['typecheck', 'lint', 'check:rules', 'unit', 'build', 'smoke', 'design-review', 'visual-parity'].map(
       (check) => ({
         name: check,
         command: null,
@@ -449,7 +443,7 @@ function integrationNotes(name, template, identity, standalone) {
     : hostShell
       ? `\n\n模板默认启用独立宿主。已有工作台用 \`createFeatureRoutes(api, { shell: 'host' })\`，由外部宿主提供滚动、导航和页脚。布局变量与历史注入说明见 [模板说明](pages/${template}/README.md)。`
       : '';
-  return `# ${name} 接入起点\n\n此目录未安装依赖、未改宿主配置，所有检查均未运行。工具脚本可在Node22.12执行；附带pnpm11.22验证工程实际需要Node22.13+，产品遵循自身工具链约定。按宿主已有 router/store/transport/i18n/测试约定接入；API 契约在 pages/${template}/api.ts，当前为 assumed。真实 URL/鉴权/decoder/幂等与权限由宿主实现并注入，不能直接使用 harness 的验证端点。\n\n## 文件与路由\n\n从本模块 index.ts 导入 createFeatureRoutes(api${ai || list ? ', options?' : ''})，把返回记录接入宿主 router；Page 按需加载，路由为 /${name}。Page 可通过 loadFeaturePage() 动态加载后直接组合使用。不要静态导入整个 AI 页面来替代懒路由。${listNotes}\n\n已复制所选模板的源码、单测和 mocks，仅递归复制实际需要的 scaffold。@scaffold 引用已改成模块内相对路径，不要求宿主增加或覆盖同名全局 alias。feature-dom.d.ts 仅声明标准 data-* DOM 属性；确保宿主 tsconfig 包含本目录。生产入口不导入 mocks 或测试。离线预览入口为 preview-entry/dev-entry.ts，其中显式注入 mock API。\n\nindex.ts 引入 styles/layout.css。应用入口各导入一次 ${ai || template === 'workbench-dashboard' ? 'Workbench CSS、TinyRobot 公开样式、AI UI CSS，保持此顺序' : 'Workbench CSS'}；需要 AI 的实际调用顺序参见 Skill integration.md。字体由宿主通过 --partner-ui-host-font-family 提供，功能无字体。${ai ? `\nAI Page 的 API 与 historyNamespace 均必填；routes factory 默认给 partner-feature-${name}，多账号/租户应由宿主再隔离。storage 默认不注入，workspace persistHistory 默认 false，不自动访问 localStorage。真实续传能力只有后端支持后才接入。` : ''}\n\n## 依赖与来源\n\n依赖安装位置由宿主确定，工具不会执行安装。以下 tarball 来自原 Skill 的 vendor/，未复制进本功能：\n\n${identity.packages.map((entry) => `- ${entry.name}@${entry.version}: file:<Skill根>/${entry.source.file}; SHA-256 ${entry.source.sha256}`).join('\n')}\n\nVue 目标3.5.13；router使用宿主的vue-router 4，Vue peer范围见delivery.json。直接使用TinyRobot组件/类型的功能须在产品声明@opentiny/tiny-robot@0.5.1；当前scaffold关闭按钮使用其公开TrActionButton。不要依赖传递依赖恰好可解析。API/测试按实际消费还需要Vue、Vitest、@vue/test-utils和宿主现有SFC构建工具。\n\n交付草稿的 source.file 按原 Skill 锁根解析（scope=skill-lock），不声称本目录已经包含或安装tarball。宿主vendor并安装后更新真实位置、resolved Vue和单实例证据。\n\n## 验证后更新清单\n\n用宿主实际命令完成类型、Lint、规则、单测、构建及headless smoke；check_vue.mjs可对本目录运行。先确认业务加载/空/错误/取消/防重/显式重试和键盘路径。\n\n若沿用附带routeChunkReport，在验证工程副本配置实际位置，例如 routes:[{route:'/${name}',file:'src/features/${name}/pages/${template}/Page.vue',business:${!ai}}]；不要保留默认六路归因来验证单个模块。插件不在本次生成物中复制。\n\n记录实际路由静态/动态/共享闭包与TinyRobot位置，再把delivery.json的not-run/null改为真实结果；当前API、平台、视觉对照与生产资格均未验证。DELIVERY.md须从更新后的delivery.json重新生成，保持一致。\n`;
+  return `# ${name} 接入起点\n\n此目录未安装依赖、未改宿主配置，所有检查均未运行。工具脚本可在Node22.12执行；附带pnpm11.22验证工程实际需要Node22.13+，产品遵循自身工具链约定。按宿主已有 router/store/transport/i18n/测试约定接入；API 契约在 pages/${template}/api.ts，当前为 assumed。真实 URL/鉴权/decoder/幂等与权限由宿主实现并注入，不能直接使用 harness 的验证端点。\n\n## 文件与路由\n\n从本模块 index.ts 导入 createFeatureRoutes(api${ai || list ? ', options?' : ''})，把返回记录接入宿主 router；Page 按需加载，路由为 /${name}。Page 可通过 loadFeaturePage() 动态加载后直接组合使用。不要静态导入整个 AI 页面来替代懒路由。${listNotes}\n\n已复制所选模板的源码、单测和 mocks，仅递归复制实际需要的 scaffold。@scaffold 引用已改成模块内相对路径，不要求宿主增加或覆盖同名全局 alias。feature-dom.d.ts 声明标准 data-* DOM 属性与组件缺口标记 data-pui-gap；确保宿主 tsconfig 包含本目录。生产入口不导入 mocks 或测试。离线预览入口为 preview-entry/dev-entry.ts，其中显式注入 mock API。\n\nindex.ts 引入 styles/layout.css。应用入口各导入一次 ${ai || template === 'workbench-dashboard' ? 'Workbench CSS、TinyRobot 公开样式、AI UI CSS，保持此顺序' : 'Workbench CSS'}；需要 AI 的实际调用顺序参见 Skill integration.md。字体由宿主通过 --partner-ui-host-font-family 提供，功能无字体。${ai ? `\nAI Page 的 API 与 historyNamespace 均必填；routes factory 默认给 partner-feature-${name}，多账号/租户应由宿主再隔离。storage 默认不注入，workspace persistHistory 默认 false，不自动访问 localStorage。真实续传能力只有后端支持后才接入。` : ''}\n\n## 依赖与来源\n\n依赖安装位置由宿主确定，工具不会执行安装。以下 tarball 来自原 Skill 的 vendor/，未复制进本功能：\n\n${identity.packages.map((entry) => `- ${entry.name}@${entry.version}: file:<Skill根>/${entry.source.file}; SHA-256 ${entry.source.sha256}`).join('\n')}\n\nVue 目标3.5.13；router使用宿主的vue-router 4，Vue peer范围见delivery.json。直接使用TinyRobot组件/类型的功能须在产品声明@opentiny/tiny-robot@0.5.1；当前scaffold关闭按钮使用其公开TrActionButton。不要依赖传递依赖恰好可解析。API/测试按实际消费还需要Vue、Vitest、@vue/test-utils和宿主现有SFC构建工具。\n\n交付草稿的 source.file 按原 Skill 锁根解析（scope=skill-lock），不声称本目录已经包含或安装tarball。宿主vendor并安装后更新真实位置、resolved Vue和单实例证据。\n\n## 验证后更新清单\n\n用宿主实际命令完成类型、Lint、规则、单测、构建及headless smoke；check_vue.mjs可对本目录运行。先确认业务加载/空/错误/取消/防重/显式重试和键盘路径。\n\n若沿用附带routeChunkReport，在验证工程副本配置实际位置，例如 routes:[{route:'/${name}',file:'src/features/${name}/pages/${template}/Page.vue',business:${!ai}}]；不要保留默认六路归因来验证单个模块。插件不在本次生成物中复制。\n\n记录实际路由静态/动态/共享闭包与TinyRobot位置，再把delivery.json的not-run/null改为真实结果；当前API、平台、视觉对照与生产资格均未验证。DELIVERY.md须从更新后的delivery.json重新生成，保持一致。\n`;
 }
 function addPortalDemo(files, sourceRoot, identity, name) {
   const root = resolve(sourceRoot, 'assets/portal-demo');
@@ -471,6 +465,24 @@ function addPortalDemo(files, sourceRoot, identity, name) {
       throw new Error('FEATURE_SOURCE_SYMLINK:' + source);
     files.set(file, readFileSync(source, 'utf8'));
   }
+  files.set('main.ts', "import './styles.css';\nimport './preview-entry/dev-entry';\n");
+  // Supply isolated browser storage for Node-only Vitest runs on all supported Node versions.
+  files.set('vitest.config.mjs', "import config from './vite.config.mjs';\nexport default { ...config, test: { setupFiles: ['./test-storage.mjs'] } };\n");
+  files.set('test-storage.mjs', `import { beforeEach, vi } from 'vitest';
+beforeEach(() => {
+  for (const name of ['localStorage', 'sessionStorage']) {
+    const map = new Map();
+    vi.stubGlobal(name, {
+      get length() { return map.size; },
+      key: i => [...map.keys()][i] ?? null,
+      getItem: key => map.get(String(key)) ?? null,
+      setItem: (key, value) => { map.set(String(key), String(value)); },
+      removeItem: key => { map.delete(String(key)); },
+      clear: () => map.clear(),
+    });
+  }
+});
+`);
   files.set('package.json', JSON.stringify({ ...manifest, name }, null, 2) + '\n');
   return { vue: manifest.dependencies.vue };
 }
@@ -480,11 +492,24 @@ export function createFeature({
   directory,
   skillRoot = defaultSkillRoot,
   standalone = false,
+  story = false,
+  persist = false,
+  history = false,
+  users,
+  flow,
 } = {}) {
   if (typeof name !== 'string' || name.length > 64 || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name))
     throw new Error('FEATURE_NAME_INVALID: use a lowercase kebab-case slug (max 64 characters)');
   if (!Object.hasOwn(FEATURE_TEMPLATES, template))
     throw new Error('FEATURE_TEMPLATE_UNKNOWN:' + template);
+  if (users !== undefined && (!story || template !== 'workbench-multipage' ||
+      !Array.isArray(users) || !users.length || users.some(u => typeof u !== 'string' || !u.trim()) ||
+      new Set(users).size !== users.length))
+    throw new Error('FEATURE_STORY_USERS: --template workbench-multipage --story --users "申请人,审批人"');
+  if ((persist || history) && !(story && template === 'workbench-multipage'))
+    throw new Error('FEATURE_JOURNAL: use --template workbench-multipage --story');
+  if (story && !template.startsWith('workbench-'))
+    throw new Error('FEATURE_STORY_WORKBENCH_TEMPLATE_REQUIRED');
   if (standalone && template !== portalTemplate)
     throw new Error('FEATURE_STANDALONE_PORTAL_TEMPLATE_REQUIRED');
   const sourceRoot = realpathSync(resolve(skillRoot));
@@ -593,13 +618,60 @@ export function createFeature({
   if (definition.mock) {
     const [mockFile, mockFactory] = definition.mock;
     if (!files.has(`pages/${template}/${mockFile}`)) throw new Error('FEATURE_TEMPLATE_MOCK_MISSING');
+    if (story) {
+      const panel = resolve(sourceRoot, 'assets/story/StoryControl.vue');
+      if (!inside(sourceRoot, realpathSync(panel))) throw new Error('FEATURE_SOURCE_SYMLINK:' + panel);
+      files.set('preview-entry/StoryControl.vue', readFileSync(panel, 'utf8'));
+    }
+    const framed = story && template === 'workbench-multipage';
+    if (framed) {
+      const dir = 'pages/workbench-multipage/';
+      const asset = name => readFileSync(resolve(sourceRoot, 'assets/story', name), 'utf8');
+      files.set(dir + 'WorkbenchPageShell.vue', asset('WorkbenchPageShell.vue'));
+      files.set(dir + 'session.ts', "import { ref } from 'vue';\nexport const currentUser = ref('');\n");
+      files.set('preview-entry/mountStory.ts', asset(persist ? 'mountStoredStory.ts' : 'mountStory.ts'));
+      if (persist || history) {
+        files.set(dir + 'mocks/journal.ts', asset('journal.ts'));
+        if (persist) files.set(dir + 'storyStorage.ts',
+          "export const storageKey = 'partner-demo:" + name + ":v1:' + location.pathname;\n");
+        const mock = dir + 'mocks/index.ts';
+        const imports = "import { currentUser } from '../session';\nimport { createJournal } from './journal';\n" +
+          (persist ? "import { storageKey } from '../storyStorage';\n" : '');
+        files.set(mock, imports + files.get(mock)
+          .replace('export function createMultipageMockApi', "export const journal = createJournal(seedOrders" + (persist ? ', storageKey' : '') + ");\n\nexport function createMultipageMockApi")
+          .replace('const rows = seedOrders.map((item) => ({ ...item }));', 'let rows = journal.rows();')
+          .replace('const target = rows.find', 'const target = journal.rows().find')
+          .replace("'2026-12-07 17:30'", 'new Date().toISOString()')
+          .replace('return { ...target };', "journal.commit(target, currentUser.value, status);\n      rows = journal.rows();\n      return { ...target };"));
+      }
+      const page = files.get(dir + 'Page.vue')
+        .replace(/  Workbench(?:Breadcrumb|Footer|TopNav),\n/g, '')
+        .replace('defineOptions(', "import WorkbenchPageShell from './WorkbenchPageShell.vue';\n\ndefineOptions(")
+        .replace(/<div\s+class="feature-page"[\s\S]*?<WorkbenchBreadcrumb[\s\S]*?\/>/, `<WorkbenchPageShell
+    :ready="!state.loading"
+    :tabs="navTabs"
+    :active-tab="state.screen"
+    :title="navTabs.find(tab => tab.value === state.screen)?.label ?? '经营总览'"
+    @update:active-tab="onTopNavChange"
+  >`)
+        .replace(/<div>\s*<h1 class="mp-title">.*?<\/h1>\s*<\/div>/g, '')
+        .replace('</main>', '<template #overlay>')
+        .replace(/<WorkbenchFooter \/>\s*<\/div>/, '</template>\n  </WorkbenchPageShell>');
+      if (!page.includes('</WorkbenchPageShell>') || page.includes('<WorkbenchTopNav'))
+        throw new Error('SHELL_TEMPLATE_MISMATCH');
+      files.set(dir + 'Page.vue', page);
+    }
+    const guide = template === 'workbench-multipage'
+      ? { description: '伙伴激励申报与审批', steps: ['从总览进入待审批事项。', '打开申报单，核对金额和申报摘要。', '通过或退回后，返回清单核对状态。'] }
+      : { description: '操作指引', steps: [] };
+    if (framed) files.set('preview-entry/guide.ts', 'export const guide = ' + JSON.stringify({ ...guide, users: users ?? ['申请人', '审批人'] }, null, 2) + ';\n');
     files.set(
       featurePreviewEntry,
       `import { createApp, h, Suspense } from 'vue';
 import { createRouter, createWebHashHistory, RouterView } from 'vue-router';
 import { createFeatureRoutes } from '../index';
 import { ${mockFactory} } from '../pages/${template}/${mockFile.replace(/\.ts$/, '')}';
-
+${framed ? "import { mountStory as mountStoryControl } from './mountStory';\n" : story ? "import StoryControl from './StoryControl.vue';\n" : ''}
 const routes = createFeatureRoutes(${mockFactory}());
 const router = createRouter({
   history: createWebHashHistory(),
@@ -608,11 +680,26 @@ const router = createRouter({
 const app = createApp({ render: () => h(Suspense, null, { default: () => h(RouterView) }) });
 app.use(router);
 await router.isReady();
-app.mount('#app');
-`,
+${framed ? 'app.onUnmount(mountStoryControl());\n' : ''}app.mount('#app');
+${framed ? '' : story ? `const host = document.createElement('div');
+document.body.append(host);
+const guide = ${JSON.stringify(guide, null, 2)};
+const storyApp = createApp(StoryControl, guide);
+storyApp.mount(host);
+app.onUnmount(() => { storyApp.unmount(); host.remove(); });` : ''}`,
     );
   }
   const manifest = draftDelivery(name, template, identity, files, skillVersion, demo);
+  if (flow !== undefined) {
+    const flows = JSON.parse(readFileSync(new URL('./flows.json', import.meta.url), 'utf8'));
+    if (!Object.hasOwn(flows, flow) || standalone)
+      throw new Error('FEATURE_FLOW: use booking, approval or assistant without --standalone');
+    manifest.acceptanceFlow = flow;
+    const criteria = flows[flow].map(id => ({id, title:'', checks:[]}));
+    files.set('criteria.json', JSON.stringify({flow, criteria}, null, 2) + '\n');
+    files.set('steps.json', '[]\n');
+  }
+  manifest.templatePageSha256 = createHash('sha256').update(files.get('pages/' + template + '/Page.vue')).digest('hex');
   inventory(manifest, (file) => files.get(file));
   files.set('delivery.json', JSON.stringify(manifest, null, 2) + '\n');
   files.set('DELIVERY.md', renderFeatureDelivery(manifest));
@@ -670,7 +757,19 @@ export function parseNewFeatureOptions(args) {
     const argument = args[index];
     if (argument === '--help' || argument === '-h') options.help = true;
     else if (argument === '--json') options.json = true;
+    else if (argument === '--users') {
+      const value = args[++index];
+      if (!value || value.startsWith('--')) throw new Error('--users requires comma-separated role names');
+      options.users = value.split(/[,，]/).map(u => u.trim());
+    }
+    else if (argument === '--persist') options.persist = true;
+    else if (argument === '--history') options.history = true;
+    else if (argument === '--story') options.story = true;
     else if (argument === '--standalone') options.standalone = true;
+    else if (argument === '--flow') {
+      options.flow = args[++index];
+      if (!options.flow) throw new Error('--flow requires a value');
+    }
     else if (argument === '--template' || argument === '--out') {
       const value = args[++index];
       if (!value || value.startsWith('--')) throw new Error(argument + ' requires a value');
@@ -687,19 +786,24 @@ function main(args) {
     console.log(
       'Usage: node new_feature.mjs <kebab-case-name> [--template ' +
         Object.keys(FEATURE_TEMPLATES).join('|') +
-        '] [--out <new-directory>] [--standalone] [--json]\nDefault template: blank. Default output: ./<name>. Use --standalone with portal-role-learning for a runnable Vue project. The parent must exist; existing targets are never overwritten. Creates source, integration notes and an unverified delivery draft.',
+        '] [--out <new-directory>] [--flow booking|approval|assistant] [--standalone] [--story] [--persist] [--history] [--users "Name1,Name2"] [--json]\nDefault template: blank. Default output: ./<name>. For full delivery use deliver_feature.mjs without --standalone. --standalone is a separate Portal-only preview. The parent must exist; existing targets are never overwritten. Creates source, integration notes and an unverified delivery draft.',
     );
     return;
   }
   const result = createFeature(options);
   if (options.json) console.log(JSON.stringify(result, null, 2));
   else {
-    console.log(
-      `Created ${result.directory} from ${result.template}: ${result.files.length} files. Read INTEGRATION.md; delivery checks are not-run.`,
-    );
-    console.log(
-      'NEXT: node "<skill-scripts>/check_vue.mjs" "<dir>" && node "<skill-scripts>/preview_sfc.mjs" --dir "<dir>" --out "<preview-dir>" --check',
-    );
+    console.log(`Created ${result.directory} from ${result.template}: ${result.files.length} files. Read INTEGRATION.md. Delivery checks are not-run.`);
+    if (options.flow) {
+      const {criteria} = JSON.parse(readFileSync(resolve(result.directory,'criteria.json'),'utf8'));
+      console.log('待实现并验证:', criteria.map(c => c.id).join(' → '), '。填写 criteria.json 的 title、checks 和 steps.json。');
+    }
+    if (!options.standalone) {
+      const tool = JSON.stringify(resolve(dirname(ownFile),'deliver_feature.mjs'));
+      const dir = JSON.stringify(result.directory);
+      console.log('首屏自查: node ' + tool + ' --checkpoint --feature ' + dir);
+      console.log('完成需求后: node ' + tool + ' --feature ' + dir + ' --out ./handoff');
+    }
   }
 }
 if (

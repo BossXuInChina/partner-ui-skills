@@ -1,6 +1,7 @@
 import { computed, getCurrentScope, onScopeDispose, readonly, ref, shallowRef } from 'vue';
 import { abortable, isAbortError } from './abort';
 import { chatErrorCode, ChatTransportError } from './errors';
+import { chatErrorMessage } from '../locale/zh-CN';
 import { createDeltaValidator, createPartValidator, isAssistantPart } from './protocol';
 import type {
   AssistantPart,
@@ -39,6 +40,18 @@ function applyDelta<Extension extends ChatPart>(
   message: ChatMessage<Extension>,
   delta: ChatDelta<Extension>,
 ): ChatMessage<Extension> {
+  // Only client-safe task updates belong in the public progress panel.
+  if (delta.kind === 'progress') {
+    if (!delta.text.trim()) return message;
+    return {
+      ...message,
+      reasoning_content: [message.reasoning_content, delta.text.trim()]
+        .filter(Boolean)
+        .join('\n\n'),
+      thinkingStatus: 'thinking',
+      loading: false,
+    };
+  }
   const parts = [...(message.uiParts ?? [])];
   let content = typeof message.content === 'string' ? message.content : '';
   if (delta.kind === 'text') {
@@ -120,7 +133,7 @@ export function useChatSession<Extension extends ChatPart = never>(
       ...message,
       loading: false,
       thinkingStatus: 'interrupted',
-      state: { ...message.state, completion: 'interrupted' },
+      state: { ...message.state, completion: 'aborted' },
     }));
     previous.controller.abort();
   }
@@ -183,10 +196,10 @@ export function useChatSession<Extension extends ChatPart = never>(
         ...message,
         loading: false,
         thinkingStatus: 'interrupted',
-        replyError: stopped ? undefined : error.value,
+        replyError: stopped ? undefined : chatErrorMessage(error.value),
         state: {
           ...message.state,
-          completion: stopped ? 'interrupted' : 'failed',
+          completion: stopped ? 'aborted' : 'error',
         },
       }));
     } finally {
@@ -258,12 +271,12 @@ export function useChatSession<Extension extends ChatPart = never>(
       if (snapshot !== null && !validSnapshot(snapshot, isPart))
         throw new ChatTransportError('CHAT_STORAGE_INVALID');
       messageState.value = copy(snapshot?.messages ?? []).map((message) =>
-        message.loading
+        message.loading || message.state?.completion === 'streaming'
           ? {
               ...message,
               loading: false,
               thinkingStatus: 'interrupted',
-              state: { ...message.state, completion: 'interrupted' },
+              state: { ...message.state, completion: 'aborted' },
             }
           : message,
       );

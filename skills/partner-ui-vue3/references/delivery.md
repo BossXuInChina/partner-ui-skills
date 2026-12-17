@@ -7,7 +7,7 @@ src/feature/
   index.ts                    功能公开入口
   routes.ts                   懒加载页面、AI target 到路由的有限映射
   pages/<Page>.vue            script setup + TypeScript，组合与布局
-  components/<Block>.vue      包中缺少的业务组件
+  components/<Block>.vue      公共组件的业务组合
   composables/use<Page>.ts    状态、取消、提交防重、显式重试
   api/client.ts               注入 transport/配置的 typed API
   api/types.ts                provided 或 assumed DTO
@@ -20,6 +20,19 @@ src/feature/
 ```
 
 复制模板时保留 `Page.vue`、`usePage.ts`、`api.ts`、`types.ts` 等相邻模块也可以。`assets/templates/` 的九份模板都要求宿主注入 API；`assets/scaffold/` 是可复制的产品辅助代码，不是组件库源码。共享状态、公共入口和 alias 由宿主接入，见 [integration.md](integration.md)。
+
+## 组件缺口
+
+业务控件只用锁定的公共组件。先查 API，再用插槽、事件和业务数据组合。组合仍无法表达时，用公共组件保留位置。继续完成独立业务，等待用户主动提出专用组件需求。不要仿造 UI、手绘图表、改公共组件皮肤或把占位接到虚假的成功状态。
+
+例如工作台暂缺行业专用标注能力，可从 `@workbench/ui-vue3` 导入并使用下列占位。官网用 `huawei-partner-portal-ui` 的 `PortalEmptyState`。
+
+```vue
+<WorkbenchEmptyState type="coming-soon" level="local" title="标注暂不可用"
+  data-pui-gap="标注区需要行业专用的多层同步批注" />
+```
+
+标记写在直接导入的公共组件上。已有项目需合并本版 assets/harness/src/feature-dom.d.ts 中的 dataPuiGap 声明，保留严格模板类型检查。预览和导出自动记录 `componentGaps` 与 DELIVERY.md，缺口未解决不能报完整交付。实际页面只呈现业务状态，缺口、尝试过的组合和影响写入交付说明。不要在业务页放开发说明或引导新增组件。
 
 ## 自动更新组件清单
 
@@ -35,7 +48,7 @@ src/feature/
 
 | 字段                                     | 必需内容与口径                                                                                                                                                                                                                                                                                      |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `feature`, `skillVersion`, `generatedAt` | 功能标识、实际 Skill 交付版本、ISO 8601 UTC 时间；从独立 Skill 的 `skill.json` 读取版本（当前0.1.0）；缺少声明时 `skillVersion: null` 并列入限制，不把组件版本、`source.lock.runtimeVersion` 或维护工具版本当 Skill 版本。                                                                          |
+| `feature`, `skillVersion`, `generatedAt` | 功能标识、实际 Skill 交付版本、ISO 8601 UTC 时间；从独立 Skill 的 `skill.json` 读取版本；缺少声明时 `skillVersion: null` 并列入限制，不把组件版本、`source.lock.runtimeVersion` 或维护工具版本当 Skill 版本。                                                                          |
 | `packages[]`                             | 每个消费包的 `name`、`version`、`source`、完整 `sourceCommit`、`sourceHasLocalChanges`、`status`。tarball 来源记录文件及实际 SHA-256；registry 来源记录 registry、包名/版本及可核实的 integrity。Git 身份未知保留 `null`，不借宿主仓身份。`status` 只转录包元数据的原有资格声明；未声明不补成批准。 |
 | `vue`                                    | `peerRequired`（按包分别记录）、实际 `resolved`、安装树与打包/浏览器证据支持的 `singleInstance`。未验证用 `null`，不能仅凭 overrides 写 `true`。                                                                                                                                                    |
 | `pages[]`                                | `{route, file, components[]}`，路由与文件对应实际公开入口；组件记录公开导出名。                                                                                                                                                                                                                     |
@@ -109,7 +122,7 @@ src/feature/
     {
       "name": "SalesTrend",
       "file": "components/SalesTrend.vue",
-      "reason": "业务销售额与目标率组合图，使用 Token 的 SVG；本交付未接入产品图表库",
+      "reason": "用 WorkbenchChart 和 WorkbenchButtonRadioGroup 组合销售额与目标率趋势",
       "suggestedPackageComponent": null
     }
   ],

@@ -20,7 +20,7 @@ defineProps<{ api: WorkbenchDashboardApi }>();
 
 `expiringAgreements` / `expiryWindowDays` 在响应根字段，名称、指标、更新时间、建议、待办和公告均来自响应。decoder 校验所有被页面消费的数组项、图表有限数值及等长序列、枚举和导航参数。`approvedDashboardIcons` 是从当前锁定包公开 `icons.json` 核实的 9 个本模板名称；宿主须映射到此子集，扩展时先核实当前锁定包。未知图标进入错误态，不把整个图标注册表带入业务路由。
 
-保留 6/12 月切换、待办分类、禁用快捷应用、智慧洞察及公告。SVG 是原模板业务图表，使用包 Token；暂未接入 TinyVue 图表。所有操作成功提示都等待宿主 API resolve。
+保留 6/12 月切换、待办分类、禁用快捷应用、智慧洞察及公告。销售额与完成率用 WorkbenchChart 的柱线双轴组合。所有操作成功提示都等待宿主 API resolve。
 
 ## 接入边界
 

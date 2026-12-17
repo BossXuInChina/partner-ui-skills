@@ -11,7 +11,9 @@ export interface ChatPart {
 }
 export type PartValidator<Extension extends ChatPart> = (value: unknown) => value is Extension;
 export type ChatDelta<Extension extends ChatPart = never> =
-  { kind: 'text'; text: string } | { kind: 'part'; part: AssistantPart | Extension };
+  | { kind: 'progress'; text: string }
+  | { kind: 'text'; text: string }
+  | { kind: 'part'; part: AssistantPart | Extension };
 export type ChatMessage<Extension extends ChatPart = never> = UIMessage<AssistantPart | Extension>;
 
 /** Assumed transport envelope. Hosts must adapt it to their verified API contract. */

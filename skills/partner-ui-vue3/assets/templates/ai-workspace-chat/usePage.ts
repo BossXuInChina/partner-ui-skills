@@ -5,7 +5,6 @@ import { abortable } from '@scaffold/chat/abort';
 import type { ComposerRequestContext } from '@scaffold/chat/types';
 import { useChatSession } from '@scaffold/chat/useChatSession';
 import { useMessages } from '@scaffold/feedback/useMessages';
-import { chatErrorMessage } from '@scaffold/locale/zh-CN';
 import type { WorkspaceChatApi } from './api';
 import { text } from './locale';
 import {
@@ -268,6 +267,5 @@ export function usePage(api: WorkspaceChatApi, options: WorkspaceChatPageOptions
     setFilter,
     setSelected,
     onNavigate: ({ target, params }: WorkspaceNavigation) => void navigate(target, params),
-    chatError: computed(() => (session.error.value ? chatErrorMessage(session.error.value) : '')),
   };
 }

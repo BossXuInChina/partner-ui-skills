@@ -12,6 +12,10 @@ import {
 
 const iconNames = new Set(['registered-search']);
 const fixtures = [
+  ['UI_METRIC_CARD','<template><div class="metric"/></template><style>.metric{padding:8px;border:1px solid;border-radius:4px}</style>','<template><div class="metric"/></template><style>.metric{display:grid;gap:8px}</style>'],
+  ['UI_HERO_ACTION',`<template><PortalHero title="课程" v-if="view==='home'" @action="view='home'" /></template>`,`<template><PortalHero title="课程" v-if="view==='home'" @action="view='list'" /></template>`],
+  ['UI_DEBUG_GRID','<template><WorkbenchCardGrid show-grid /></template>','<template><WorkbenchCardGrid :show-grid="false" /></template>'],
+  ['UI_HERO_ACTION','<template><PortalHero title="课程" @action="() => {}" /></template>','<template><PortalHero title="课程" @action="go" /></template>'],
   ['SFC_PARSE', '<template><main></template>', '<template><main/></template>'],
   [
     'CSS_PARSE',
@@ -500,12 +504,12 @@ test('async package components support member selectors, destructuring and alias
 test('native substitutes and Unicode icons are limited to business templates', () => {
   const html = '<template><select/><table/><textarea/><button>✕</button><label>★</label></template>';
   const findings = checkSource(html);
-  assert.deepEqual(findings.map(f => f.rule), ['ICON_UNICODE', 'ICON_UNICODE', 'NATIVE_SUBSTITUTE', 'NATIVE_SUBSTITUTE', 'NATIVE_SUBSTITUTE']);
-  assert.ok(findings.every(f => f.severity === 'warning'));
+  assert.deepEqual(findings.map(f => f.rule), ['ICON_UNICODE', 'ICON_UNICODE', ...Array(4).fill('NATIVE_SUBSTITUTE')]);
+  assert.ok(findings.every(f => f.severity === (f.rule === 'ICON_UNICODE' ? 'warning' : 'error')));
   assert.ok(findings.some(f => f.message.includes('ChatPanel')));
   for (const file of ['mocks/Example.vue', '__tests__/Example.vue', 'Example.mock.vue'])
     assert.deepEqual(checkSource(html, { file }), []);
-  assert.deepEqual(checkSource('<template><label>姓名<input/></label><button>确认</button></template>'), []);
+  assert.equal(checkSource('<template><label>姓名<input/></label><button>确认</button></template>').filter(x=>x.severity==='error').length, 2);
 });
 
 test('delivery skeleton reports missing components and accepts only documented waivers and host shells', t => {
@@ -570,4 +574,99 @@ test('global component tags use pinned contracts; unavailable contracts skip onl
   assert.deepEqual(present, ['NATIVE_SUBSTITUTE', 'PROP_REQUIRED']);
   const absent = checkSource(page, { contracts: join(tmpdir(), 'absent-component-contracts', 'contracts.json') });
   assert.deepEqual(absent.map(f => f.rule), ['NATIVE_SUBSTITUTE']);
+});
+
+test('Workbench keeps presenter copy outside product UI without banning business terms', () => {
+  const inspect = (body, file = 'pages/workbench-list/Page.vue') =>
+    checkSource('<template><main>' + body + '</main></template>', { file })
+      .filter(f => f.rule.startsWith('WB_'));
+  for (const body of ['演示中可直接选用当时已有的资料并查看摘要。', '宁波场演示路线', '本次演示范围', '演示说明', '重置演示', '演示视角',
+    '<Box title="演示日期"/>', '<Box :label="\'演示说明\'"/>', "{{ '演示路线' }}"]) {
+    assert.equal(inspect(body)[0]?.rule, 'WB_STORY_COPY', body);
+    assert.deepEqual(inspect(body, 'preview-entry/StoryControl.vue'), []);
+    assert.deepEqual(inspect(body, 'pages/portal-role-learning/Page.vue'), []);
+  }
+  assert.deepEqual(inspect('演示样机采购 · 审批进度 · 待我审核 · 当前处理人 · 重置筛选'), []);
+  assert.equal(inspect('<WorkbenchCard><WorkbenchCard/></WorkbenchCard>')[0]?.rule, 'WB_NESTED_CARD');
+  const cards = '<WorkbenchMetricCard v-for="item in items" :key="item.id"/>';
+  assert.equal(inspect(cards)[0]?.rule, 'WB_CARD_GRID');
+  assert.deepEqual(inspect('<WorkbenchCardGrid>' + cards + '</WorkbenchCardGrid>'), []);
+  const style = '<style>.jmf-hero{background:linear-gradient(red,white)}.jmf-hero::before{left:0;height:100%;background:var(--wb-color-brand)}</style>';
+  const rules = checkSource('<template><WorkbenchCard/></template>' + style).map(f => f.rule);
+  assert.ok(rules.includes('WB_CUSTOM_HERO') && rules.includes('WB_ACCENT_STRIPE'));
+});
+
+test('public controls first, composition and explicit pending gaps', () => {
+  const inspect = html => checkSource('<script setup>import {WorkbenchEmptyState,WorkbenchButton} from "@workbench/ui-vue3"</script><template>' + html + '</template>');
+  const bad = inspect('<input type="date"/><input type="checkbox"/><div role="button">提交</div><span @click="go">更多</span><dialog/><component is="select"/>');
+  assert.equal(bad.filter(x=>x.rule==='NATIVE_SUBSTITUTE' && x.severity==='error').length, 6);
+  assert.ok(bad.some(x=>x.message.includes("WorkbenchDatePicker")));
+  assert.deepEqual(inspect('<section><p>业务信息</p><WorkbenchButton>保存</WorkbenchButton><input type="hidden"/><a href="/help">帮助</a></section>'), []);
+  assert.ok(inspect('<div data-pui-gap="xx"/>').some(x=>x.rule==='UI_GAP_INVALID'));
+  assert.ok(inspect('<WorkbenchEmptyState data-pui-gap="缺少审批标注"/>').some(x=>x.rule==='UI_GAP' && x.severity==='warning'));
+  assert.ok(checkSource('<template><select/></template>', {file:'pages/portal-role-learning/Page.vue'}).some(x=>x.message.includes('PortalSelect')));
+});
+
+test('manual UI skins and undeclared public placeholders cannot pass as ordinary content', () => {
+  for (const sample of [
+    '<template><div class="pui-custom">自制操作</div></template>',
+    '<template><section class="course-card"/></template><style>.course-card{padding:16px;background:var(--wb-color-surface-page);border-radius:8px}</style>',
+    '<template><svg><path d="M0 0"/></svg></template>',
+    '<script setup>import {PortalEmptyState} from "huawei-partner-portal-ui"</script><template><PortalEmptyState type="coming-soon"/></template>',
+  ]) assert.ok(checkSource(sample).some(f=>f.severity==='error' && /^UI_/.test(f.rule)));
+  assert.deepEqual(checkSource('<template><section class="cards"><article>业务资料</article></section></template><style>.cards{display:grid;gap:16px}</style>'), []);
+});
+
+test('Portal options use filters, while query and reset remain actions', () => {
+  const rules = body => checkSource(`<script setup>
+    import {PortalButton as Action, PortalFilterChips} from 'huawei-partner-portal-ui'
+    </script><template>${body}</template>`).filter(f => f.rule.startsWith('PORTAL_')).map(f => f.rule);
+  assert.deepEqual(rules(`<Action v-for="x in options" :appearance="direction === x ? 'primary' : 'text'" @click="direction=x"/>`), ['PORTAL_BUTTON_FILTER']);
+  assert.deepEqual(rules('<Action appearance="text" @click="setFilter(x)"/>'), ['PORTAL_BUTTON_FILTER']);
+  assert.deepEqual(rules('<PortalFilterChips v-model="category" :items="items"/><Action>查询</Action><Action appearance="text" @click="reset">重置筛选</Action>'), []);
+  assert.deepEqual(rules('<Action/><Action appearance="primary"/>'), ['PORTAL_PRIMARY_GROUP']);
+  assert.deepEqual(rules('<article v-for="c in courses"><Action>查看</Action></article>'), ['PORTAL_PRIMARY_GROUP']);
+  assert.deepEqual(rules('<article v-for="c in courses"><Action appearance="secondary">查看</Action></article>'), []);
+  assert.deepEqual(rules('<section><Action/></section><section><Action/></section>'), []);
+  assert.deepEqual(rules('<Action v-if="ready"/><Action v-else/>'), []);
+});
+
+test('field purpose distinguishes email entry, search and dates', () => {
+  const hits = node => checkSource(`<template>${node}</template>`).filter(x=>x.rule==='UI_FIELD_ROLE').length;
+  assert.equal(hits('<PortalSearchField v-model="email" placeholder="请输入联系邮箱"/>'),1);
+  assert.equal(hits('<WorkbenchInput v-model="current.date" placeholder="到货日 YYYY-MM-DD"/>'),1);
+  assert.equal(hits('<PortalSearchField v-model="email" placeholder="按邮箱搜索"/>'),0);
+  assert.equal(hits('<WorkbenchInput v-model="candidate"/>'),0);
+  assert.equal(hits('<PortalInput v-model="email"/><WorkbenchDatePicker v-model="current.date"/>'),0);
+});
+
+test('pressed card actions are distinct from selectable filter options',()=>{
+  const flags = body=>checkSource('<template>'+body+'</template>',{file:'pages/portal-test/Page.vue'}).filter(f=>f.rule==='PORTAL_BUTTON_FILTER');
+  assert.equal(flags('<div v-for="item in cards"><PortalButton appearance="secondary" :aria-pressed="item.saved" @click="item.saved=!item.saved">收藏</PortalButton></div>').length,0);
+  assert.equal(flags('<span v-for="x in options"><PortalButton appearance="text" @click="category=x">选项</PortalButton></span>').length,1);
+});
+
+test('shared action groups, portal blocks and independent dialog regions',()=>{
+  const hits = body=>checkSource('<template>'+body+'</template>').filter(f=>f.rule==='UI_PRIMARY_GROUP');
+  assert.equal(hits('<div><WorkbenchButton>确认</WorkbenchButton><WorkbenchButton v-bind="{id:1}">取消</WorkbenchButton></div>').length,1);
+  assert.equal(hits('<WorkbenchButton/><WorkbenchDrawer><template #footer><WorkbenchButton/><WorkbenchButton appearance="secondary"/></template></WorkbenchDrawer>').length,0);
+  const portal=body=>checkSource('<template>'+body+'</template>',{file:'pages/portal-test/Page.vue'}).filter(f=>f.rule==='PORTAL_BLOCK');
+  assert.equal(portal('<section class="hero"><h1>标题</h1></section>').length,1);
+  assert.equal(portal('<article v-for="x in items"><h3>标题</h3><PortalButton appearance="text"/></article>').length,1);
+  assert.equal(portal('<div class="hero"><PortalHero title="标题"/></div>').length,0);
+});
+
+test('a bound secondary button is not an implicit primary',()=>{
+  const findings=checkSource(`<template><WorkbenchButton/><WorkbenchButton v-bind="{appearance:'secondary'}"/></template>`);
+  assert.equal(findings.some(f=>f.rule==='UI_PRIMARY_GROUP'),false);
+});
+
+test('standalone cancel requires solid secondary and chat errors cannot be constant', () => {
+  const has = (body, rule = 'UI_CANCEL_BUTTON') => checkSource('<template>'+body+'</template>').some(f=>f.rule===rule);
+  assert.ok(has('<WorkbenchButton appearance="text">取消</WorkbenchButton>'));
+  assert.ok(has('<WorkbenchButton>{{ text.cancel }}</WorkbenchButton>'));
+  assert.ok(!has('<WorkbenchButton appearance="secondary">取消</WorkbenchButton>'));
+  assert.ok(!has('<WorkbenchButton appearance="text">取消报名</WorkbenchButton>'));
+  assert.ok(has('<ChatPanel error="生成中断"/>','UI_CHAT_ERROR'));
+  assert.ok(!has('<ChatPanel :error="currentFailure"/>','UI_CHAT_ERROR'));
 });

@@ -14,21 +14,26 @@ const start = (api = createMockDashboardApi()) => {
 };
 afterEach(() => scopes.splice(0).forEach((scope) => scope.stop()));
 describe('dashboard data and typed intents', () => {
-  it('keeps original six/twelve-month chart data, finite geometry and todo category filtering', async () => {
+  it('keeps original six/twelve-month chart data, public chart series and todo category filtering', async () => {
     const { page } = start();
     await page.ready;
-    expect(page.chart.value.bars).toHaveLength(6);
-    expect(page.chart.value.bars.every((bar) => Number.isFinite(bar.y) && bar.bh >= 0)).toBe(true);
+    expect(page.chart.value.categories).toHaveLength(6);
+    expect(page.chart.value.series[0]?.data).toEqual(dashboardSeed.series.slice(-6));
+    expect(page.chart.value.series[1]).toMatchObject({
+      type: 'line',
+      axis: 'right',
+      data: dashboardSeed.rates.slice(-6),
+    });
     page.setRange('12');
-    expect(page.chart.value.bars).toHaveLength(12);
-    expect(page.chart.value.line.split(' ')).toHaveLength(12);
+    expect(page.chart.value.categories).toHaveLength(12);
+    expect(page.chart.value.series[1]?.data).toHaveLength(12);
     page.todoTab.value = 'approve';
     expect(page.todos.value).toHaveLength(2);
     expect(page.todos.value.every((todo) => todo.kind === 'approve')).toBe(true);
     page.todoTab.value = 'renew';
     expect(page.todos.value).toHaveLength(2);
     page.setRange('invalid');
-    expect(page.chart.value.bars).toHaveLength(12);
+    expect(page.chart.value.categories).toHaveLength(12);
   });
   it('delegates actions/navigation and rejects a disabled app', async () => {
     const base = createMockDashboardApi(),
@@ -70,7 +75,8 @@ describe('dashboard data and typed intents', () => {
     expect(page.error.value).not.toBe('');
     expect(page.feedback.items.value).toHaveLength(0);
     page.data.value = { ...dashboardSeed, series: [], rates: [] };
-    expect(page.chart.value).toMatchObject({ bars: [], line: '' });
+    expect(page.chart.value.categories).toEqual([]);
+    expect(page.chart.value.series.map((item) => item.data)).toEqual([[], []]);
   });
   it('cancels pending load and leaves a stopped scope unchanged', async () => {
     let finish!: (value: DashboardData) => void;

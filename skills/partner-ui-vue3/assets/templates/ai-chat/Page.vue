@@ -30,7 +30,6 @@ const {
   activeTab,
   navigateTab,
   breadcrumb,
-  errorMessage,
 } = usePage(props.api, { historyNamespace: props.historyNamespace, storage: props.storage });
 const { messages, processing, aborted } = session;
 </script>
@@ -90,9 +89,9 @@ const { messages, processing, aborted } = session;
           </div>
           <ChatPanel
             v-else-if="ready"
+            error=""
             :messages="messages"
             :processing="processing"
-            :error="errorMessage()"
             :aborted="aborted"
             :renderers="renderers"
             :welcome-entries="welcome"
