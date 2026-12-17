@@ -1,0 +1,5 @@
+{
+  "booking": ["confirm", "conflict", "cancel", "restore", "reload"],
+  "approval": ["draft", "submit", "return", "resubmit", "approve", "history", "reload"],
+  "assistant": ["scope", "draft", "cancel", "create", "duplicate", "complete", "reload"]
+}

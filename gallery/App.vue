@@ -7,7 +7,7 @@ import PreviewFrame from './PreviewFrame.vue';
 import PreviewIntro from './PreviewIntro.vue';
 import StudioPanel from './StudioPanel.vue';
 import StudioPanelToggle from './StudioPanelToggle.vue';
-import { assetById, assetCategory, assetGroups, assetTitle, matchesAsset, packageOf, packages, views } from './catalog.js';
+import { assetById, assetCategory, assetGroups, assetTitle, matchesAsset, packageOf, packages, views, sampleViews } from './catalog.js';
 import {
   configuredProps, inspectorScenario,
   overlayIds, propSpecs, readConfig, statesFor, validProp, writeConfig,
@@ -40,7 +40,8 @@ const narrowShell = ref(narrow.matches);
 const libraryCollapsed = ref(narrow.matches);
 const inspectorCollapsed = ref(compact.matches);
 
-const category = ref('all');
+const assetSubtitle = (entry) => entry.sample ? entry.sample + '.vue' : entry.publicImport.exportName;
+const category = ref(asset.value.sample ? 'recipe' : 'all');
 const search = ref('');
 const collapsedGroups = ref(new Set());
 const lastAsset = new Map([[pkg.value.id, asset.value.id]]);
@@ -88,6 +89,12 @@ function setAsset(entry, packageChanged = false) {
   }
   if (!packageChanged && narrowShell.value) libraryCollapsed.value = true;
 }
+function selectCategory(id) {
+  category.value = id;
+  if (pkg.value.id !== 'portal' || id === 'all' || asset.value.kind === id) return;
+  const first = groups.value[0]?.assets[0];
+  if (first) setAsset(first);
+}
 function switchPackage(next) {
   if (next.id === pkg.value.id) return;
   search.value = '';
@@ -108,7 +115,9 @@ async function movePackage(event, index) {
   await nextTick();
   document.getElementById('consumer-package-' + next.id)?.focus();
 }
+const activeViews = computed(() => asset.value.sample ? sampleViews : views);
 async function moveView(event, index) {
+  const views = activeViews.value;
   const direction = { ArrowLeft: -1, ArrowRight: 1 };
   if (!(event.key in direction) && !['Home', 'End'].includes(event.key)) return;
   event.preventDefault();
@@ -146,9 +155,9 @@ function rendererStatus({ id, revision: renderedRevision }) {
   if (selected.value.id === id && revision.value === renderedRevision) status.value = 'ready';
 }
 
-const code = computed(() => portableCode(asset.value, selected.value.props, selected.value.valueProfile));
+const code = computed(() => asset.value.sample ? asset.value.exampleCode : portableCode(asset.value, selected.value.props, selected.value.valueProfile));
 const copyState = ref('');
-const copyLabel = computed(() => copyState.value === 'code' ? '已复制' : '复制导入代码');
+const copyLabel = computed(() => copyState.value === 'code' ? '已复制' : asset.value.sample ? '复制样板源码' : '复制导入代码');
 let copyTimer;
 
 async function copy(kind, value) {
@@ -328,7 +337,7 @@ onBeforeUnmount(() => {
         </label>
         <nav class="asset-navigation" aria-label="资产分类">
           <button v-for="item in pkg.categories" :key="item.id" class="category-row" type="button"
-            :title="item.label" :class="{ active: item.id === category }" :aria-pressed="item.id === category" @click="category = item.id">
+            :title="item.label" :class="{ active: item.id === category }" :aria-pressed="item.id === category" @click="selectCategory(item.id)">
             <WorkbenchIcon :name="item.icon" /><span class="category-label">{{ item.label }}</span>
             <span class="category-count">{{ categoryCount(item.id) }}</span>
           </button>
@@ -345,14 +354,14 @@ onBeforeUnmount(() => {
           <div v-show="groupExpanded(group.id)" :id="'asset-group-' + group.id" class="asset-group-items">
             <button v-for="entry in group.assets" :key="entry.id" class="asset-row" type="button" :data-asset-id="entry.id"
               :class="{ active: entry.id === asset.id }" :aria-current="entry.id === asset.id ? 'page' : undefined"
-              :title="`${assetTitle(entry)} · ${entry.publicImport.exportName}`" @click="setAsset(entry)">
+              :title="`${assetTitle(entry)} · ${assetSubtitle(entry)}`" @click="setAsset(entry)">
               <span class="asset-thumbnail" aria-hidden="true"><span></span><span></span><span></span></span>
               <span class="asset-copy">
                 <span class="asset-title-line">
                   <strong>{{ assetTitle(entry) }}</strong>
                   <span class="asset-state-tag is-released" :data-published-version="entry.version">v{{ entry.version }}</span>
                 </span>
-                <small>{{ entry.publicImport.exportName }}</small>
+                <small>{{ assetSubtitle(entry) }}</small>
               </span>
             </button>
           </div>
@@ -362,7 +371,7 @@ onBeforeUnmount(() => {
       <template #footer>
         <div class="library-notice">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
-          <p><strong>稳定消费版</strong> · 仅包含正式公开导出<br />{{ pkg.name }}@{{ pkg.version }}</p>
+          <p><strong>稳定消费版</strong> · {{ pkg.id === 'portal' ? '公开组件与源码样板' : '仅包含正式公开导出' }}<br />{{ pkg.name }}@{{ pkg.version }}</p>
         </div>
       </template>
     </StudioPanel>
@@ -374,7 +383,7 @@ onBeforeUnmount(() => {
           <strong class="toolbar-asset-title" :title="assetTitle(asset)">{{ assetTitle(asset) }}</strong>
         </div>
         <nav class="preview-view-tabs" role="tablist" aria-label="预览内容">
-          <button v-for="(view, index) in views" :id="'preview-tab-' + view.id" :key="view.id"
+          <button v-for="(view, index) in activeViews" :id="'preview-tab-' + view.id" :key="view.id"
             type="button" role="tab" :aria-selected="selected.view === view.id"
             :tabindex="selected.view === view.id ? 0 : -1" aria-controls="preview-view-panel"
             @click="updateConfig({ view: view.id })" @keydown="moveView($event, index)">{{ view.label }}</button>
@@ -389,7 +398,7 @@ onBeforeUnmount(() => {
       <section id="preview-view-panel" role="tabpanel" :aria-labelledby="'preview-tab-' + selected.view"
         class="canvas" :class="'theme-' + selected.theme" aria-label="设计资产预览画布">
         <PreviewIntro :title="assetTitle(asset)" :description="asset.summary || ''"
-          :scope-label="asset.publicImport.exportName" :authority-label="'v' + asset.version" authority-tone="approved" />
+          :scope-label="asset.sample ? asset.sampleKind : asset.publicImport.exportName" :authority-label="'v' + asset.version" authority-tone="approved" />
         <div v-show="renderView" class="consumer-canvas-stage" :class="{ 'page-preview-stage': overlayPreview }">
           <div v-if="selected.width" class="canvas-meta"><span>目标画布 {{ selected.width }}px</span></div>
           <div class="consumer-viewport-scroll">
@@ -418,7 +427,17 @@ onBeforeUnmount(() => {
       </template>
       <PreviewControls :key="asset.id" :scenario="scenario" :state="selected.state"
         :values="selected.props" :width="selected.width" @update:state="selectState"
-        @update:values="updateControls" @update:width="updateConfig({ width: $event })" />
+        @update:values="updateControls" @update:width="updateConfig({ width: $event })">
+        <template v-if="asset.sample" #guide>
+          <section class="inspector-section inspector-card">
+            <h2>{{ asset.group }}</h2>
+            <h3>试一试</h3>
+            <p>{{ asset.rules[0] }}</p>
+            <h3>组装说明</h3>
+            <p>{{ asset.useWhen[0] }}</p>
+          </section>
+        </template>
+      </PreviewControls>
       <template #footer>
         <WorkbenchButton appearance="secondary" @click="copy('code', code)">{{ copyLabel }}</WorkbenchButton>
         <span v-if="copyState === 'failed'" role="status">复制失败，可在「可移植代码」中选取代码。</span>

@@ -213,6 +213,10 @@ test('packaged CLI uses only Node and its shipped assets to create an interactiv
   cpSync(resolve(skill, 'scripts/preview'), resolve(packaged, 'scripts/preview'), {
     recursive: true,
   });
+  cpSync(
+    resolve(skill, 'references/component-contracts.json'),
+    resolve(packaged, 'references/component-contracts.json'),
+  );
   cpSync(resolve(skill, cli), resolve(packaged, cli));
   cpSync(resolve(skill, 'scripts/check_vue.mjs'), resolve(packaged, 'scripts/check_vue.mjs'));
   cpSync(resolve(skill, 'scripts/tooling.mjs'), resolve(packaged, 'scripts/tooling.mjs'));
@@ -326,10 +330,16 @@ test('Chromium file:// renders generated routes and runs real Workbench and AI i
       await visible(page.getByText('华东区分销框架协议-V3.pdf'));
     },
     'workbench-dashboard': async (page) => {
+      const chart = page.locator('.wb-chart');
+      await visible(chart);
+      assert.equal(await chart.locator('.wb-chart__bar').count(), 6);
+      await visible(chart.locator('.wb-chart__line').first());
       const toggle = page.getByRole('radio', { name: '近12个月' });
       await visible(toggle);
       await toggle.click();
       assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+      await chart.locator('.wb-chart__bar').nth(11).waitFor();
+      assert.equal(await chart.locator('.wb-chart__bar').count(), 12);
     },
     'ai-chat': async (page) => {
       await visible(page.locator('.partner-ai').first());
@@ -559,9 +569,10 @@ createApp(App).mount('#app');`,
     directory,
     'App.vue',
     `<script setup>
+import { WorkbenchButton } from '@workbench/ui-vue3';
 function fail() { throw new Error('Vue click failed') }
 </script>
-<template><main><UnknownWidget/><button @click="fail">Trigger Vue error</button></main></template>`,
+<template><main><UnknownWidget/><WorkbenchButton @click="fail">Trigger Vue error</WorkbenchButton></main></template>`,
   );
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -664,4 +675,127 @@ const LazyLocal = defineAsyncComponent(() => import('./LocalCard.vue'));
         ),
       );
   });
+});
+
+test('Portal floor sources pass consumer rules and run together in one offline HTML', async (t) => {
+  const directory = resolve(scratch, 'portal-samples');
+  const output = resolve(scratch, 'portal-single');
+  const index = JSON.parse(readFileSync(resolve(skill, 'references/quick/index.json'), 'utf8'));
+  const samples = index.entries.filter((entry) =>
+    entry.package === 'huawei-partner-portal-ui' && entry.kind === 'recipe');
+  assert.equal(samples.length, 15);
+  for (const { name, reference } of samples) {
+    const guide = readFileSync(resolve(skill, 'references', reference), 'utf8');
+    const source = guide.match(/```vue\n([\s\S]*?)\n```/);
+    assert.ok(source, reference);
+    put(directory, name + '.vue', source[1]);
+  }
+  put(directory, 'App.vue', [
+    '<script setup lang="ts">',
+    ...samples.map(({ name }) => `import ${name} from './${name}.vue';`),
+    '</script>',
+    '<template><main>',
+    ...samples.map(({ name }) => `<section id="${name}"><${name} /></section>`),
+    '</main></template>',
+  ].join('\n'));
+  const result = run(skill, ['--dir', directory, '--entry', 'App.vue', '--out', output,
+    '--types', '--single', '--mode', 'share']);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /CHECK: OK/);
+  assert.deepEqual(readdirSync(output), [htmlName]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  await filePage(browser, resolve(output, htmlName), async (page) => {
+    for (const { name } of samples) await visible(page.locator('#' + name));
+    const welcome = page.locator('#WelcomeHero');
+    await welcome.getByRole('button', { name: '了解合作方向' }).click();
+    await visible(welcome.getByRole('button', { name: '收起合作方向' }));
+  });
+});
+
+test('local and single HTML previews resync the same feature manifest without changing SFCs', async () => {
+  const directory = resolve(scratch, 'sync-preview');
+  createFeature({ name: 'sync-preview', template: 'blank', directory });
+  const page = 'pages/blank/Page.vue';
+  const doc = resolve(directory, 'DELIVERY.md');
+  const manifest = resolve(directory, 'delivery.json');
+  const read = () => JSON.parse(readFileSync(manifest, 'utf8'));
+  const source = `<script setup>
+    import { WorkbenchButton } from '@workbench/ui-vue3';
+    import Card from './LocalCard.vue';
+  </script><template><Card/><WorkbenchButton/></template>`;
+  put(directory, page, source);
+  put(directory, 'pages/blank/LocalCard.vue', '<template><article>Card</article></template>');
+  await buildOfflinePreview({ directory, tools });
+  assert.deepEqual(read().pages[0].components, ['WorkbenchButton']);
+  assert.deepEqual(
+    read().customComponents.map((c) => c.file),
+    ['pages/blank/LocalCard.vue'],
+  );
+  assert.equal(readFileSync(resolve(directory, page), 'utf8'), source);
+  const before = readFileSync(manifest);
+  await buildOfflinePreview({ directory, tools, single: true });
+  assert.deepEqual(readFileSync(manifest), before);
+  put(directory, page, '<template><main>Done</main></template>');
+  await buildOfflinePreview({ directory, tools, single: true });
+  assert.deepEqual(read().pages[0].components, []);
+  assert.deepEqual(read().customComponents, []);
+  const text = readFileSync(doc, 'utf8');
+  assert.equal(text.match(/## 组件清单/g)?.length, 1);
+  assert.doesNotMatch(text, /LocalCard|WorkbenchButton/);
+});
+
+test('offline Workbench drawers move on both axes, honor reduced motion and finish leaving', async t => {
+  const directory = resolve(scratch, 'drawer-preview');
+  put(directory, 'App.vue', `<script setup>
+import { ref } from 'vue';
+import { WorkbenchButton, WorkbenchDrawer } from '@workbench/ui-vue3';
+const open = ref(false);
+const placement = location.hash.slice(1);
+</script>
+<template><WorkbenchButton id="open" @click="open=true">打开</WorkbenchButton>
+<WorkbenchDrawer v-model="open" :placement="placement" title="核对申请">资料</WorkbenchDrawer></template>`);
+  const { htmlPath } = await buildOfflinePreview({ directory, entry: 'App.vue', single: true, tools });
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  for (const [placement, reducedMotion] of [['right','no-preference'],['bottom','no-preference'],['right','reduce']]) {
+    const page = await browser.newPage({reducedMotion});
+    await page.goto(pathToFileURL(htmlPath).href + '#' + placement);
+    await page.locator('#open').waitFor({timeout:5000});
+    const events = await page.evaluate(async () => {
+      const seen = [];
+      document.addEventListener('transitionrun', e => {
+        if (e.propertyName === 'transform' && e.target.matches('.wb-drawer'))
+          seen.push(e.target.parentElement.className);
+      });
+      document.querySelector('#open').click();
+      await new Promise(resolve => setTimeout(resolve, 450));
+      document.querySelector('.wb-drawer__close').click();
+      await new Promise(resolve => setTimeout(resolve, 450));
+      return seen;
+    });
+    if (reducedMotion === 'reduce') assert.deepEqual(events, []);
+    else for (const phase of ['enter','leave'])
+      assert.ok(events.some(name => name.includes('wb-drawer-' + placement + '-' + phase + '-active')), events.join('; '));
+    assert.equal(await page.locator('.wb-drawer').count(), 0);
+    await page.close();
+  }
+});
+
+test('previews reject native controls without --check and record unresolved public placeholders', async () => {
+  const directory = resolve(scratch, 'ui-placeholder');
+  createFeature({name:'ui-placeholder',template:'blank',directory});
+  const page = 'pages/blank/Page.vue';
+  put(directory, page, '<template><input type="date"/></template>');
+  await assert.rejects(buildOfflinePreview({directory,tools}), /NATIVE_SUBSTITUTE.*WorkbenchDatePicker/);
+  const fixture = '<script setup>import {WorkbenchEmptyState} from "@workbench/ui-vue3"</script><template><WorkbenchEmptyState type="coming-soon" title="标注暂不可用"';
+  put(directory, page, fixture+' data-pui-gap="需要多层标注"/></template>');
+  await buildOfflinePreview({directory,tools,single:true});
+  const read = name => readFileSync(resolve(directory,name),'utf8');
+  assert.match(read('DELIVERY.md'), /需要多层标注/);
+  assert.equal(JSON.parse(read('delivery.json')).componentGaps.length, 1);
+  put(directory, page, fixture.replace('coming-soon','no-data').replace('标注暂不可用','暂无数据')+'/></template>');
+  await buildOfflinePreview({directory,tools,single:true});
+  assert.doesNotMatch(read('DELIVERY.md'),/需要多层标注/);
+  assert.equal(JSON.parse(read('delivery.json')).componentGaps, undefined);
 });

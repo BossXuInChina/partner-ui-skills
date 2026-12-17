@@ -1,3 +1,4 @@
+import { chatErrorMessage } from '@scaffold/locale/zh-CN';
 import { effectScope } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -65,6 +66,27 @@ afterEach(() => {
 });
 
 describe('production chat session', () => {
+  it('keeps empty errors silent and scopes public progress to its turn', async () => {
+    for (const code of [undefined, null, '', ' ']) expect(chatErrorMessage(code)).toBe('');
+    const { session } = createSession({
+      async *stream(request) {
+        yield { kind: 'progress', text: request.query };
+        yield { kind: 'progress', text: '已核对' };
+        yield { kind: 'text', text: 'ok' };
+      },
+    });
+    for (const query of ['first', 'second']) {
+      await session.send(query);
+      const reply = session.messages.value.at(-1);
+      expect(reply).toMatchObject({
+        reasoning_content: query + '\n\n已核对',
+        thinkingStatus: 'completed',
+        content: 'ok',
+      });
+      expect(reply?.replyError).toBeUndefined();
+    }
+  });
+
   it('sends real transport deltas in order with public UIMessage parts and completion state', async () => {
     const requests: ChatRequest[] = [];
     const { session } = createSession({
@@ -162,7 +184,7 @@ describe('production chat session', () => {
         .filter((message) => message.role === 'assistant')
         .map((message) => message.content),
     ).toEqual(['partial', 'fresh']);
-    expect(session.messages.value[1]?.state?.completion).toBe('interrupted');
+    expect(session.messages.value[1]?.state?.completion).toBe('aborted');
     expect(session.aborted.value).toBe(false);
     expect(session.error.value).toBe('');
   });
@@ -182,7 +204,7 @@ describe('production chat session', () => {
     await session.send('query');
     const assistantId = session.messages.value[1]?.id;
     expect(session.error.value).toBe('CHAT_HTTP_ERROR');
-    expect(session.messages.value[1]?.replyError).toBe('CHAT_HTTP_ERROR');
+    expect(session.messages.value[1]?.replyError).toBe(chatErrorMessage('CHAT_HTTP_ERROR'));
     await session.retry();
     expect(session.messages.value).toHaveLength(2);
     expect(session.messages.value[1]).toMatchObject({ id: assistantId, content: 'replacement' });
@@ -235,7 +257,41 @@ describe('production chat session', () => {
     });
     await session.send('query');
     expect(session.error.value).toBe('CHAT_TRANSPORT_FAILED');
-    expect(session.messages.value[1]?.replyError).toBe('CHAT_TRANSPORT_FAILED');
+    expect(session.messages.value[1]?.replyError).toBe(chatErrorMessage('CHAT_TRANSPORT_FAILED'));
+  });
+
+  it('restores an unfinished partial stream as stopped without flagging a successful turn', async () => {
+    const { session } = createSession(
+      {
+        async *stream() {
+          yield { kind: 'text', text: 'ok' };
+        },
+      },
+      {
+        storage: {
+          write: async () => undefined,
+          read: async () => ({
+            version: 1,
+            messages: [
+              { role: 'assistant', id: 'a', content: 'done', state: { completion: 'completed' } },
+              {
+                role: 'assistant',
+                id: 'b',
+                content: 'partial',
+                loading: false,
+                state: { completion: 'streaming' },
+              },
+            ],
+          }),
+        },
+      },
+    );
+    await session.restore();
+    expect(session.messages.value.map((m) => m.state?.completion)).toEqual([
+      'completed',
+      'aborted',
+    ]);
+    expect(session.messages.value.every((m) => !m.replyError)).toBe(true);
   });
 
   it('never persists merely because storage was injected, and ignores a late restore after a new send', async () => {

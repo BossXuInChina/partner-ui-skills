@@ -7,6 +7,7 @@ import './styles/renderer-stage.css';
 
 import { computed, createApp, defineAsyncComponent, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { WorkbenchButton } from '@workbench/ui-vue3';
+import samples from 'gallery:samples';
 import examples from 'gallery:examples';
 import { assetById, assetTitle } from './catalog.js';
 import { configuredProps, overlayIds, propSpecs, readConfig, statesFor, validProp } from './configuration.js';
@@ -105,13 +106,16 @@ const Renderer = defineComponent({
           {
             'renderer-stage--page-preview': overlay.value && !showcase,
             'renderer-stage--standalone': settings.fullscreen,
+            'renderer-stage--sample': entry.sample && entry.sampleKind !== '业务片段',
           },
         ],
         'data-rendered-asset': entry.id, 'data-rendered-state': settings.state,
         'data-renderer-view': settings.view,
         'data-wb-theme': ai ? settings.theme : undefined,
       }, [
-        showcase ? h('div', { class: 'specimen-variants', key: entry.id }, [
+        entry.sample ? h(samples[entry.id].component, {
+          key: entry.id + ':' + settings.revision, ...samples[entry.id].props,
+        }) : showcase ? h('div', { class: 'specimen-variants', key: entry.id }, [
           ...variants.value.map((variant) => {
             const heading = `variant-${variant.id}-title`;
             return h('section', {

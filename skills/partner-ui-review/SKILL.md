@@ -5,6 +5,8 @@ description: 复查使用 Workbench、伙伴官网 Portal 与 Huawei Partner AI 
 
 # 伙伴页面复查
 
+涉及官网楼层时，先查[楼层样板](references/portal/samples.md)和[复用规则](references/portal.md)。在 Studio 的「官网 → 资产 → 楼层样板」中操作实例，或用 `node scripts/assets.mjs search --kind recipe --query 楼层样板 --limit 20` 检索。样板提供可复制的 Vue 源码，仅从包中导入实际公开的组件。
+
 面向消费工程，覆盖公开包的组合边界与页面效果。包源码、Catalog、审批和发布资格属于维护方；审查结果不授予生产资格。
 
 **间距先分责任层。** 正式组件/Block 内部按自身公开契约和变体核对，有意的内部 padding/光学间距不套用页面通用网格。页面排版、Demo 自建业务卡片、卡内多内容及 slot 拼装必须严格遵守现有布局规范；封装成组件不构成豁免。先读 [组合间距边界](references/composition.md)，建立有规范依据的角色/间距契约；既查 Token 合法性，也查使用位置和最终叠加距离。

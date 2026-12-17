@@ -2,7 +2,6 @@ import { defineAsyncComponent, markRaw, onMounted, onScopeDispose, ref, shallowR
 import type { BubbleContentRendererMatch } from '@opentiny/tiny-robot';
 import { useChatSession } from '@scaffold/chat/useChatSession';
 import { useMessages } from '@scaffold/feedback/useMessages';
-import { chatErrorMessage } from '@scaffold/locale/zh-CN';
 import type { AiChatApi } from './api';
 import { isRegionSalesPart, type ChatHistoryStorage } from './types';
 import { text } from './locale';
@@ -94,7 +93,6 @@ export function usePage(api: AiChatApi, options: AiChatPageOptions) {
     activeTab,
     navigateTab,
     breadcrumb,
-    errorMessage: () => (session.error.value ? chatErrorMessage(session.error.value) : ''),
     historyNamespace: options.historyNamespace,
   };
 }

@@ -1,6 +1,6 @@
 # 官网页脚 · `PortalSiteFooter`
 
-来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/portal/PortalSiteFooter.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalSiteFooter.vue.d.ts`。
 
 `import { PortalSiteFooter } from 'huawei-partner-portal-ui'`
 
@@ -10,5 +10,9 @@
 | --- | --- | --- | --- |
 | `columns` | `PortalSiteFooterColumn[]` | 否 | () => never[] |
 | `apps` | `PortalSiteFooterApp[]` | 否 | () => never[] |
+
+## 事件
+
+- `select` · `(label: string) => any`
 
 [Portal 页面规则](../portal.md)

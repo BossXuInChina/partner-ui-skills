@@ -1,6 +1,6 @@
 # 数值卡片 Block · `PortalMetricCard`
 
-来源包 `huawei-partner-portal-ui@0.3.0`，声明文件 `package/dist-lib/workbench.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/workbench.d.ts`。
 
 `import { PortalMetricCard } from 'huawei-partner-portal-ui'`
 

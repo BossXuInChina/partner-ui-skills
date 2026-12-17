@@ -1,3 +1,9 @@
+/* The isolated preview document needs the same box model as the Vue host.
+   Keep specificity at zero so explicit component sizing still wins. */
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
 .consumer-renderer {
   height: 100%;
   color-scheme: light;
@@ -27,6 +33,7 @@
   padding: var(--wb-spacing-component-lg);
   background: var(--wb-color-surface-container);
 }
+.renderer-stage--sample,
 .renderer-stage--page-preview,
 .renderer-stage--standalone:not(.renderer-stage--ai) {
   padding: 0;

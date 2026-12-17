@@ -44,30 +44,16 @@ export function usePage(api: WorkbenchDashboardApi) {
     { value: 'renew', label: copy.pendingRenewal },
   ];
   const chart = computed(() => {
-    const count = Math.min(Number(range.value), data.value.series.length),
-      w = 760,
-      h = 240,
-      top = 12,
-      base = h - 24;
-    const values = count ? data.value.series.slice(-count) : [],
-      rates = count ? data.value.rates.slice(-count) : [];
-    const maximum = Math.max(1, ...values) * 1.1,
-      step = count ? w / count : 0,
-      bw = Math.min(36, step * 0.5);
-    const bars = values.map((value, index) => {
-      const bh = (value / maximum) * (base - top);
-      return {
-        m: ((10 - count + index + 12) % 12) + 1 + copy.text09,
-        x: index * step + (step - bw) / 2,
-        y: base - bh,
-        bw,
-        bh,
-      };
-    });
-    const line = rates
-      .map((rate, index) => index * step + step / 2 + ',' + (base - (rate / 100) * (base - top)))
-      .join(' ');
-    return { w, h, bars, line };
+    const count = Math.min(Number(range.value), data.value.series.length);
+    const values = count ? data.value.series.slice(-count) : [];
+    const rates = count ? data.value.rates.slice(-count) : [];
+    return {
+      categories: values.map((_, index) => ((10 - count + index + 12) % 12) + 1 + copy.text09),
+      series: [
+        { name: copy.text33, type: 'bar', data: values },
+        { name: copy.text34, type: 'line', axis: 'right', data: rates },
+      ],
+    };
   });
   const todos = computed(() =>
     data.value.todos.filter((todo) => todoTab.value === 'all' || todo.kind === todoTab.value),

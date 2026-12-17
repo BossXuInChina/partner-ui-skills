@@ -413,6 +413,7 @@
       "PortalFilterPanel",
       "PortalFloatingButton",
       "PortalFloor",
+      "PortalFloorTabs",
       "PortalFlowRow",
       "PortalFollowupRows",
       "PortalFooter",
@@ -456,6 +457,7 @@
       "PortalScrollbar",
       "PortalSearch",
       "PortalSearchBanner",
+      "PortalSearchField",
       "PortalSectionedEditor",
       "PortalSelect",
       "PortalSideNavigation",
@@ -476,6 +478,8 @@
       "PortalTabs",
       "PortalTabsHeader",
       "PortalTag",
+      "PortalTextAction",
+      "PortalTierCards",
       "PortalTimePicker",
       "PortalTimeline",
       "PortalTooltip",
@@ -487,6 +491,7 @@
       "PortalUpload",
       "PortalUploadFileItem",
       "PortalUploadFileList",
+      "focusPortalSection",
       "portalVue3Registry",
       "resolveContentState",
       "useDraftThenCommit",
@@ -494,7 +499,8 @@
       "usePortalValues",
       "useQueryTransaction",
       "useScopedSelection",
-      "useStageBrowsing"
+      "useStageBrowsing",
+      "vPortalCardGlow"
     ],
     "@opentiny/tiny-robot": [
       "ActionButton",

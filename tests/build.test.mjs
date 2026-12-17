@@ -90,6 +90,16 @@ test('Portal references follow the locked public declarations and Workbench alia
   assert.equal(asset('portal-site-layout').api.props.tabs.required, true);
   assert.ok(asset('portal-floor').api.events.some(({ name }) => name === 'update:modelValue'));
   assert.ok(asset('portal-hero').api.slots.some(({ name }) => name === 'media'));
+  assert.equal(asset('portal-text-action').api.props.href.required, true);
+  assert.ok(asset('portal-search-field').api.props.modelValue);
+  assert.ok(asset('portal-link-sections').api.props.sections);
+  const samples = entries.filter((entry) => entry.kind === 'recipe');
+  assert.equal(samples.length, 15);
+  for (const sample of samples) {
+    assert.ok(!asset(sample.id));
+    assert.match(files.get(sample.reference), /from 'huawei-partner-portal-ui'/);
+    assert.doesNotMatch(files.get(sample.reference), /from '\.\./);
+  }
   assert.equal(asset('portal-button').workbenchAsset, 'wb-button');
   assert.equal(asset('portal-avatar-group').api.props.items.type, 'AvatarGroupItem[]');
   assert.equal(asset('portal-demo-site').moduleName, portal.name + '/demo');
@@ -103,7 +113,7 @@ test('Portal references follow the locked public declarations and Workbench alia
         catalog.assets.filter((item) => item.category === category).length,
       ]),
     ),
-    { layout: 2, floor: 13, alias: 96, demo: 1, helper: 1 },
+    { layout: 2, floor: 17, alias: 96, demo: 1, helper: 3 },
   );
 });
 
@@ -432,6 +442,11 @@ test('self-contained archives keep source and lockfiles while excluding installe
     }
     assert.deepEqual(members('studio'), ['studio/assets/app.js', 'studio/index.html']);
     assert.deepEqual(members('design-requirement-canvas').sort(), canvasMembers);
+    const canvasZip = resolve(lite, 'design-requirement-canvas.zip');
+    const canvasHash = sha256(readFileSync(canvasZip));
+    packageSkills(root, { ...fixtureLock, buildDate: '2030-01-01' }, { lite: true, studio });
+    assert.equal(sha256(readFileSync(canvasZip)), canvasHash);
+    packageSkills(root, fixtureLock, { lite: true, studio });
     const review = members('partner-ui-review');
     for (const file of [
       'compiler-sfc.cjs',

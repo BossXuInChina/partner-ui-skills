@@ -165,6 +165,7 @@ export async function startSfcDevServer({
   let watcher = null;
   try {
     watcher = watch(root, { recursive: true }, (_event, filename) => {
+      if (filename === 'delivery.json') return; // Generated on rebuild.
       if (!filename || /(^|[\\/])(node_modules|dist|preview|\.git)([\\/]|$)/.test(filename)) return;
       if (!/\.(?:vue|[cm]?[jt]s|css|json)$/i.test(filename)) return;
       clearTimeout(timer);

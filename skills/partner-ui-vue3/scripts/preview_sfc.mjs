@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { syncInventory } from './preview/component-inventory.mjs';
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -111,6 +112,7 @@ function html(assets, single, mode, sourceRoot) {
     </script>`;
   }
   const baseline = resolve(skill, 'scripts/preview/host-baseline.css');
+  const motion = resolve(skill, 'scripts/preview/drawer-motion.css');
   const attribute = sourceRoot
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;')
@@ -120,7 +122,7 @@ function html(assets, single, mode, sourceRoot) {
     .replace('PUI_PREVIEW_MODE', mode)
     .replace('PUI_SOURCE_ROOT', () => attribute)
     .replace('/* PUI_HOST_BASELINE_CSS */', () =>
-      existsSync(baseline) ? readFileSync(baseline, 'utf8') : '',
+      [baseline, motion].filter(existsSync).map(file => readFileSync(file, 'utf8')).join('\n'),
     )
     .replace('<!-- PUI_PREVIEW_ASSETS -->', () => tags);
 }
@@ -144,6 +146,8 @@ export async function buildOfflinePreview({
     throw new Error('MODE_INVALID: --mode must be debug or share');
   const root = realpathSync(resolve(directory));
   if (!statSync(root).isDirectory()) throw new Error('DIR_INVALID: --dir must be a directory');
+  const { requirePublicUi } = await import('./check_vue.mjs');
+  const gaps = requirePublicUi(root);
   const entry = previewEntry(root, explicit);
   const localTools = tools ?? (await loadTools());
   const bundle = await bundlePreview({ root, skill, entry, tags, tools: localTools, mode });
@@ -173,11 +177,12 @@ export async function buildOfflinePreview({
       throw new Error('OUTPUT_EXISTS: choose another --out to preserve ' + file);
     }
   }
+  syncInventory(root, gaps);
   for (const [file, value] of output) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, value);
   }
-  return { htmlPath, files: bundle.files, entry: entry.label, warnings: bundle.warnings };
+  return { htmlPath, files: bundle.files, entry: entry.label, warnings: [...bundle.warnings, ...gaps.map(g => ({ text: g.message, location: g }))] };
 }
 
 async function main() {

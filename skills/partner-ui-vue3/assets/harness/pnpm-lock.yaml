@@ -41,8 +41,8 @@ importers:
         specifier: file:../../vendor/huawei-partner-ai-ui-0.4.0.tgz
         version: file:../../vendor/huawei-partner-ai-ui-0.4.0.tgz(vue@3.5.42(typescript@5.9.3))
       huawei-partner-portal-ui:
-        specifier: file:../../vendor/huawei-partner-portal-ui-0.3.0.tgz
-        version: file:../../vendor/huawei-partner-portal-ui-0.3.0.tgz(@workbench/ui-vue3@file:../../vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))
+        specifier: file:../../vendor/huawei-partner-portal-ui-0.4.0.tgz
+        version: file:../../vendor/huawei-partner-portal-ui-0.4.0.tgz(@workbench/ui-vue3@file:../../vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))
       markdown-it:
         specifier: 14.3.3
         version: 14.3.3
@@ -1990,9 +1990,9 @@ packages:
     peerDependencies:
       vue: 3.5.42
 
-  huawei-partner-portal-ui@file:../../vendor/huawei-partner-portal-ui-0.3.0.tgz:
-    resolution: {integrity: sha512-HRd1mqByyiz00GHDrJNpMOS/HE0AxdDyzy/Mg26dmYPZolAXt8xseNu3YCBnO8BjnwJXqvyGQw4r541lqaezAg==, tarball: file:../../vendor/huawei-partner-portal-ui-0.3.0.tgz}
-    version: 0.3.0
+  huawei-partner-portal-ui@file:../../vendor/huawei-partner-portal-ui-0.4.0.tgz:
+    resolution: {integrity: sha512-7l/3ozTfZTqyiFekAisPLmrmUJaWtFBmaWL1j/hbItXrpg1hpbAZINvbBVA0DPlOqyqM9GTHTFQzEnnOwzMdsw==, tarball: file:../../vendor/huawei-partner-portal-ui-0.4.0.tgz}
+    version: 0.4.0
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@workbench/ui-vue3': ^0.6.0 || ^0.5.0
@@ -5813,7 +5813,7 @@ snapshots:
       markdown-it: 14.3.3
       vue: 3.5.42(typescript@5.9.3)
 
-  huawei-partner-portal-ui@file:../../vendor/huawei-partner-portal-ui-0.3.0.tgz(@workbench/ui-vue3@file:../../vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3)):
+  huawei-partner-portal-ui@file:../../vendor/huawei-partner-portal-ui-0.4.0.tgz(@workbench/ui-vue3@file:../../vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3)):
     dependencies:
       '@workbench/ui-vue3': file:../../vendor/workbench-ui-vue3-0.6.0.tgz(vue@3.5.42(typescript@5.9.3))
       vue: 3.5.42(typescript@5.9.3)

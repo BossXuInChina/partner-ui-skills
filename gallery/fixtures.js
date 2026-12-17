@@ -325,6 +325,13 @@ export const fixtureProps = {
   'ui-dialog': { modelValue: false, title: '确认更新续签负责人', titleId: 'studio-dialog-title', scope: 'global', theme: 'workbench', drawer: false },
   'ai-icon': { name: 'smart.mark' },
 
+  'portal-text-action': { href: '#details' },
+  'portal-search-field': { modelValue: '', placeholder: '搜索资料或工具' },
+  'portal-floor-tabs': { modelValue: 'sales', items: [{ value: 'sales', label: '售前工具' }, { value: 'service', label: '售后工具' }] },
+  'portal-tier-cards': { items: [
+    { id: 'silver', title: '银牌经销商', tone: 'blue', summary: '面向成长中的合作伙伴', sections: [{ title: '能力要求', items: ['完成基础课程'] }] },
+    { id: 'gold', title: '金牌经销商', tone: 'amber', summary: '面向成熟的合作伙伴', sections: [{ title: '能力要求', items: ['通过专业认证'] }] },
+  ] },
   'portal-hero': {
     title: '华为伙伴能力发展与赋能中心',
     subtitle: '按角色探索成长路径，获取认证课程、技术实训与联合方案支持。',

@@ -84,7 +84,7 @@ export function createDeltaValidator<Extension extends ChatPart = never>(
   const isPart = createPartValidator(extension);
   return (value: unknown): value is ChatDelta<Extension> =>
     record(value) &&
-    (value.kind === 'text'
+    (value.kind === 'text' || value.kind === 'progress'
       ? typeof value.text === 'string'
       : value.kind === 'part' && isPart(value.part));
 }

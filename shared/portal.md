@@ -18,8 +18,18 @@ node scripts/assets.mjs search --package huawei-partner-portal-ui --query "updat
 node scripts/assets.mjs show --id portal-site-layout
 ```
 
+## 从样板开始
+
+进入消费版 Studio 的「官网 → 资产 → 楼层样板」，或查阅[楼层样板目录](portal/samples.md)。用 `node scripts/assets.mjs search --query 楼层样板` 查找组合实例，用 `node scripts/assets.mjs show --id sample-tier-comparison` 读取单个案例。样板名称对应可复制的 Vue 文件，项目只从消费包导入源码列出的公开依赖。将示例数据、图片和跳转替换成目标项目的内容。
+
+- 完整楼层用 `PortalFloor` 统管版心和标题。标题与说明居中。桌面顶部留 72 px，标题区到内容留 48 px，有页签时上下各留 32 px。窄屏让 `PortalFloorTabs` 独立滚动。
+- 横幅按场景选择。桌面搜索和学习栏目高 350 px（搜索区 272 px，贯穿入口 78 px），资料子页及供应链方案高 400 px，经销商与开放平台主视觉高 440 px。文案整体垂直居中，窄屏允许内容撑高。
+- 业务片段放入现有楼层，避免重复套版心。重点卡片可用 `vPortalCardGlow`。操作跳转用 `PortalTextAction`，14 px 文字配 10 px 箭头，16 px 配 12 px，悬停不加下划线。卡片只有一个主要入口，独立收藏操作保留。
+
 ## 公开组件、取值和宿主
 
+- 筛选项用 [PortalFilterChips](portal/sample-tool-filter.md)，多行条件用 [PortalFilterPanel](portal/portal-filter-panel.md)。例如技术方向、授课方式各绑定一个筛选值。禁止用按钮循环或切换 appearance 表示选中。查询、重置属于动作，可以用按钮。
+- 同一操作区默认至多一个强调填充按钮。PortalButton 省略 appearance 等同 primary。列表、卡片网格和场次行的重复操作用 secondary 或 text，主操作留给区域级任务。弹窗与页面分别判断，允许区域内没有主按钮。
 - 适用时使用 Portal 公开别名和 Workbench 共享组件。按钮通过公开的 `large` / `medium` / `small` 档位选择。颜色、排版、圆角、页面版心和楼层间距以实际 Workbench 包的 `profiles/portal.json`、`profiles/portal.css` 和基础 Token 为准。保留其中的 `confirmed`、`proposed` 状态。
 - `PortalSiteLayout` 使用 `usePortalValues()` 管理 `<html data-wb-profile="portal">`，让 Teleport 到 `body` 的浮层也能获得 Portal 取值。独立渲染单页时可沿用工程的 `usePortalValues()`。混合宿主应指定一个负责启用和恢复取值的入口，同时展示不同取值的页面时需采用独立文档边界。
 - 页面和业务楼层负责外层布局、内容及响应式，组件内部样式走公开 API。Portal 自有样式沿用 `pt-` 命名和局部作用域。Portal 公共楼层由维护仓的 `src/portal/` 承载，故事线专用模块随对应页面与数据维护。

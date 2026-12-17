@@ -6665,7 +6665,7 @@ Declared license: undefined
 
 ---
 
-huawei-partner-portal-ui@0.3.0
+huawei-partner-portal-ui@0.4.0
 Declared license: undefined
 
 ---

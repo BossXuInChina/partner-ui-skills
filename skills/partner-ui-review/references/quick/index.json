@@ -1989,6 +1989,20 @@
       ]
     },
     {
+      "id": "focus-portal-section",
+      "package": "huawei-partner-portal-ui",
+      "name": "focusPortalSection",
+      "label": "楼层定位",
+      "kind": null,
+      "summary": null,
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "portal/focus-portal-section.md",
+      "reference": "portal/focus-portal-section.md",
+      "exampleStatus": "declaration-only",
+      "searchAliases": []
+    },
+    {
       "id": "portal-alert",
       "package": "huawei-partner-portal-ui",
       "name": "PortalAlert",
@@ -2687,6 +2701,7 @@
         "days",
         "modelValue",
         "unit",
+        "variant",
         "previousLabel",
         "nextLabel",
         "update:modelValue",
@@ -3004,6 +3019,7 @@
       "reference": "portal/portal-filter-panel.md",
       "exampleStatus": "declaration-only",
       "searchAliases": [
+        "plain",
         "rows",
         "modelValue",
         "update:modelValue"
@@ -3057,13 +3073,42 @@
       "exampleStatus": "declaration-only",
       "searchAliases": [
         "title",
+        "description",
+        "align",
+        "display",
+        "compact",
         "tone",
         "tabs",
         "modelValue",
         "moreLabel",
         "moreHref",
         "update:modelValue",
-        "default"
+        "more",
+        "title-prefix",
+        "heading-extra",
+        "default",
+        "actions"
+      ]
+    },
+    {
+      "id": "portal-floor-tabs",
+      "package": "huawei-partner-portal-ui",
+      "name": "PortalFloorTabs",
+      "label": "楼层页签",
+      "kind": "block",
+      "summary": "Portal 官网楼层",
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "portal/portal-floor-tabs.md",
+      "reference": "portal/portal-floor-tabs.md",
+      "exampleStatus": "declaration-only",
+      "searchAliases": [
+        "items",
+        "modelValue",
+        "ariaLabel",
+        "size",
+        "align",
+        "update:modelValue"
       ]
     },
     {
@@ -3080,7 +3125,9 @@
       "exampleStatus": "declaration-only",
       "searchAliases": [
         "nodes",
-        "ariaLabel"
+        "ariaLabel",
+        "iconSize",
+        "icon"
       ]
     },
     {
@@ -3228,8 +3275,13 @@
       "searchAliases": [
         "title",
         "subtitle",
+        "variant",
+        "image",
         "actionLabel",
         "actionHref",
+        "action",
+        "breadcrumb",
+        "actions",
         "media",
         "default"
       ]
@@ -3481,7 +3533,9 @@
       "exampleStatus": "declaration-only",
       "searchAliases": [
         "sections",
-        "arrow"
+        "hrefFor",
+        "arrow",
+        "item"
       ]
     },
     {
@@ -4276,9 +4330,34 @@
         "keywords",
         "keywordsLabel",
         "image",
+        "illustration",
         "entries",
         "modelValue",
+        "select",
+        "search",
         "update:modelValue"
+      ]
+    },
+    {
+      "id": "portal-search-field",
+      "package": "huawei-partner-portal-ui",
+      "name": "PortalSearchField",
+      "label": "搜索输入框",
+      "kind": "block",
+      "summary": "Portal 官网楼层",
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "portal/portal-search-field.md",
+      "reference": "portal/portal-search-field.md",
+      "exampleStatus": "declaration-only",
+      "searchAliases": [
+        "placeholder",
+        "appearance",
+        "searchIconPosition",
+        "modelValue",
+        "search",
+        "update:modelValue",
+        "clear"
       ]
     },
     {
@@ -4381,7 +4460,8 @@
       "exampleStatus": "declaration-only",
       "searchAliases": [
         "columns",
-        "apps"
+        "apps",
+        "select"
       ]
     },
     {
@@ -4413,6 +4493,7 @@
         "select-user-action",
         "navigate",
         "select-language",
+        "footer-action",
         "login",
         "register",
         "default"
@@ -4516,7 +4597,8 @@
         "meta",
         "linkLabel",
         "href",
-        "overlay"
+        "overlay",
+        "link-icon"
       ]
     },
     {
@@ -4885,6 +4967,47 @@
         "add",
         "remove",
         "icon"
+      ]
+    },
+    {
+      "id": "portal-text-action",
+      "package": "huawei-partner-portal-ui",
+      "name": "PortalTextAction",
+      "label": "文字操作",
+      "kind": "block",
+      "summary": "Portal 官网楼层",
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "portal/portal-text-action.md",
+      "reference": "portal/portal-text-action.md",
+      "exampleStatus": "declaration-only",
+      "searchAliases": [
+        "href",
+        "inverse",
+        "download",
+        "default",
+        "icon"
+      ]
+    },
+    {
+      "id": "portal-tier-cards",
+      "package": "huawei-partner-portal-ui",
+      "name": "PortalTierCards",
+      "label": "等级卡片",
+      "kind": "block",
+      "summary": "Portal 官网楼层",
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "portal/portal-tier-cards.md",
+      "reference": "portal/portal-tier-cards.md",
+      "exampleStatus": "declaration-only",
+      "searchAliases": [
+        "items",
+        "actionLabel",
+        "currentId",
+        "select",
+        "emblem",
+        "action"
       ]
     },
     {
@@ -5325,6 +5448,377 @@
       "reference": "portal/use-portal-values.md",
       "exampleStatus": "declaration-only",
       "searchAliases": []
+    },
+    {
+      "id": "v-portal-card-glow",
+      "package": "huawei-partner-portal-ui",
+      "name": "vPortalCardGlow",
+      "label": "重点卡片流光",
+      "kind": null,
+      "summary": null,
+      "useWhen": [],
+      "avoidWhen": [],
+      "quickReference": "portal/v-portal-card-glow.md",
+      "reference": "portal/v-portal-card-glow.md",
+      "exampleStatus": "declaration-only",
+      "searchAliases": []
+    },
+    {
+      "id": "sample-welcome-hero",
+      "package": "huawei-partner-portal-ui",
+      "name": "WelcomeHero",
+      "label": "分栏主视觉",
+      "kind": "recipe",
+      "summary": "桌面端左右分栏，手机端将主图移至标题下方。",
+      "useWhen": [
+        "用 welcome 变体安排左右两栏。标题、说明和操作都保留为文字，右侧插图放进 media 插槽。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-welcome-hero.md",
+      "quickReference": "portal/sample-welcome-hero.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "首页与合作",
+        "横幅",
+        "PortalHero",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-value-grid",
+      "package": "huawei-partner-portal-ui",
+      "name": "ValueGrid",
+      "label": "五项合作价值",
+      "kind": "recipe",
+      "summary": "上排三张、下排两张，每张卡片都能直达对应业务。",
+      "useWhen": [
+        "在六列网格里，前三张卡各跨两列，后两张各跨三列。重点卡片用 v-portal-card-glow 开启流光，减少动态效果时停用跟随。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-value-grid.md",
+      "quickReference": "portal/sample-value-grid.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "首页与合作",
+        "完整楼层",
+        "PortalFloor",
+        "PortalMediaCard",
+        "PortalButton",
+        "usePortalValues",
+        "vPortalCardGlow"
+      ]
+    },
+    {
+      "id": "sample-partner-tabs",
+      "package": "huawei-partner-portal-ui",
+      "name": "PartnerTabs",
+      "label": "伙伴身份切换",
+      "kind": "recipe",
+      "summary": "切换伙伴类型，核对人物、介绍、子类型和申请入口。",
+      "useWhen": [
+        "用一份选中值同步人物、合作方向和操作。切换身份时，清空旧身份的子选项。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-partner-tabs.md",
+      "quickReference": "portal/sample-partner-tabs.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "首页与合作",
+        "业务片段",
+        "PortalFloorTabs",
+        "PortalButton",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-partner-story",
+      "package": "huawei-partner-portal-ui",
+      "name": "PartnerStory",
+      "label": "伙伴访谈",
+      "kind": "recipe",
+      "summary": "选择头像展开故事，也可以用方向键切换人物。",
+      "useWhen": [
+        "用楼层承载访谈摘要，在对话框中展开故事。关闭后，焦点回到刚才阅读的入口。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-partner-story.md",
+      "quickReference": "portal/sample-partner-story.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "首页与合作",
+        "完整楼层",
+        "PortalFloor",
+        "PortalModal",
+        "PortalButton",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-tier-comparison",
+      "package": "huawei-partner-portal-ui",
+      "name": "TierComparison",
+      "label": "认证标准与权益对比",
+      "kind": "recipe",
+      "summary": "对照四档标准，查看分组权益，带着所选等级进入申请。",
+      "useWhen": [
+        "标准卡片通过 select 传出等级。用 currentId 标识当前卡片，权益表和申请共享同一等级。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-tier-comparison.md",
+      "quickReference": "portal/sample-tier-comparison.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "首页与合作",
+        "业务片段",
+        "PortalTierCards",
+        "PortalTierItem",
+        "PortalTable",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-application-steps",
+      "package": "huawei-partner-portal-ui",
+      "name": "ApplicationSteps",
+      "label": "五步认证申请",
+      "kind": "recipe",
+      "summary": "从填写公司资料到预览提交，支持保存草稿和回改。",
+      "useWhen": [
+        "用同一份表单模型保存每步内容，校验当前步骤后才前进。样例只演示检查状态，提交与草稿由业务页管理。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-application-steps.md",
+      "quickReference": "portal/sample-application-steps.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "首页与合作",
+        "业务片段",
+        "PortalButton",
+        "PortalSteps",
+        "PortalForm",
+        "PortalFormItem",
+        "PortalCheckbox",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-role-learning",
+      "package": "huawei-partner-portal-ui",
+      "name": "RoleLearning",
+      "label": "岗位学习路径",
+      "kind": "recipe",
+      "summary": "切换岗位、专业化领域和等级，查看课程与认证目标。",
+      "useWhen": [
+        "把岗位、专业化方向和级别分开维护。上一级变化时重置下一级。业务页的岗位选择器和学习路径页签由演示站点维护。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-role-learning.md",
+      "quickReference": "portal/sample-role-learning.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "能力发展",
+        "业务片段",
+        "PortalFloorTabs",
+        "PortalTabs",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-event-calendar",
+      "package": "huawei-partner-portal-ui",
+      "name": "EventCalendar",
+      "label": "赋能日历",
+      "kind": "recipe",
+      "summary": "按日期和报名状态查看场次，选择具体活动进入详情。",
+      "useWhen": [
+        "日期与场次从同一个日程生成，数量为零的日期不可选。前后按钮只定位有安排的日期。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-event-calendar.md",
+      "quickReference": "portal/sample-event-calendar.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "能力发展",
+        "业务片段",
+        "PortalDateStrip",
+        "PortalButton",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-course-shelf",
+      "package": "huawei-partner-portal-ui",
+      "name": "CourseShelf",
+      "label": "课程推荐",
+      "kind": "recipe",
+      "summary": "按推荐方式切换课程，打开详情并接续学习进度。",
+      "useWhen": [
+        "用楼层页签筛选课程，把进度或收藏绑定到课程标识，避免切换分类后沿用上一张卡片的状态。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-course-shelf.md",
+      "quickReference": "portal/sample-course-shelf.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "能力发展",
+        "完整楼层",
+        "PortalFloor",
+        "PortalMediaCard",
+        "PortalButton",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-resource-search",
+      "package": "huawei-partner-portal-ui",
+      "name": "ResourceSearch",
+      "label": "搜索与快捷入口",
+      "kind": "recipe",
+      "summary": "搜索资料、点选热词，或直接定位售前、售后和推荐内容。",
+      "useWhen": [
+        "输入、搜索热词和快捷入口共同更新查询。站内定位可为入口设置 target，由横幅处理滚动和焦点。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-resource-search.md",
+      "quickReference": "portal/sample-resource-search.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "资料与工具",
+        "横幅",
+        "PortalSearchBanner",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-product-links",
+      "package": "huawei-partner-portal-ui",
+      "name": "ProductLinks",
+      "label": "产品支持目录",
+      "kind": "recipe",
+      "summary": "按主题分组浏览，点选条目查看资料说明与下载选项。",
+      "useWhen": [
+        "每个主题使用一组链接。已有地址可使用 hrefFor，需打开资料预览时用 item 插槽承载操作。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-product-links.md",
+      "quickReference": "portal/sample-product-links.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "资料与工具",
+        "横幅",
+        "PortalSubBanner",
+        "PortalLinkSections",
+        "PortalButton",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-tool-filter",
+      "package": "huawei-partner-portal-ui",
+      "name": "ToolFilter",
+      "label": "工具筛选与收藏",
+      "kind": "recipe",
+      "summary": "组合产品和类型筛选，切换排序，查看已收藏的工具。",
+      "useWhen": [
+        "先按产品筛选，再叠加收藏条件。收藏状态跟随工具，列表为空时保留调整条件的入口。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-tool-filter.md",
+      "quickReference": "portal/sample-tool-filter.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "资料与工具",
+        "业务片段",
+        "PortalFilterChips",
+        "PortalIcon",
+        "PortalInformationCard",
+        "PortalButton",
+        "PortalCheckbox",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-panorama-hero",
+      "package": "huawei-partner-portal-ui",
+      "name": "PanoramaHero",
+      "label": "全幅主视觉",
+      "kind": "recipe",
+      "summary": "保留整幅背景和左侧文字空间，适配宽屏与手机。",
+      "useWhen": [
+        "panorama 变体使用整幅背景图。把画面主体放在右半侧，给左侧标题与操作留出阅读区域。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-panorama-hero.md",
+      "quickReference": "portal/sample-panorama-hero.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "开放平台",
+        "横幅",
+        "PortalHero",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-service-catalog",
+      "package": "huawei-partner-portal-ui",
+      "name": "ServiceCatalog",
+      "label": "接口市场",
+      "kind": "recipe",
+      "summary": "切换分类并搜索接口，查看服务详情和订阅状态。",
+      "useWhen": [
+        "先筛选再分页，查询发生变化时返回第一页。页数按当前结果总数计算。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-service-catalog.md",
+      "quickReference": "portal/sample-service-catalog.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "开放平台",
+        "业务片段",
+        "PortalSearchField",
+        "PortalCard",
+        "PortalButton",
+        "PortalPagination",
+        "usePortalValues"
+      ]
+    },
+    {
+      "id": "sample-supply-flow",
+      "package": "huawei-partner-portal-ui",
+      "name": "SupplyFlow",
+      "label": "供应链上报流程",
+      "kind": "recipe",
+      "summary": "沿流程节点查看协议，按业务场景对照上报要求。",
+      "useWhen": [
+        "节点顺序决定流程方向，节点的 tag 描述进入该节点的连线。流程和说明表共用一份场景数据。"
+      ],
+      "avoidWhen": [],
+      "reference": "portal/sample-supply-flow.md",
+      "quickReference": "portal/sample-supply-flow.md",
+      "exampleStatus": "source",
+      "searchAliases": [
+        "楼层样板",
+        "开放平台",
+        "业务片段",
+        "PortalFlowRow",
+        "PortalTabs",
+        "PortalTable",
+        "usePortalValues"
+      ]
     }
   ]
 }

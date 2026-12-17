@@ -60,7 +60,7 @@ function fixture(file, source) {
 const workspaceSteps = [
   { action: 'click', role: 'radio', name: '待跟进' },
   { action: 'waitText', text: '经营事项（2）', timeoutMs: 5000 },
-  { action: 'click', role: 'button', name: '问问 AI' },
+  { action: 'click', role: 'button', name: '问问 AI', rowKey: '华东区域销售机会复盘' },
   { action: 'waitText', text: '可以先从这些经营事项入手：', timeoutMs: 5000 },
   { action: 'expectSelector', selector: '[data-ai-component="ChatPanel"]' },
   { action: 'expectNoText', text: 'Vue 3 预览运行失败' },
@@ -135,6 +135,9 @@ test(
       ],
     );
     assert.equal(report.steps.length, workspaceSteps.length);
+    assert.equal(report.visualReview, "not-run");
+    assert.deepEqual(report.viewports.map(v => v.interaction.executed), [workspaceSteps.length, 0]);
+    assert.deepEqual(report.viewports.map(v => v.interaction.status), ["pass", "not-run"]);
     assert.ok(report.steps.every(({ status, durationMs }) => status === 'pass' && durationMs >= 0));
     assert.ok(report.viewports[0].keyAnchors.ChatPanel > 0);
     for (const {
@@ -306,4 +309,134 @@ test('preview CLI stops before bundling on failed checks and forwards --types', 
   assert.deepEqual(JSON.parse(result.stdout.trimEnd().split('\n')[1]), [fakeSkill, '--types']);
   assert.doesNotMatch(result.stdout, /RESULT: OK|VERIFY:/);
   assert.ok(!existsSync(output));
+});
+
+test('expectRow rejects button labels, other records and invisible matches', { skip: skipBrowser }, async () => {
+  const html = fixture('row.html', `<div id="app"><table><tbody>
+    <tr><td>A01</td><td>未创建</td><td><button>保存草稿</button></td></tr>
+    <tr><td>A02</td><td>草稿</td></tr>
+    <tr hidden><td>A01</td><td>草稿</td></tr>
+  </tbody></table></div>`);
+  const report = await verifyPreviewHtml({ html, browser, steps: [
+    { action:'expectRow', key:'A01', text:'草稿' },
+    { action:'expectRow', key:'A01', text:'保存草稿' },
+    { action:'expectRow', key:'A01', text:'未创建' },
+    { action:'expectRow', key:'A02', text:'草稿' },
+  ] });
+  assert.deepEqual(report.steps.map(s => s.status), ['fail','fail','pass','pass']);
+});
+
+test('story shell defaults to ready when the consumer omits the optional Boolean', {skip:skipBrowser}, async()=>{
+  const directory = resolve(scratch,'story-ready');
+  createFeature({name:'story-ready',template:'workbench-multipage',story:true,users:['Alpha','Beta'],directory});
+  const page = resolve(directory,'pages/workbench-multipage/Page.vue');
+  writeFileSync(page,readFileSync(page,'utf8').replace(':ready="!state.loading"',''));
+  const {htmlPath}=await buildOfflinePreview({directory,out:resolve(scratch,'story-html'),single:true});
+  const report=await verifyPreviewHtml({html:htmlPath,browser,storyLayout:scratch,steps:[
+    {action:'click',selector:'.story-handle'},
+    {action:'click',text:'Beta'},
+    {action:'click',text:'查看全部申报单'},
+    {action:'expectRow',key:'ORD-2026-1001',text:'待审批'}
+  ]});
+  assert.equal(report.status,'pass',JSON.stringify(report.steps));
+  for (const v of report.viewports) assert.deepEqual(v.layoutIssues,[]);
+});
+
+test('scope disambiguates users, exact amounts and errors across an overlay', {skip:skipBrowser}, async () => {
+  const html = fixture('fields.html', `<div id="app">
+    <button onclick="this.textContent='wrong'">甲</button><div role="alert">错误</div>
+    <aside id="story-panel"><button onclick="this.textContent='chosen'">甲</button></aside>
+    <div class="wb-drawer"><dl><dt>上次</dt><dd>52</dd><dt>本次</dt><dd>48</dd></dl>
+    <input placeholder="人数" value="48"><div role="alert">请填写</div></div></div>`);
+  const report = await verifyPreviewHtml({html,browser,steps:[
+    {action:'click',scope:'story-panel',text:'甲'},
+    {action:'expectText',scope:'story-panel',text:'chosen'},
+    {action:'expectField',scope:'drawer',label:'上次',value:'48'},
+    {action:'expectField',scope:'drawer',label:'上次',value:'52'},
+    {action:'expectValue',scope:'drawer',placeholder:'人数',value:'48'},
+    {action:'expectError',text:'错误'},
+    {action:'expectError',text:'请填写'},
+    {action:'expectRowCount',count:0},
+    {action:'reload'},
+    {action:'expectNoText',text:'chosen'},
+  ]});
+  assert.deepEqual(report.steps.map(s=>s.status),['pass','pass','fail','pass','pass','fail','pass','fail','pass','pass']);
+});
+
+test('generated persistent story keeps approval after reload and resets through panel', {skip:skipBrowser}, async () => {
+  const directory = resolve(scratch,'stored');
+  createFeature({name:'stored',template:'workbench-multipage',directory,story:true,persist:true});
+  const {htmlPath}=await buildOfflinePreview({directory,out:resolve(scratch,'stored-html'),single:true});
+  const row={action:'expectRow',key:'ORD-2026-1001',text:'已通过'};
+  const report=await verifyPreviewHtml({html:htmlPath,browser,steps:[
+    {action:'click',text:'查看全部申报单'},
+    {action:'expectRowCount',count:4},
+    {action:'click',selector:'tbody tr:first-child button'},
+    {action:'click',scope:'drawer',text:'审批通过'},row,{action:'reload'},row,
+    {action:'click',selector:'.story-handle'},
+    {action:'click',scope:'story-panel',text:'重置演示'},
+    {action:'waitText',text:'打开抽屉'},
+    {...row,text:'待审批'}
+  ]});
+  assert.equal(report.status,'pass',JSON.stringify(report.steps));
+});
+
+test('a failed update keeps the note and exposes the alert inside the active drawer', {skip:skipBrowser}, async () => {
+  const directory=resolve(scratch,'retry');
+  createFeature({name:'retry',template:'workbench-multipage',directory,story:true});
+  const mock=resolve(directory,'pages/workbench-multipage/mocks/index.ts');
+  writeFileSync(mock,readFileSync(mock,'utf8').replace('if (!target)',"if (note === '保留') throw new Error('请补充资料'); if (!target)"));
+  const {htmlPath}=await buildOfflinePreview({directory,out:resolve(scratch,'retry-html'),single:true});
+  const input={scope:'drawer',placeholder:'输入审批备注（可选）',value:'保留'};
+  const report=await verifyPreviewHtml({html:htmlPath,browser,steps:[
+    {action:'click',text:'查看全部申报单'},
+    {action:'click',selector:'tbody tr:first-child button'},
+    {action:'fill',...input},
+    {action:'click',scope:'drawer',text:'审批通过'},
+    {action:'expectError',scope:'drawer',text:'请补充资料'},
+    {action:'expectValue',...input}
+  ]});
+  assert.equal(report.status,'pass',JSON.stringify(report.steps));
+});
+
+test('rendered quality records duplicate navigation, leaked controls, custom drawers and empty insight rows', {skip:skipBrowser}, async()=>{
+  const html=fixture('visual.html','<div id="app"><nav>重复</nav><nav>重复</nav><button>切换身份</button><section class="drawer" role="dialog">内容</section><ol class="insight"><li>1 ；</li></ol><ul><li>单据 A17 已通过</li></ul></div>');
+  const report=await verifyPreviewHtml({html,browser,evidenceDir:scratch,steps:[
+    {action:'expectRecord',selector:'ul li',key:'A17',text:'已通过',capture:true},
+    {action:'expectRecord',selector:'ul li',key:'A17',text:'草稿'},
+  ]});
+  assert.deepEqual(report.steps.map(s=>s.status),['pass','fail']);
+  const q=report.viewports[0].quality;
+  for(const word of ['重复导航','模拟身份','自制抽屉','标点']) assert.match(q.issues.join(),new RegExp(word));
+  assert.equal(q.captures.length,1);
+  assert.ok(existsSync(resolve(scratch,q.captures[0].file)));
+});
+
+test('drawer reachability and runtime primary peers are checked on opening', {skip:skipBrowser},async()=>{
+  const html=fixture('clipped.html','<div id="app"><button onclick="document.querySelector(\'.wb-drawer\').hidden=false">打开</button><div class="wb-drawer" hidden style="position:fixed;inset:0"><div class="actions" style="position:absolute;top:99vh"><button class="wb-button--primary">提交</button><button class="wb-button--primary">取消</button></div></div></div>');
+  const report=await verifyPreviewHtml({html,browser,evidenceDir:scratch,steps:[{action:'click',text:'打开'}]});
+  const issues=report.viewports[0].quality.issues.join();
+  assert.match(issues,/多个强调/);assert.match(issues,/遮挡/);
+});
+
+test('stock rows distinguish a warehouse, model and ordered quantities', {skip:skipBrowser},async()=>{
+  const html=fixture('stock.html','<div id="app"><table><tbody><tr><td>甲</td><td>A</td><td>5</td><td>0</td></tr><tr><td>甲</td><td>B</td><td>2</td><td>0</td></tr></tbody></table></div>');
+  const row={action:'expectRow',key:'甲',withKey:'A',text:'5',cells:['甲','A','5','0']};
+  const report=await verifyPreviewHtml({html,browser,steps:[row,{...row,cells:['甲','A','0','5']}]});
+  assert.deepEqual(report.steps.map(s=>s.status),['pass','fail']);
+});
+
+test('row key resolves repeated actions and an ambiguous click reports both targets', {skip:skipBrowser}, async()=>{
+  const html=fixture('record-choice.html','<div id="app"><table><tbody><tr><td>X1</td><td><button>查看</button></td></tr><tr><td>X2</td><td><button onclick="this.innerText=123">查看</button></td></tr></tbody></table></div>');
+  const fail=await verifyPreviewHtml({html,browser,steps:[{action:'click',text:'查看'}]});
+  assert.match(fail.firstFailure.error,/Ambiguous click.*X1.*X2/);
+  const ok=await verifyPreviewHtml({html,browser,steps:[{action:'click',text:'查看',rowKey:'X2'},{action:'expectText',text:'123'}]});
+  assert.equal(ok.status,'pass',ok.reason);
+});
+
+test('runtime overlay blocks dependent actions and preserves first failure', {skip:skipBrowser}, async()=>{
+  const html=fixture('error-stop.html','<div id="app"><button onclick="document.querySelector(\'#pui-boot-error\').hidden=false">提交</button><p id="pui-boot-error" hidden>运行异常</p></div>');
+  const report=await verifyPreviewHtml({html,browser,evidenceDir:scratch,steps:[{action:'click',text:'提交'},{action:'expectText',text:'提交'}]});
+  assert.deepEqual(report.steps.map(s=>s.status),['fail','blocked']);
+  assert.match(report.firstFailure.error,/运行异常/);
 });

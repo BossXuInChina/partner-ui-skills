@@ -40,7 +40,7 @@ export function makeWorkspaceChatMockApi(initial = workspaceChatSeed): Workspace
     },
     async *stream(request, signal) {
       signal.throwIfAborted();
-      yield { kind: 'text', text: '可以先从这些经营事项入手：' };
+      yield { kind: 'progress', text: '正在核对本次分析范围。' };
       signal.throwIfAborted();
       const records = request.businessSnapshot?.records;
       const selected = Array.isArray(records)
@@ -51,6 +51,10 @@ export function makeWorkspaceChatMockApi(initial = workspaceChatSeed): Workspace
             ),
           )
         : [];
+      yield { kind: 'progress', text: `匹配到 ${selected.length} 条经营事项。` };
+      signal.throwIfAborted();
+      yield { kind: 'text', text: '可以先从这些经营事项入手：' };
+      signal.throwIfAborted();
       yield {
         kind: 'part',
         part: {

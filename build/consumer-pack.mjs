@@ -250,11 +250,11 @@ export function packageSkills(root, lock, { lite = false, studio = verifiedStudi
       resolve(target, 'INSTALL.md'),
       installGuide(name, version, { lite: lite && !skill.standalone }),
     );
-    zipSkill(dist, name, target, lock);
+    zipSkill(dist, name, target, skill.archiveEpoch ?? lock.buildDate);
   }
   if (lite) {
     // Archive once, without copying the gallery into any of the three consumer folders.
-    zipSkill(dist, 'studio', studio, lock);
+    zipSkill(dist, 'studio', studio, lock.buildDate);
     const sums = [...distributedSkills, 'studio'].map((name) => {
       const file = name + '.zip';
       return sha256(readFileSync(resolve(dist, file))) + '  ' + file;
@@ -263,7 +263,7 @@ export function packageSkills(root, lock, { lite = false, studio = verifiedStudi
   }
 }
 
-function zipSkill(dist, skill, target, lock) {
+function zipSkill(dist, skill, target, archiveDate) {
   const files = sortedFiles(target);
   const archive = resolve(dist, skill + '.zip');
   execFileSync(
@@ -273,7 +273,7 @@ function zipSkill(dist, skill, target, lock) {
       'import json,pathlib,sys,zipfile\nr=pathlib.Path(sys.argv[1]);files=json.load(sys.stdin.buffer);date=tuple(map(int,sys.argv[3].split("-")))+(0,0,0)\nwith zipfile.ZipFile(sys.argv[2],"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:\n for p in files:\n  i=zipfile.ZipInfo(sys.argv[4]+"/"+p,date);i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o100644<<16;z.writestr(i,(r/p).read_bytes())',
       target,
       archive,
-      lock.buildDate,
+      archiveDate,
       skill,
     ],
     // The complete file list can exceed Windows' command-line length limit.

@@ -44,7 +44,6 @@ const {
   activeTab,
   ai,
   actionError,
-  chatError,
   feedback,
   filter,
   insights,
@@ -215,6 +214,7 @@ function onRowAction({ rowKey, action }: { rowKey: string | number; action: { id
             </p>
             <ChatPanel
               v-else
+              error=""
               :window-mode="windowMode"
               :fullscreen="fullscreen"
               :welcome-entries="welcome"
@@ -223,7 +223,6 @@ function onRowAction({ rowKey, action }: { rowKey: string | number; action: { id
               :renderers="renderers"
               :messages="messages"
               :processing="processing"
-              :error="chatError"
               :aborted="aborted"
               @send="page.send"
               @abort="session.abort"

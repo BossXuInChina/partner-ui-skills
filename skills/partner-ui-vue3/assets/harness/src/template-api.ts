@@ -235,6 +235,12 @@ export function createAssistantWorkspaceTemplateApi(
     credentials: 'same-origin',
     ...(options.fetch ? { fetch: options.fetch } : {}),
   });
+  // The agreement assistant only accepts the UI package's text and part events.
+  async function* agreementEvents(events: ReturnType<typeof transport.stream>) {
+    for await (const delta of events) {
+      if (delta.kind !== 'progress') yield delta;
+    }
+  }
   function decodeAgreement(value: unknown) {
     const agreement = decodeWorkspaceAgreements([value])[0];
     if (!agreement) throw new Error('WORKSPACE_INVALID_AGREEMENTS');
@@ -253,9 +259,11 @@ export function createAssistantWorkspaceTemplateApi(
       stream(query, signal, context = { aiEnabled: true, mode: '' }) {
         templateEndpoint(base, '/workspace/chat/stream');
         const requestId = globalThis.crypto.randomUUID();
-        return transport.stream(
-          { requestId, idempotencyKey: requestId, query, context, messages: [] },
-          signal,
+        return agreementEvents(
+          transport.stream(
+            { requestId, idempotencyKey: requestId, query, context, messages: [] },
+            signal,
+          ),
         );
       },
       updateAgreement: (id, patch, context) =>

@@ -5,7 +5,7 @@ const all = { id: 'all', label: '全部', icon: '布局视图/视图=宫格,尺�
 const component = { id: 'component', label: '组件', icon: all.icon };
 const block = { id: 'block', label: '区块', icon: '图层/尺寸=16' };
 const pattern = { id: 'pattern', label: '模式', icon: '默认/尺寸=16,类型=组合图标' };
-const floor = { id: 'floor', label: '官网楼层', icon: '布局视图/视图=导航,尺寸=16,面性=off' };
+const floor = { id: 'floor', label: '组件与布局', icon: '布局视图/视图=导航,尺寸=16,面性=off' };
 
 const aiGroups = [
   {
@@ -48,15 +48,19 @@ const aiGroups = [
 ];
 
 const portalGroups = [
-  { id: 'banner', label: '首屏与导航', ids: ['portal-hero', 'portal-page-banner', 'portal-sub-banner', 'portal-quick-links', 'portal-search-banner'] },
-  { id: 'content', label: '内容与活动', ids: ['portal-floor', 'portal-spotlight', 'portal-media-row', 'portal-meta-list', 'portal-flow-row', 'portal-date-strip', 'portal-filter-panel', 'portal-link-sections'] },
+  { id: 'banner', label: '首屏与导航', ids: ['portal-hero', 'portal-page-banner', 'portal-sub-banner', 'portal-quick-links', 'portal-search-banner', 'portal-search-field'] },
+  { id: 'content', label: '内容与活动', ids: ['portal-floor-tabs', 'portal-tier-cards', 'portal-text-action', 'portal-floor', 'portal-spotlight', 'portal-media-row', 'portal-meta-list', 'portal-flow-row', 'portal-date-strip', 'portal-filter-panel', 'portal-link-sections'] },
   { id: 'layout', label: '页面框架', ids: ['portal-site-layout', 'portal-site-footer'] },
+  ...['完整楼层', '横幅', '业务片段'].map((kind, index) => ({
+    id: 'samples-' + index, label: '样板 · ' + kind,
+    ids: catalog.filter((asset) => asset.sampleKind === kind).map((asset) => asset.id),
+  })),
 ];
 
 export const packages = [
   { id: 'workbench', name: '@workbench/ui-vue3', short: '工作台', mark: 'W', title: 'Workbench 工作台组件库', library: 'Workbench 资产', first: 'wb-button', unit: '个稳定', categories: [all, component, block, pattern] },
   { id: 'ai-ui', name: 'huawei-partner-ai-ui', short: 'AI', mark: 'A', title: 'AI UI 二期与 GenUI', library: 'AI UI 二期资产', first: 'ai-summary-card', unit: '个稳定', categories: [all, ...aiGroups] },
-  { id: 'portal', name: 'huawei-partner-portal-ui', short: '官网', mark: 'P', title: 'Portal 官网楼层', library: 'Portal 官网楼层', first: 'portal-hero', unit: '个楼层', categories: [all, floor] },
+  { id: 'portal', name: 'huawei-partner-portal-ui', short: '官网', mark: 'P', title: 'Portal 官网楼层', library: 'Portal 官网楼层', first: 'portal-hero', unit: '项资产', categories: [all, floor, { id: 'recipe', label: '楼层样板', icon: block.icon }] },
 ].map((pkg) => {
   const assets = catalog.filter((asset) => asset.source === pkg.name);
   return { ...pkg, version: assets[0].version, assets };
@@ -106,12 +110,18 @@ export function assetGroups(pkg, assets) {
 
 export function matchesAsset(asset, search) {
   const text = [
-    asset.id, asset.label, assetTitle(asset), asset.summary, asset.publicImport.exportName,
+    asset.id, asset.label, assetTitle(asset), asset.summary, asset.publicImport?.exportName, asset.sample, asset.sampleKind, asset.group, ...(asset.imports ?? []),
     ...Object.keys(asset.contract?.props ?? asset.props),
     ...(asset.contract?.emits ?? asset.events ?? []),
   ].join(' ').toLowerCase();
   return search.trim().toLowerCase().split(/\s+/).every((word) => text.includes(word));
 }
+
+export const sampleViews = [
+  { id: 'preview', label: '样板预览' },
+  { id: 'api', label: '组装与验收' },
+  { id: 'code', label: '可移植代码' },
+];
 
 export const views = [
   { id: 'preview', label: '组件预览' },

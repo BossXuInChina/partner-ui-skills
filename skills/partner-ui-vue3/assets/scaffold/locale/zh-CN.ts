@@ -22,7 +22,8 @@ export const zhCN = {
   },
 } as const;
 
-export function chatErrorMessage(code: string): string {
+export function chatErrorMessage(code?: string | null): string {
+  if (!code?.trim()) return '';
   return Object.prototype.hasOwnProperty.call(zhCN.errors, code)
     ? zhCN.errors[code as keyof typeof zhCN.errors]
     : zhCN.errors.CHAT_TRANSPORT_FAILED;

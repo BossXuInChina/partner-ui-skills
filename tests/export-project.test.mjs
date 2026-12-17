@@ -83,6 +83,9 @@ for (const template of ['ai-workspace-chat', 'workbench-list']) {
       assert.equal(pkg.dependencies[name], 'file:./' + tarball);
       assert.equal(sha256(resolve(out, tarball)), expected);
     }
+    const frozen = read(out, 'pnpm-lock.yaml');
+    assert.ok(frozen.includes('specifier: file:./vendor/'));
+    assert.ok(!frozen.includes('file:../../vendor/'));
     assert.equal(read(out, 'pnpm-workspace.yaml'), read(harness, 'pnpm-workspace.yaml'));
     assert.equal(read(out, 'eslint.config.mjs'), read(harness, 'eslint.config.mjs'));
     assert.equal(read(out, 'index.html'), read(harness, 'index.html'));
@@ -129,6 +132,7 @@ for (const template of ['ai-workspace-chat', 'workbench-list']) {
         '@opentiny/tiny-robot/dist/style.css',
         'huawei-partner-ai-ui/styles.css',
         './styles.css',
+        './drawer-motion.css',
       ],
     );
     for (const command of ['pnpm install', 'VITE_ENABLE_MOCKS=true pnpm dev', 'pnpm verify']) {
@@ -150,6 +154,13 @@ for (const template of ['ai-workspace-chat', 'workbench-list']) {
 test('relative mode runs from an isolated Skill and needs no local installation', () => {
   const standalone = resolve(scratch, 'isolated-skill');
   mkdirSync(resolve(standalone, 'scripts'), { recursive: true });
+  for (const asset of [
+    'references/icons.json', 'scripts/check_vue.mjs', 'scripts/tooling.mjs', 'scripts/preview-toolchain/typescript.cjs',
+    'scripts/preview/component-inventory.mjs',
+    'scripts/preview-toolchain/compiler-sfc.cjs',
+    'references/component-contracts.json',
+  ])
+    cpSync(resolve(skill, asset), resolve(standalone, asset));
   for (const file of ['export_project.mjs', 'new_feature.mjs']) {
     cpSync(resolve(skill, 'scripts', file), resolve(standalone, 'scripts', file));
   }
@@ -231,4 +242,125 @@ test('refuses to export a feature against a different package identity', () => {
   }
   assert.deepEqual(readdirSync(scratch).sort(), entries);
   assert.deepEqual(snapshot(feature), before);
+});
+
+test('export inventories reachable components from the edited page and preserves handoff notes', () => {
+  const feature = resolve(scratch, 'edited');
+  createFeature({ name: 'edited', template: 'blank', directory: feature });
+  const page = resolve(feature, 'pages/blank/Page.vue');
+  const save = (path, text) => writeFileSync(resolve(feature, path), text);
+  mkdirSync(resolve(feature, 'components'));
+  save(
+    page,
+    `<script setup lang="ts">
+    import { WorkbenchButton as SubmitButton, WorkbenchFooter, type WorkbenchAlert } from '@workbench/ui-vue3';
+    import { defineAsyncComponent } from 'vue';
+    import { Card } from '../../components';
+    import Unused from '../../components/Unused.vue';
+    const Panel = defineAsyncComponent(() => import('huawei-partner-ai-ui').then(m => m.ChatPanel));
+    const Removed = defineAsyncComponent(() => import('huawei-partner-ai-ui').then(m => m.WorkspaceSmartCard));
+    // import { WorkbenchBreadcrumb } from '@workbench/ui-vue3';
+    </script><template><Card/><submit-button/><Panel/></template>`,
+  );
+  save(
+    'components/index.ts',
+    `export { default as Card } from './Card.vue';
+    export { default as Unused } from './Unused.vue';`,
+  );
+  save('components/Unused.vue', '<template>not mounted</template>');
+  save(
+    'components/Card.vue',
+    `<script setup>
+    import { defineAsyncComponent } from 'vue';
+    const Info = defineAsyncComponent(() => import('./Info.vue'));
+    </script><template><Info/></template>`,
+  );
+  save(
+    'components/Info.vue',
+    `<script setup>
+    import * as Portal from 'huawei-partner-portal-ui';
+    import { WorkbenchButton } from '@workbench/ui-vue3';
+    </script><template><Portal.PortalFloor/><WorkbenchButton/></template>`,
+  );
+  const original = json(feature, 'delivery.json');
+  original.customComponents = [
+    {
+      name: 'Card',
+      file: 'components/Card.vue',
+      reason: '业务组合',
+      suggestedPackageComponent: 'WorkbenchCard',
+    },
+    { name: 'Gone', file: 'components/Gone.vue' },
+  ];
+  original.checks[0].result = 'pass';
+  save('delivery.json', JSON.stringify(original));
+  save('DELIVERY.md', '# 人工交接记录\n');
+  const before = snapshot(feature);
+  const out = resolve(scratch, 'edited-project');
+  exportFeatureProject({ feature, out });
+  assert.deepEqual(snapshot(feature), before);
+  const dir = resolve(out, 'src/feature');
+  const manifest = json(dir, 'delivery.json');
+  assert.deepEqual(manifest.pages[0].components, ['ChatPanel', 'PortalFloor', 'WorkbenchButton']);
+  assert.deepEqual(
+    manifest.pages[0].componentPackages,
+    Object.fromEntries(lock.packages.map(({ name, version }) => [name, version])),
+  );
+  assert.deepEqual(
+    manifest.customComponents.map((c) => c.file),
+    ['components/Card.vue', 'components/Info.vue'],
+  );
+  assert.deepEqual(manifest.customComponents[0], original.customComponents[0]);
+  for (const key of ['api', 'requirements', 'checks', 'packages', 'skeleton'])
+    assert.deepEqual(manifest[key], original[key]);
+  const doc = read(dir, 'DELIVERY.md');
+  assert.match(doc, /人工交接记录/);
+  assert.match(doc, /components\/Info.vue/);
+  assert.doesNotMatch(doc, /WorkbenchFooter|Gone.vue|Unused.vue/);
+  // Keep old files on disk to prove the second export follows usage, not file presence.
+  save(
+    page,
+    `<script setup>import {WorkbenchAlert} from '@workbench/ui-vue3'</script><template><WorkbenchAlert/></template>`,
+  );
+  const next = resolve(scratch, 'replaced-project');
+  exportFeatureProject({ feature, out: next });
+  const replaced = json(next, 'src/feature/delivery.json');
+  assert.deepEqual(replaced.customComponents, []);
+  assert.deepEqual(replaced.pages[0].components, ['WorkbenchAlert']);
+  assert.deepEqual(Object.keys(replaced.pages[0].componentPackages), ['@workbench/ui-vue3']);
+});
+
+test('renamed feature exports use the preview factory and router API, with isolated test storage', () => {
+  const feature = resolve(scratch, 'changed-contract');
+  const out = resolve(scratch, 'changed-starter');
+  createFeature({ name: 'changed', template: 'workbench-multipage', directory: feature });
+  for (const file of files(feature).filter(file => file.endsWith('.ts'))) {
+    const source = read(feature, file).replaceAll('MultipageWorkspaceApi', 'ClaimsApi')
+      .replaceAll('createMultipageMockApi', 'createClaimsMockApi');
+    writeFileSync(resolve(feature, file), source);
+  }
+  exportFeatureProject({ feature, out });
+  const adapter = read(out, 'src/dev-api.ts');
+  assert.match(adapter, /createClaimsMockApi\(\)/);
+  assert.match(adapter, /Parameters<typeof createFeatureRoutes>/);
+  assert.doesNotMatch(adapter, /MultipageWorkspaceApi|createMultipageMockApi/);
+  assert.match(read(out, 'vite.config.ts'), /setupFiles: .*test-storage/);
+  assert.match(read(out, 'build/test-storage.ts'), /beforeEach/);
+  assert.ok(read(out, 'src/main.ts').includes("import './drawer-motion.css';"));
+  assert.doesNotMatch(read(out, 'src/main.ts'), /mountStory/);
+});
+
+test('changing a contract while keeping the same factory does not emit stale API operations', () => {
+  for (const template of ['workbench-multipage', 'ai-workspace-chat']) {
+    const feature = resolve(scratch, 'contract-'+template);
+    createFeature({name:'changed',template,directory:feature});
+    const path=resolve(feature,'pages',template,'api.ts');
+    writeFileSync(path,readFileSync(path,'utf8').replace('loadMetrics(', 'loadBalances(').replace('executeAction(', 'saveDraft('));
+    const out=feature+'-export';
+    exportFeatureProject({feature,out});
+    const text=read(out,'src/dev-api.ts');
+    assert.match(text,/Parameters<typeof createFeatureRoutes>/);
+    assert.doesNotMatch(text,/unconfiguredApi|loadMetrics:|executeAction:/);
+    assert.match(text,/import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS/);
+  }
 });

@@ -1,8 +1,14 @@
-declare var __VLS_7: {}, __VLS_9: {};
+import './banner.css';
+export type PortalHeroVariant = 'default' | 'welcome' | 'partner' | 'panorama' | 'editorial';
+declare var __VLS_1: {}, __VLS_3: {}, __VLS_13: {}, __VLS_15: {};
 type __VLS_Slots = {} & {
-    media?: (props: typeof __VLS_7) => any;
+    breadcrumb?: (props: typeof __VLS_1) => any;
 } & {
-    default?: (props: typeof __VLS_9) => any;
+    actions?: (props: typeof __VLS_3) => any;
+} & {
+    media?: (props: typeof __VLS_13) => any;
+} & {
+    default?: (props: typeof __VLS_15) => any;
 };
 declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
     title: {
@@ -13,6 +19,15 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
         type: StringConstructor;
         default: string;
     };
+    variant: {
+        type: () => PortalHeroVariant;
+        default: string;
+    };
+    /** Full-bleed decorative background. Put meaningful artwork in the media slot. */
+    image: {
+        type: StringConstructor;
+        default: string;
+    };
     actionLabel: {
         type: StringConstructor;
         default: string;
@@ -21,7 +36,9 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
         type: StringConstructor;
         default: string;
     };
-}>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
+}>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+    action: (event: MouseEvent) => any;
+}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
     title: {
         type: StringConstructor;
         required: true;
@@ -30,6 +47,15 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
         type: StringConstructor;
         default: string;
     };
+    variant: {
+        type: () => PortalHeroVariant;
+        default: string;
+    };
+    /** Full-bleed decorative background. Put meaningful artwork in the media slot. */
+    image: {
+        type: StringConstructor;
+        default: string;
+    };
     actionLabel: {
         type: StringConstructor;
         default: string;
@@ -38,7 +64,11 @@ declare const __VLS_base: import("vue").DefineComponent<import("vue").ExtractPro
         type: StringConstructor;
         default: string;
     };
-}>> & Readonly<{}>, {
+}>> & Readonly<{
+    onAction?: ((event: MouseEvent) => any) | undefined;
+}>, {
+    image: string;
+    variant: PortalHeroVariant;
     subtitle: string;
     actionLabel: string;
     actionHref: string;

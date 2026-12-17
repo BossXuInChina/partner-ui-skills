@@ -256,6 +256,8 @@ function workbenchSlots(id, bound, change) {
 
 function portalSlots(id, bound) {
   switch (id) {
+    case 'portal-text-action':
+      return { default: () => bound.slotText };
     case 'portal-hero':
       return { media: () => h('img', { src: portalBanner, alt: '', class: 'specimen-artwork' }) };
     case 'portal-floor':

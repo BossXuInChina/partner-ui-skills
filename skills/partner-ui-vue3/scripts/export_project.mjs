@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module';
+import { requirePublicUi } from './check_vue.mjs';
+import { syncInventory } from './preview/component-inventory.mjs';
 import {
   copyFileSync,
   cpSync,
@@ -125,7 +128,7 @@ function projectViteConfig(source, { route, page, definition }) {
   return specialize(
     config,
     "include: ['tests/unit/**/*.test.ts', 'src/templates/**/__tests__/**/*.test.ts']",
-    "include: ['src/feature/**/__tests__/**/*.test.ts']",
+    "setupFiles: ['./build/test-storage.ts'],\n      include: ['src/feature/**/__tests__/**/*.test.ts']",
   ).replace(/      alias: \{\n(?:        .*\n)+?      \},\n/, '');
 }
 
@@ -147,10 +150,73 @@ function apiBindings(operations) {
   return render(root);
 }
 
-function devApi({ template, definition }) {
-  const [mockFile, mockFactory] = definition.mock;
+// Inspect the copied feature only. No user modules are loaded while exporting.
+function mockBinding(root, template, definition) {
+  const [file, original] = definition.mock;
+  const { babelParse } = createRequire(import.meta.url)('./preview-toolchain/compiler-sfc.cjs');
+  function body(path) {
+    return babelParse(readFileSync(path, 'utf8'), {
+      sourceType: 'module', plugins: ['typescript'],
+    }).program.body;
+  }
+  const path = resolve(root, 'pages', template, file);
+  const names = new Set();
+  for (const node of body(path)) {
+    if (node.type !== 'ExportNamedDeclaration' || node.exportKind === 'type') continue;
+    const decl = node.declaration;
+    if (decl?.type === 'FunctionDeclaration') names.add(decl.id.name);
+    for (const variable of decl?.declarations ?? []) names.add(variable.id.name);
+    for (const spec of node.specifiers) names.add(spec.exported.name);
+  }
+  const entry = resolve(root, 'preview-entry/dev-entry.ts');
+  const used = [];
+  if (pathExists(entry)) {
+    for (const node of body(entry)) {
+      if (node.type !== 'ImportDeclaration' || node.importKind === 'type') continue;
+      const ref = resolve(dirname(entry), node.source.value);
+      if (![ref, ref + '.ts', resolve(ref, 'index.ts')].includes(path)) continue;
+      for (const spec of node.specifiers)
+        if (spec.importKind !== 'type' && names.has(spec.imported?.name))
+          used.push(spec.imported.name);
+    }
+  }
+  const candidates = used.length ? used : [...names];
+  const factories = candidates.filter(name => /^(create|make).*api$/i.test(name));
+  const selected = candidates.length === 1 ? candidates[0]
+    : factories.length === 1 ? factories[0] : undefined;
+  if (!selected || !/^[A-Za-z_$][\w$]*$/.test(selected))
+    throw new Error('MOCK_FACTORY_AMBIGUOUS: import one named mock factory in preview-entry/dev-entry.ts');
+  const custom = selected !== original ||
+    !body(resolve(root, 'index.ts')).some(node => node.type === 'ExportNamedDeclaration' &&
+      node.specifiers.some(spec => spec.exported.name === definition.api));
+  return { selected, custom };
+}
+
+function devApi({ template, definition }, root, skill) {
+  const [mockFile] = definition.mock;
+  const { selected: mockFactory, custom } = mockBinding(root, template, definition);
   const statement = `await import('./feature/pages/${template}/${mockFile.replace(/\.ts$/, '')}')`;
   const assignment = `    const { ${mockFactory} } =`;
+  // A renamed factory is not the only sign of a changed contract.
+  const api = resolve(root, 'pages', template, 'api.ts');
+  const original = resolve(skill, 'assets/templates', template, 'api.ts');
+  if (custom || !pathExists(api) || !pathExists(original) ||
+      readFileSync(api, 'utf8') !== readFileSync(original, 'utf8')) {
+    return `import type { createFeatureRoutes } from './feature';
+
+type FeatureApi = Parameters<typeof createFeatureRoutes>[0];
+
+export async function createDevApi(): Promise<FeatureApi> {
+  if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true') {
+${assignment}${assignment.length + statement.length + 2 > 100 ? '\n      ' : ' '}${statement};
+    return ${mockFactory}();
+  }
+  throw new Error(
+    '请在 src/dev-api.ts 注入真实业务 API，或以 VITE_ENABLE_MOCKS=true 启动本地开发。',
+  );
+}
+`;
+  }
   return `import type { ${definition.api} } from './feature';
 
 function unavailable(): never {
@@ -177,7 +243,7 @@ function projectReadme(feature, vendorMode) {
 使用 Node.js 22.13+ 和 package.json 指定的 pnpm 版本。在工程根目录依次执行以下命令。
 
 \`\`\`sh
-pnpm install
+pnpm install${vendorMode === 'copy' ? ' --frozen-lockfile' : ''}
 VITE_ENABLE_MOCKS=true pnpm dev
 pnpm verify
 \`\`\`
@@ -186,7 +252,7 @@ Windows PowerShell 中，先运行 \`$env:VITE_ENABLE_MOCKS = 'true'\`，再运�
 运行验证或生产构建前，清除此环境变量。Vitest 在 test 模式通过 .env.test 显式启用测试 mock。
 
 Lint 错误会使验证失败，已有模板警告仍会显示。格式检查覆盖 starter 文件，
-复制的 src/feature/ 保留原始内容。
+src/feature/ 中的业务源码保持原样，delivery.json 与 DELIVERY.md 的组件清单在导出时更新。
 
 ${vendorMode === 'copy' ? '随工程分发时，请保留 vendor/ 和 pnpm-workspace.yaml。' : '当前工程通过相对路径引用原 Skill 的 tarball。请保留两者的相对位置，或使用 copy 模式重新导出以独立分发。'}
 
@@ -232,6 +298,7 @@ function populateProject({
       return true;
     },
   });
+  syncInventory(resolve(stage, 'src/feature'), requirePublicUi(directory));
   mkdirSync(resolve(stage, 'build'));
   for (const file of [
     'eslint.config.mjs',
@@ -285,6 +352,18 @@ function populateProject({
   }
   write('package.json', JSON.stringify(pkg, null, 2) + '\n');
 
+  if (vendorMode === 'copy') {
+    // The starter shares the harness graph except for Playwright and tarball locations.
+    const lock = readFileSync(resolve(harness, 'pnpm-lock.yaml'), 'utf8')
+      .replace(/^      '@playwright\/test':\r?\n(?:        [^\n]*\n)+/m, '')
+      .replaceAll('specifier: file:../../vendor/', 'specifier: file:./vendor/')
+      .replaceAll('file:../../vendor/', 'file:vendor/');
+    for (const {source} of identity.packages)
+      if (!lock.includes('specifier: file:./' + source.file))
+        throw new Error('EXPORT_LOCK_MISMATCH: ' + source.file);
+    write('pnpm-lock.yaml', lock);
+  }
+
   const tsconfig = readFileSync(resolve(harness, 'tsconfig.json'), 'utf8')
     .replace(/,\n    "paths": \{[\s\S]*?\n    \}/, '')
     .replace(
@@ -292,6 +371,14 @@ function populateProject({
       '"include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]',
     );
   write('tsconfig.json', tsconfig);
+  write('build/test-storage.ts', `import { beforeEach } from 'vitest';
+
+beforeEach(() => {
+  // Only the isolated Vitest DOM, never the user's browser.
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+});
+`);
   write(
     'vite.config.ts',
     projectViteConfig(readFileSync(resolve(harness, 'vite.config.ts'), 'utf8'), metadata),
@@ -301,13 +388,22 @@ function populateProject({
   const ignores = readFileSync(resolve(harness, '.prettierignore'), 'utf8').trimEnd();
   write('.prettierignore', ignores + '\nsrc/feature/\n');
 
+  const motion = resolve(skill, 'scripts/preview/drawer-motion.css');
+  const previewMotion = pathExists(motion)?.isFile();
+  if (previewMotion) copy('src/drawer-motion.css', motion);
   write(
     'src/main.ts',
     specialize(
       readFileSync(resolve(harness, 'src/main.ts'), 'utf8'),
       "import '@templates/shared/layout.css';\n",
-      '',
-    ).replace('const router = createAppRouter();', 'const router = await createAppRouter();'),
+      previewMotion ? "import './drawer-motion.css';\n" : '',
+    ).replace('const router = createAppRouter();',
+      (pathExists(resolve(directory, 'preview-entry/mountStory.ts'))
+        ? `if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true') {
+  (await import('./feature/preview-entry/mountStory')).mountStory();
+}
+
+` : '') + 'const router = await createAppRouter();'),
   );
   write(
     'src/App.vue',
@@ -349,7 +445,7 @@ export async function createAppRouter() {
 }
 `,
   );
-  write('src/dev-api.ts', devApi(metadata));
+  write('src/dev-api.ts', devApi(metadata, resolve(stage, 'src/feature'), skill));
   write('README.md', projectReadme(feature, vendorMode));
 }
 

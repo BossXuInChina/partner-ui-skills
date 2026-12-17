@@ -1,3 +1,4 @@
+import './banner.css';
 declare var __VLS_6: {};
 type __VLS_Slots = {} & {
     default?: (props: typeof __VLS_6) => any;

@@ -1,0 +1,35 @@
+/* Preview and exported project parity with WB-DRAWER-V1. Workbench 0.6.0 exposes Vue transition
+   hooks but ships no transition rules. Do not copy into business SFCs. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    .wb-drawer-right-enter-active,
+    .wb-drawer-right-leave-active,
+    .wb-drawer-bottom-enter-active,
+    .wb-drawer-bottom-leave-active
+  ) {
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  :is(
+      .wb-drawer-right-enter-active,
+      .wb-drawer-right-leave-active,
+      .wb-drawer-bottom-enter-active,
+      .wb-drawer-bottom-leave-active
+    )
+    > .wb-drawer {
+    transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  :is(
+    .wb-drawer-right-enter-from,
+    .wb-drawer-right-leave-to,
+    .wb-drawer-bottom-enter-from,
+    .wb-drawer-bottom-leave-to
+  ) {
+    opacity: 0;
+  }
+  :is(.wb-drawer-right-enter-from, .wb-drawer-right-leave-to) > .wb-drawer {
+    transform: translateX(100%);
+  }
+  :is(.wb-drawer-bottom-enter-from, .wb-drawer-bottom-leave-to) > .wb-drawer {
+    transform: translateY(100%);
+  }
+}

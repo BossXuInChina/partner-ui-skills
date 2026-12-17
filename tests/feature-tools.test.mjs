@@ -43,9 +43,11 @@ function portableSkill(parent) {
   );
   cpSync(resolve(skill, 'skill.json'), resolve(portable, 'skill.json'));
   mkdirSync(resolve(portable, 'scripts'));
+  for (const asset of ['scripts/preview/component-inventory.mjs', 'scripts/preview-toolchain/compiler-sfc.cjs', 'references/component-contracts.json'])
+    cpSync(resolve(skill, asset), resolve(portable, asset));
   for (const name of ['new_feature.mjs', 'find_icon.mjs'])
     cpSync(resolve(skill, 'scripts', name), resolve(portable, 'scripts', name));
-  mkdirSync(resolve(portable, 'references'));
+  mkdirSync(resolve(portable, 'references'), { recursive: true });
   cpSync(resolve(skill, 'references/icons.json'), resolve(portable, 'references/icons.json'));
   cpSync(resolve(root, 'source.lock.json'), resolve(portable, 'source.lock.json'));
   cpSync(resolve(root, 'vendor'), resolve(portable, 'vendor'), {
@@ -717,4 +719,194 @@ test('icon CLI reports bad filters and never substitutes a guessed icon', () => 
   assert.equal(readable.status, 0);
   assert.match(readable.stdout, /import \{ WorkbenchStatusIcon \}/);
   assert.match(readable.stdout, /native=12x12/);
+});
+
+test('story controls are opt-in and mounted only in preview', () => {
+  const parent = temporary();
+  try {
+    for (const story of [false, true]) {
+      const name = story ? 'guided' : 'plain';
+      const directory = resolve(parent, name);
+      createFeature({ name, directory, template: 'workbench-multipage', story });
+      assert.equal(existsSync(resolve(directory, 'preview-entry/StoryControl.vue')), story);
+      const read = file => readFileSync(resolve(directory, file), 'utf8');
+      assert.equal(read('preview-entry/dev-entry.ts').includes('StoryControl'), story);
+      for (const file of ['index.ts', 'routes.ts', 'pages/workbench-multipage/Page.vue'])
+        assert.doesNotMatch(read(file), /StoryControl|演示路线|多页演示工作台|多屏原型/);
+      assert.match(read('pages/workbench-multipage/Page.vue'), /<WorkbenchCardGrid>/);
+    }
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test('multipage story deliveries detect changed framing, default tests and weak assertions', async () => {
+  const { storyGate } = await import('../skills/partner-ui-vue3/scripts/story_gate.mjs');
+  const parent = temporary();
+  try {
+    const directory = resolve(parent, 'framed');
+    createFeature({ name:'framed', directory, template:'workbench-multipage', story:true });
+    const issues = storyGate(directory, [{action:'click',text:'保存草稿'},{action:'expectText',text:'草稿'}]);
+    assert.equal(issues.length, 3);
+    assert.match(issues.join(' '), /expectRow/);
+    assert.match(issues.join(' '), /订单测试/);
+    writeFileSync(resolve(directory,'styles/layout.css'), '.feature-page{max-width:1180px}');
+    assert.match(storyGate(directory, []).join(' '), /layout.css/);
+    assert.match(readFileSync(resolve(directory,'preview-entry/mountStory.ts'),'utf8'),/currentUser.value = user/);
+  } finally {
+    rmSync(parent,{recursive:true,force:true});
+  }
+});
+
+test('approval evidence needs an actual identity change and the same record in two states', async()=>{
+  const {workflowIssues} = await import('../skills/partner-ui-vue3/scripts/story_gate.mjs');
+  const users=['A','B'];
+  const init={action:'expectRow',key:'X1',text:'pending'};
+  const change=[init,{action:'click',selector:'.story-handle'},{action:'click',text:'B'}];
+  assert.equal(workflowIssues(users,[init],true).length,2);
+  assert.equal(workflowIssues(users,[...change,init],true).length,1);
+  assert.equal(workflowIssues(users,[...change,{...init,key:'X2',text:'done'}],true).length,1);
+  assert.deepEqual(workflowIssues(users,[...change,{...init,text:'done'}],true),[]);
+  assert.deepEqual(workflowIssues(users,change,false),[]);
+});
+
+test('business evidence requires ordered checks, a real reload and the same row', async () => {
+  const {planCriteria,evaluateCriteria}=await import('../skills/partner-ui-vue3/scripts/acceptance.mjs');
+  const row={action:'expectRow',key:'A01',text:'审批中'};
+  const checks=[row,{action:'reload'},row];
+  const criteria=[{id:'R',title:'刷新恢复',checks}];
+  const plan=planCriteria(criteria,checks,true);
+  const result=(p,statuses)=>evaluateCriteria(p,{steps:statuses.map(status=>({status}))})[0].status;
+  assert.equal(result(plan,['pass','pass','pass']),'pass');
+  assert.equal(result(plan,['pass','fail','pass']),'fail');
+  assert.equal(result(plan,['pass']),'not-run');
+  assert.equal(result(planCriteria(criteria,[row,row],true),['pass','pass']),'not-run');
+  assert.throws(()=>planCriteria([{...criteria[0],checks:[row,checks[1],{...row,key:'B'}]}],checks,true),/reload/);
+  assert.throws(()=>planCriteria([{...criteria[0],checks:[{action:'expectText',text:'审批中'}]}],checks),/断言/);
+  assert.throws(()=>planCriteria([...criteria,...criteria],checks),/唯一/);
+});
+
+test('history alone does not opt into storage or change preview mount', () => {
+  const tmp=mkdtempSync(resolve(tmpdir(),'journal-'));
+  try {
+    const directory=resolve(tmp,'history');
+    assert.throws(()=>createFeature({name:'history',directory,persist:true}),/FEATURE_JOURNAL/);
+    createFeature({name:'history',directory,template:'workbench-multipage',story:true,history:true});
+    assert.ok(existsSync(resolve(directory,'pages/workbench-multipage/mocks/journal.ts')));
+    assert.ok(!existsSync(resolve(directory,'pages/workbench-multipage/storyStorage.ts')));
+    assert.doesNotMatch(readFileSync(resolve(directory,'preview-entry/mountStory.ts'),'utf8'),/localStorage/);
+  } finally { rmSync(tmp,{recursive:true,force:true}); }
+});
+
+test('unmodified Portal, story and AI templates pass their own required component checks',async()=>{
+  const {checkVueDirectory}=await import('../skills/partner-ui-vue3/scripts/check_vue.mjs');
+  const tmp=temporary();
+  try {
+    for(const template of ['portal-role-learning','workbench-multipage','ai-workspace-chat']){
+      const directory=resolve(tmp,template);
+      createFeature({name:'example',template,directory,standalone:template==='portal-role-learning',story:template==='workbench-multipage'});
+      const issues=checkVueDirectory(directory,{types:true}).findings.filter(f=>f.severity==='error');
+      assert.deepEqual(issues,[]);
+      if(template==='portal-role-learning'){
+        const file=resolve(directory,'pages',template,'Page.vue');
+        writeFileSync(file, readFileSync(file,'utf8').replaceAll('PortalFloor','div'));
+        assert.ok(checkVueDirectory(directory).findings.some(f=>f.rule==='SKELETON_REQUIRED'));
+      }
+    }
+  } finally {rmSync(tmp,{recursive:true,force:true})}
+});
+
+test('typed criteria reject missing workflow stages and require an actual reload', async()=>{
+  const {businessPlan,flows}=await import('../skills/partner-ui-vue3/scripts/acceptance.mjs');
+  for(const flow of Object.keys(flows)){
+    const criteria=flows[flow].map(id=>({id,title:id,checks:[{action:'click',text:id},{action:'expectRecord',selector:'li',key:'D-1',text:id}]}));
+    const row=criteria.find(c=>c.id===({approval:'approve',assistant:'complete',booking:'cancel'})[flow]).checks.at(-1);
+    criteria.at(-1).checks=[row,{action:'reload'},row];
+    const steps=criteria.flatMap(x=>x.checks);
+    assert.equal(businessPlan({flow,criteria},steps).length,criteria.length);
+    assert.throws(()=>businessPlan({flow,criteria:criteria.slice(1)},steps),/缺少验收条件/);
+    assert.throws(()=>businessPlan({flow,criteria:criteria.slice(0,-1)},steps),/reload/);
+  }
+});
+
+test('detached audit rejects a preview alone and duplicate evidence',async()=>{
+  const {auditDelivery,visualIssues}=await import('../skills/partner-ui-vue3/scripts/audit_delivery.mjs');
+  const tmp=temporary();
+  try{
+    assert.ok(auditDelivery(tmp).includes('缺少 project/package.json'));
+    const captures=[1,2].map(i=>({file:'step-1440-'+i+'.png'}));
+    for(const {file} of captures)writeFileSync(resolve(tmp,file),'identical content');
+    assert.match(visualIssues({viewports:[{quality:{issues:[],captures}}]},tmp,1440).join(),/截图重复/);
+  }finally{rmSync(tmp,{recursive:true,force:true})}
+});
+
+test('a workflow cannot reuse the first click to validate subsequent actions',async()=>{
+  const {businessPlan,flows}=await import('../skills/partner-ui-vue3/scripts/acceptance.mjs');
+  const criteria=flows.booking.map(id=>({id,title:id,checks:[{action:'expectRecord',selector:'li',key:'1',text:id}]}));
+  criteria[0].checks.unshift({action:'click',text:'报名'});
+  const row=criteria.at(-2).checks[0];
+  criteria.at(-1).checks=[row,{action:'reload'},row];
+  assert.throws(()=>businessPlan({flow:'booking',criteria},criteria.flatMap(c=>c.checks)),/conflict.*新操作/);
+});
+
+test('audit CLI invoked through a linked directory never exits silently', {skip:process.platform==='win32'},()=>{
+  const tmp=mkdtempSync(resolve(tmpdir(),'partner-audit-link-'));
+  try {
+    symlinkSync(fileURLToPath(new URL('../skills/partner-ui-vue3/scripts/',import.meta.url)),resolve(tmp,'tools'),'dir');
+    const child=spawnSync(process.execPath,[resolve(tmp,'tools/audit_delivery.mjs'),tmp],{encoding:'utf8'});
+    assert.equal(child.status,1);
+    assert.equal(JSON.parse(child.stdout).audit,'incomplete');
+  } finally {rmSync(tmp,{recursive:true,force:true})}
+});
+
+test('workflow evidence cannot switch records between stages or on reload',async()=>{
+  const {businessPlan,flows}=await import('../skills/partner-ui-vue3/scripts/acceptance.mjs');
+  for(const flow of Object.keys(flows)){
+    const row={action:'expectRecord',selector:'.item',key:'A',text:'已核对'};
+    const criteria=flows[flow].map(id=>({id,title:id,checks:[{action:'click',text:id},{...row}]}));
+    const check=()=>businessPlan({flow,criteria},criteria.flatMap(c=>c.checks));
+    criteria.at(-1).checks=[row,{action:'reload'},row];
+    assert.equal(check().length,criteria.length);
+    const stage=criteria.find(c=>c.id===({approval:'resubmit',assistant:'duplicate',booking:'cancel'})[flow]);
+    stage.checks[1].key='B';
+    assert.throws(check,/编号/);
+    stage.checks[1].key='A';
+    const wrong={...row,key:'B'};
+    criteria.at(-1).checks=[wrong,{action:'reload'},wrong];
+    assert.throws(check,/最终状态/);
+  }
+});
+
+test('flow draft lists every stage and cannot certify empty or downgraded evidence', async () => {
+  const { flows, requiredFlow } = await import('../skills/partner-ui-vue3/scripts/acceptance.mjs');
+  const tmp = temporary();
+  try {
+    for (const [flow, template] of [['assistant','ai-workspace-chat'],['booking','portal-role-learning'],['approval','workbench-multipage']]) {
+      const directory = resolve(tmp, flow);
+      const { manifest } = createFeature({ name:'example', template, flow, directory });
+      const draft = JSON.parse(readFileSync(resolve(directory, 'criteria.json'),'utf8'));
+      assert.equal(manifest.acceptanceFlow, flow);
+      assert.deepEqual(draft.criteria.map(c => c.id), flows[flow]);
+      assert.throws(() => requiredFlow(draft, flow), /尚缺/);
+      const preflight = spawnSync(process.execPath, [resolve(skill,'scripts/deliver_feature.mjs'), '--preflight','--feature',directory], {encoding:'utf8'});
+      assert.equal(preflight.status, 1);
+      assert.ok(JSON.parse(preflight.stdout).issues.some(msg => msg.includes(flows[flow].join(', '))));
+      assert.throws(() => requiredFlow([], flow), /flow/);
+      assert.deepEqual(JSON.parse(readFileSync(resolve(directory,'steps.json'),'utf8')), []);
+    }
+  } finally { rmSync(tmp,{recursive:true,force:true}); }
+});
+
+test('repeated operations bind after the previous phase and cannot borrow old actions', async () => {
+  const { businessPlan } = await import('../skills/partner-ui-vue3/scripts/acceptance.mjs');
+  const click = {action:'click', text:'确认'};
+  const row = text => ({action:'expectRecord', selector:'li',key:'x',text});
+  const criteria = ['confirm','conflict','cancel','restore'].map(id => ({id,title:id,checks:[click,row(id)]}));
+  criteria.push({id:'reload',title:'刷新',checks:[row('restore'),{action:'reload'},row('restore')]});
+  const steps = [...criteria.slice(0,4).flatMap(c=>c.checks), ...criteria[4].checks.slice(1)];
+  const plan = () => businessPlan({flow:'booking', criteria},steps);
+  assert.deepEqual(plan()[3].indexes,[7,8]);
+  assert.deepEqual(plan()[4].indexes,[8,9,10]);
+  steps[6] = {action:'click',text:'无关操作'};
+  assert.deepEqual(plan()[3].missing,click);
 });

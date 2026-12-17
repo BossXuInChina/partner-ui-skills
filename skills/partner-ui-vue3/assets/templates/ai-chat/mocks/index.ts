@@ -44,7 +44,18 @@ export function makeAiChatMockApi(
   return {
     navigate: (target, params) => options.navigate?.(target, params),
     async *stream(request, signal) {
-      for (const delta of aiChatReply(request.query)) {
+      signal.throwIfAborted();
+      yield { kind: 'progress', text: '正在匹配经营查询。' };
+      const reply = aiChatReply(request.query);
+      signal.throwIfAborted();
+      yield {
+        kind: 'progress',
+        text:
+          reply[0]?.kind === 'text' && reply[0].text === aiChatSeed.fallback
+            ? '未匹配到经营数据，提供可查询的范围。'
+            : '已匹配经营数据，正在整理结果。',
+      };
+      for (const delta of reply) {
         signal.throwIfAborted();
         yield delta;
       }

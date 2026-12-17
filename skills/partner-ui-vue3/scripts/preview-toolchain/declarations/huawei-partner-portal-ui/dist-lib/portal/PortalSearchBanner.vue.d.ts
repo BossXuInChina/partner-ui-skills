@@ -1,3 +1,10 @@
+import './banner.css';
+export interface PortalSearchEntry {
+    label: string;
+    href?: string;
+    /** ID of a floor in this page. Entries without a destination emit select instead. */
+    target?: string;
+}
 declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
     title: {
         type: StringConstructor;
@@ -23,11 +30,13 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
         type: StringConstructor;
         default: string;
     };
+    /** Optional focal image next to the search field, independent of the backdrop. */
+    illustration: {
+        type: StringConstructor;
+        default: string;
+    };
     entries: {
-        type: () => {
-            label: string;
-            href?: string;
-        }[];
+        type: () => PortalSearchEntry[];
         default: () => never[];
     };
     modelValue: {
@@ -35,6 +44,8 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
         default: string;
     };
 }>, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {
+    select: (label: string) => any;
+    search: (value: string) => any;
     "update:modelValue": (value: string) => any;
 }, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
     title: {
@@ -61,11 +72,13 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
         type: StringConstructor;
         default: string;
     };
+    /** Optional focal image next to the search field, independent of the backdrop. */
+    illustration: {
+        type: StringConstructor;
+        default: string;
+    };
     entries: {
-        type: () => {
-            label: string;
-            href?: string;
-        }[];
+        type: () => PortalSearchEntry[];
         default: () => never[];
     };
     modelValue: {
@@ -73,18 +86,18 @@ declare const __VLS_export: import("vue").DefineComponent<import("vue").ExtractP
         default: string;
     };
 }>> & Readonly<{
+    onSelect?: ((label: string) => any) | undefined;
+    onSearch?: ((value: string) => any) | undefined;
     "onUpdate:modelValue"?: ((value: string) => any) | undefined;
 }>, {
     image: string;
-    entries: {
-        label: string;
-        href?: string;
-    }[];
+    entries: PortalSearchEntry[];
     modelValue: string;
-    highlight: string;
     placeholder: string;
+    highlight: string;
     keywords: string[];
     keywordsLabel: string;
+    illustration: string;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;
 declare const _default: typeof __VLS_export;
 export default _default;
