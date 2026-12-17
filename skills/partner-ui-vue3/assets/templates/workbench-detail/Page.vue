@@ -85,6 +85,7 @@ import { copy } from './locale/zh-CN';
     :data-template-ready="loading ? 'false' : 'true'"
   >
     <WorkbenchTopNav
+      brand-title="PWP伙伴工作台"
       :tabs="nav.tabs"
       :sites="nav.sites"
       :active-tab="nav.active"

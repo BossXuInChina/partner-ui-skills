@@ -1,6 +1,6 @@
 # 楼层页签 · `PortalFloorTabs`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalFloorTabs.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/portal/PortalFloorTabs.vue.d.ts`。
 
 `import { PortalFloorTabs } from 'huawei-partner-portal-ui'`
 

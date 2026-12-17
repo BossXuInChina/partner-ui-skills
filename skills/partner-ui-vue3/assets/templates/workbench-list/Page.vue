@@ -20,6 +20,7 @@ const { loading, nav, updateActiveTab } = state;
     :data-template-ready="loading ? 'false' : 'true'"
   >
     <WorkbenchTopNav
+      brand-title="PWP伙伴工作台"
       v-if="shell === 'standalone'"
       :tabs="nav.tabs"
       :sites="nav.sites"

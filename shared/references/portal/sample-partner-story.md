@@ -1,6 +1,6 @@
 # 伙伴访谈
 
-首页与合作 · 完整楼层 · huawei-partner-portal-ui@0.4.0
+首页与合作 · 完整楼层 · huawei-partner-portal-ui@0.4.2
 
 选择头像展开故事，也可以用方向键切换人物。
 

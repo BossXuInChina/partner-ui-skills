@@ -12,9 +12,9 @@ import { prepareStudio } from '../build/consumer-pack.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const books = [
-  ['工作台', '0.6.0', 'wb-button', 77, 'W'],
+  ['工作台', '0.6.2', 'wb-button', 77, 'W'],
   ['AI', '0.4.0', 'ai-summary-card', 22, 'A'],
-  ['官网', '0.4.0', 'portal-hero', 34, 'P'],
+  ['官网', '0.4.2', 'portal-hero', 34, 'P'],
 ];
 const control = (page, name) => page.locator('#asset-inspector #control-' + name);
 const packageRadio = (page, name) => page.getByRole('radiogroup', { name: '切换消费包' })
@@ -144,7 +144,7 @@ async function checkFoundation(page, address, http) {
   const source = inspector.locator('.source-card code');
   const theme = page.locator('.rail-tools').getByRole('button', { name: /切换到深色主题/ });
   await workspaces(page).getByRole('button', { name: '基础' }).click();
-  await checkPackageRail(page, '工作台', '0.6.0', 'W');
+  await checkPackageRail(page, '工作台', '0.6.2', 'W');
   assert.equal(await workspaces(page).getByRole('button', { name: '基础' }).getAttribute('aria-current'), 'page');
   assert.equal(await page.locator('#asset-inspector').count(), 0);
   for (const [name, key] of [
@@ -203,7 +203,7 @@ async function checkFoundation(page, address, http) {
   await page.locator('.rail-tools').getByRole('button', { name: /切换到浅色主题/ }).click();
 
   await packageRadio(page, '官网').click();
-  await checkPackageRail(page, '官网', '0.4.0', 'P');
+  await checkPackageRail(page, '官网', '0.4.2', 'P');
   await foundationEntry(page, '--wb-color-brand').click();
   assert.equal(await source.textContent(), '@workbench/ui-vue3/tokens.json');
   await foundationCategory(page, /间距/).click();
@@ -557,7 +557,7 @@ async function checkAi(page) {
   await control(page, 'viewport-width').selectOption('768');
   await selectAsset(page, 'assistant-host-layout');
   const host = frame.locator('.partner-assistant-host');
-  await host.getByRole('banner', { name: '伙伴工作台顶部导航' }).waitFor();
+  await host.getByRole('banner', { name: 'PWP伙伴工作台顶部导航' }).waitFor();
   await host.locator('.partner-assistant-business .agreement-table').waitFor();
   await host.locator('[data-assistant-window][data-window-mode="sidebar"] .chat-panel').waitFor();
   const businessWidth = () => host.locator('.partner-assistant-workspace').evaluate(async (el) => {
@@ -592,7 +592,7 @@ async function checkAi(page) {
   await regional.waitFor();
   assert.equal(await regional.getAttribute('aria-modal'), 'false');
   await frame.locator('.specimen-ai-region[inert]').waitFor({ state: 'attached' });
-  assert.equal(await frame.getByRole('banner', { name: '伙伴工作台顶部导航' }).isVisible(), true);
+  assert.equal(await frame.getByRole('banner', { name: 'PWP伙伴工作台顶部导航' }).isVisible(), true);
   await regional.getByRole('button', { name: '关闭' }).click();
   await regional.waitFor({ state: 'hidden' });
   await selectAsset(page, 'ui-dialog');

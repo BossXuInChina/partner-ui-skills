@@ -45,6 +45,7 @@ function activate(value: unknown) {
     data-template-ready="true"
   >
     <WorkbenchTopNav
+      brand-title="PWP伙伴工作台"
       :active-tab="nav.active"
       :tabs="nav.tabs"
       :sites="nav.sites"

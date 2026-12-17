@@ -280,7 +280,7 @@ const assets = [...usedAssets].sort().map((id) => {
 const manifest = {
   schemaVersion: 'design-evidence/1',
   meta: {
-    title: '伙伴工作台首页',
+    title: 'PWP伙伴工作台首页',
     migratedFrom: 'legacy-home-v3',
     migratedAt: new Date().toISOString().slice(0, 10),
     scopePolicyVersion: POLICY.version,
@@ -295,7 +295,7 @@ const manifest = {
     ],
   },
   canvas: {
-    title: '伙伴工作台首页 · 需求画布',
+    title: 'PWP伙伴工作台首页 · 需求画布',
     subtitle: '由旧首页样板迁移；内容缺口见 meta.knownGaps',
     scopeBanner: '还原基准：已有组件样式 · 能力缺失 / 场景改造优先 · 全新组合待评审，排除本次还原',
     views: roleViews.map((v) => ({

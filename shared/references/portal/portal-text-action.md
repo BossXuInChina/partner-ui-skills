@@ -1,6 +1,6 @@
 # 文字操作 · `PortalTextAction`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/PortalTextAction.vue.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/portal/PortalTextAction.vue.d.ts`。
 
 `import { PortalTextAction } from 'huawei-partner-portal-ui'`
 

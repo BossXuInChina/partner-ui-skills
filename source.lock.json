@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "buildDate": "2026-12-15",
+  "buildDate": "2026-12-17",
   "runtimeVersion": "2.0.0",
   "releasePolicy": "user-decides",
   "studioBaseURLs": {
@@ -10,10 +10,10 @@
   "packages": [
     {
       "name": "@workbench/ui-vue3",
-      "version": "0.6.0",
-      "tarball": "vendor/workbench-ui-vue3-0.6.0.tgz",
-      "sha256": "65374899c2aa0b8d0036847dc983a2cf6cd072fcab2381033c477120c9613a99",
-      "sourceCommit": "013074aab4d087eb389d6ee7263911cf13bcc45e"
+      "version": "0.6.2",
+      "tarball": "vendor/workbench-ui-vue3-0.6.2.tgz",
+      "sha256": "65bcc42303b8c70b493da0b9a9d7f264eb098d59f96caf228d765479c6ba77d2",
+      "sourceCommit": "7725661326146f9c7b7e674ad6e79d0703af8544"
     },
     {
       "name": "huawei-partner-ai-ui",
@@ -24,10 +24,10 @@
     },
     {
       "name": "huawei-partner-portal-ui",
-      "version": "0.4.0",
-      "tarball": "vendor/huawei-partner-portal-ui-0.4.0.tgz",
-      "sha256": "afd59dcd8f624a7cab0d919e5c9c1c20eb5351f5ce7d65005d2cc9f12ad5fe1b",
-      "sourceCommit": "e72225c4a43bb95d65a010b2acb3a3a1e6f3ad65"
+      "version": "0.4.2",
+      "tarball": "vendor/huawei-partner-portal-ui-0.4.2.tgz",
+      "sha256": "11fb734cb1edabf57ac918558d08430b400de9b8edb9c67c7095e45b6cb201b4",
+      "sourceCommit": "f0b1b1a817f86bf7da32a70faabca9a533d3a427"
     }
   ],
   "componentsSchemaSha256": "43dfeb418e57f1ab635eafbf5cc6e3c560b6448fc37ecf7b192026ada713faa1"

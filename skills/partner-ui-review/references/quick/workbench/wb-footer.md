@@ -1,4 +1,4 @@
-<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.2 (7725661326146f9c7b7e674ad6e79d0703af8544) — do not edit. -->
 
 # 页脚 Footer — `WorkbenchFooter`
 
@@ -10,9 +10,9 @@
 
 用户中心使用默认的 `centered` 简版页脚，与导航和正文同宽。
 
-包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
+包：`@workbench/ui-vue3@0.6.2` · commit：`7725661326146f9c7b7e674ad6e79d0703af8544` · dirty：false
 
-资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 完整资料：[`wb-footer`](<../../workbench/wb-footer.md>)。本页省略 Studio controls/cases，不省略已声明的公开 API；预览配置不是 props。
 
@@ -56,7 +56,13 @@
   },
   "events": ["select"],
   "slots": ["copyright"],
-  "propNotes": {"copyright":"版权文本；不传时采用组件默认值。","registration":"备案条目对象或null；可包含id、label及导航地址字段。","links":"入口数组；条目含id、label及可选href、target、rel、disabled。","disabled":"整体禁用可操作入口，但保留静态版权与备案信息。"},
+  "propNotes": {
+    "alignment": "默认 centered 让内容在版心内居中排列。edges 保留左右页边距，内容区不受版心最大宽度限制。",
+    "copyright": "版权文本；不传时采用组件默认值。",
+    "registration": "备案条目对象或null；可包含id、label及导航地址字段。",
+    "links": "入口数组；条目含id、label及可选href、target、rel、disabled。",
+    "disabled": "整体禁用可操作入口，但保留静态版权与备案信息。"
+  },
   "eventNotes": {"select":{"payload":"被选择的条目对象。","timing":"激活任一未禁用条目时发出；带href的条目同时保留浏览器原生导航。"}},
   "slotNotes": {"copyright":{"scope":"自定义版权信息内容。","description":"仅替换版权区域，不改变备案或法律入口。"}}
 }

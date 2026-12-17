@@ -39,6 +39,7 @@ const { messages, processing, aborted } = session;
     :data-template-ready="ready ? 'true' : 'false'"
   >
     <WorkbenchTopNav
+      brand-title="PWP伙伴工作台"
       :tabs="text.tabs"
       :sites="text.sites"
       :active-tab="activeTab"

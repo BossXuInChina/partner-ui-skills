@@ -1,6 +1,6 @@
 # 五项合作价值
 
-首页与合作 · 完整楼层 · huawei-partner-portal-ui@0.4.0
+首页与合作 · 完整楼层 · huawei-partner-portal-ui@0.4.2
 
 上排三张、下排两张，每张卡片都能直达对应业务。
 

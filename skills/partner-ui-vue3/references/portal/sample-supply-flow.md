@@ -1,6 +1,6 @@
 # 供应链上报流程
 
-开放平台 · 业务片段 · huawei-partner-portal-ui@0.4.0
+开放平台 · 业务片段 · huawei-partner-portal-ui@0.4.2
 
 沿流程节点查看协议，按业务场景对照上报要求。
 

@@ -5963,7 +5963,7 @@ THE SOFTWARE.
 
 ---
 
-@workbench/ui-vue3@0.6.0
+@workbench/ui-vue3@0.6.2
 Declared license: undefined
 
 ---
@@ -6665,7 +6665,7 @@ Declared license: undefined
 
 ---
 
-huawei-partner-portal-ui@0.4.0
+huawei-partner-portal-ui@0.4.2
 Declared license: undefined
 
 ---

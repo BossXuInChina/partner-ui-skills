@@ -1,6 +1,6 @@
 # 分栏主视觉
 
-首页与合作 · 横幅 · huawei-partner-portal-ui@0.4.0
+首页与合作 · 横幅 · huawei-partner-portal-ui@0.4.2
 
 桌面端左右分栏，手机端将主图移至标题下方。
 

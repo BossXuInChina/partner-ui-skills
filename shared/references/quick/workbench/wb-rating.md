@@ -1,10 +1,10 @@
-<!-- Generated from @workbench/ui-vue3@0.6.0 (013074aab4d087eb389d6ee7263911cf13bcc45e) — do not edit. -->
+<!-- Generated from @workbench/ui-vue3@0.6.2 (7725661326146f9c7b7e674ad6e79d0703af8544) — do not edit. -->
 
 # 评分 Rating — `WorkbenchRating`
 
-包：`@workbench/ui-vue3@0.6.0` · commit：`013074aab4d087eb389d6ee7263911cf13bcc45e` · dirty：false
+包：`@workbench/ui-vue3@0.6.2` · commit：`7725661326146f9c7b7e674ad6e79d0703af8544` · dirty：false
 
-资格（包内声明）：channel=stable；stableEligible=true；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
+资格（包内声明）：channel=development；stableEligible=false；targetProductionEligible=false；productionEligible=false。元数据和示例不授予发布或生产批准。
 
 完整资料：[`wb-rating`](<../../workbench/wb-rating.md>)。本页省略 Studio controls/cases，不省略已声明的公开 API；预览配置不是 props。
 

@@ -1,12 +1,12 @@
 # 必填编辑弹窗 · 校验与失败重试 · `PortalManagementFormModal`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/workbench.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/workbench.d.ts`。
 
 `import { PortalManagementFormModal } from 'huawei-partner-portal-ui'`
 
 Portal 名字来自 Workbench 导出 `WorkbenchManagementFormModal`。
 公开 API 和用法沿用 [Workbench 资产说明](../workbench/wb-management-form-modal.md)。
-以下类型取自锁定的 `@workbench/ui-vue3@0.6.0` 的 `package/dist/index.d.ts`。
+以下类型取自锁定的 `@workbench/ui-vue3@0.6.2` 的 `package/dist/index.d.ts`。
 
 ## Props
 

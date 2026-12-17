@@ -1,6 +1,6 @@
 # 接口市场
 
-开放平台 · 业务片段 · huawei-partner-portal-ui@0.4.0
+开放平台 · 业务片段 · huawei-partner-portal-ui@0.4.2
 
 切换分类并搜索接口，查看服务详情和订阅状态。
 

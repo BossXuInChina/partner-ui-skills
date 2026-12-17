@@ -1,6 +1,6 @@
 # 课程推荐
 
-能力发展 · 完整楼层 · huawei-partner-portal-ui@0.4.0
+能力发展 · 完整楼层 · huawei-partner-portal-ui@0.4.2
 
 按推荐方式切换课程，打开详情并接续学习进度。
 

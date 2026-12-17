@@ -1,6 +1,6 @@
 # 五步认证申请
 
-首页与合作 · 业务片段 · huawei-partner-portal-ui@0.4.0
+首页与合作 · 业务片段 · huawei-partner-portal-ui@0.4.2
 
 从填写公司资料到预览提交，支持保存草稿和回改。
 

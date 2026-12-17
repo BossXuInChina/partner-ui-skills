@@ -150,6 +150,7 @@ onBeforeUnmount(() => {
   >
     <div class="pui-host-navigation">
       <WorkbenchTopNav
+        brand-title="PWP伙伴工作台"
         alignment="edges"
         :show-site-switcher="false"
         :tabs="tabs"

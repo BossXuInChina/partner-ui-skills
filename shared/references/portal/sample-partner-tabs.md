@@ -1,6 +1,6 @@
 # 伙伴身份切换
 
-首页与合作 · 业务片段 · huawei-partner-portal-ui@0.4.0
+首页与合作 · 业务片段 · huawei-partner-portal-ui@0.4.2
 
 切换伙伴类型，核对人物、介绍、子类型和申请入口。
 

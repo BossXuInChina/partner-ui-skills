@@ -1,6 +1,6 @@
 # 搜索与快捷入口
 
-资料与工具 · 横幅 · huawei-partner-portal-ui@0.4.0
+资料与工具 · 横幅 · huawei-partner-portal-ui@0.4.2
 
 搜索资料、点选热词，或直接定位售前、售后和推荐内容。
 

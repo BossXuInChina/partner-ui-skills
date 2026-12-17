@@ -1,6 +1,6 @@
 # Partner UI Vue 3
 
-将需求、PRD 或既有伙伴工作台原型实现为可维护的 Vue 3 功能模块。入口是 [SKILL.md](SKILL.md)；离线 HTML 演示使用兄弟 Skill `partner-ui-pages`。本 Skill 消费锁定的 Workbench 与 AI UI 包，真实 API、公司平台及生产资格仍按 [assumptions.md](references/assumptions.md) 分别确认。
+将需求、PRD 或既有PWP伙伴工作台原型实现为可维护的 Vue 3 功能模块。入口是 [SKILL.md](SKILL.md)；离线 HTML 演示使用兄弟 Skill `partner-ui-pages`。本 Skill 消费锁定的 Workbench 与 AI UI 包，真实 API、公司平台及生产资格仍按 [assumptions.md](references/assumptions.md) 分别确认。
 
 ## 选择工作流
 

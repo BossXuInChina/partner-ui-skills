@@ -1,6 +1,6 @@
 # 重点卡片流光 · `vPortalCardGlow`
 
-来源包 `huawei-partner-portal-ui@0.4.0`，声明文件 `package/dist-lib/portal/cardGlow.d.ts`。
+来源包 `huawei-partner-portal-ui@0.4.2`，声明文件 `package/dist-lib/portal/cardGlow.d.ts`。
 
 `import { vPortalCardGlow } from 'huawei-partner-portal-ui'`
 
